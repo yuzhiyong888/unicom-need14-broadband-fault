@@ -1,0 +1,14 @@
+{
+  "description": "需求 14 脱敏模拟历史宽带障碍工单数据结构示例（仅字段契约，不含任何真实客户或现网数据）",
+  "required_fields": [
+    "ticket_id",
+    "reported_at",
+    "grid_area",
+    "community_code",
+    "device_node_code",
+    "symptom_raw_text",
+    "fault_category",
+    "resolve_duration_min",
+    "is_repeat_7d"
+  ]
+}

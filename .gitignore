@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Secrets & Environment (严禁上传密钥)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Raw / Real Business Data (数据安全红线：严禁上传真实或未脱敏业务数据)
+data/raw/
+data/private/
+*.xlsx
+*.xls
+*.csv
+*.db
+*.sqlite
+!data/mock/sample_schema.json
+
+# OS / IDE / Build
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+dist/
+build/
+*.spec
+logs/
+*.log
