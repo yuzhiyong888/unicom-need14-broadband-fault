@@ -1,0 +1,16 @@
+# Python caches and machine-specific environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/.venv/
+/runtime/
+
+# Local imports, saved history and reports can contain non-demo data.
+/inbox/
+/local/
+/reports/
+/.streamlit/secrets.toml
+/.streamlit/credentials.toml
+*.sqlite3*
+*.log
+~$*
