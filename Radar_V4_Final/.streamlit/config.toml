@@ -1,0 +1,14 @@
+[browser]
+gatherUsageStats = false
+serverAddress = "127.0.0.1"
+[server]
+address = "127.0.0.1"
+port = 8540
+showEmailPrompt = false
+[theme]
+base = "light"
+primaryColor = "#2563eb"
+
+
+[client]
+toolbarMode = "minimal"
