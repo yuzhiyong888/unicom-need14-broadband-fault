@@ -1,0 +1,15 @@
+<button class="tune" aria-expanded="false" aria-controls="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>调控阈值</button>
+<aside id="rules" hidden><button class="close">收起</button><b>预警调控</b>
+<label>重点门槛 <output>5 起</output><input type="range" min="2" max="10" step="1" value="5" aria-label="重点门槛"></label>
+<p class="hint">当前样本使用离线预计算结果，可在风险地图切换统计窗口。关注门槛为 3 起，重点门槛降至 2 起时同步为 2 起。</p>
+<button id="reset">恢复默认</button></aside>
+<main><div id="head"></div><div id="kpis"></div><nav aria-label="功能导航"><button aria-pressed="false">区域预警与证据</button><button aria-pressed="true">智能研判与趋势</button><button aria-pressed="false">历史回放与评估</button><button aria-pressed="false">人工校正与补录</button><button aria-pressed="false">双表导入与审计</button></nav>
+<section hidden><div class="st-key-alerts"><div class="filter"><b>区域预警与证据</b>
+<select aria-label="预警级别" id="level"><option value="">重点与关注</option><option>重点预警</option><option>关注</option><option>苗头</option><option>常规</option><option value="*">全部级别</option></select>
+<input type="search" id="keyword" aria-label="搜索" placeholder="搜索片区、区县或原因"><span class="hint">点选一行查看关联工单</span><button id="restoreRows">恢复筛选</button><button id="summaryCsv">导出当前汇总 CSV</button></div>
+<div id="rows" class="radarlist"></div>
+<p class="hint">同账号重复报修和跨表疑似重复记录已合并。无账号报障单列，不计作已知户数。疑似原因需现场核实。</p></div>
+<div id="details"></div></section>
+<section><div class="modes" id="modes"><button data-view="1">风险地图</button><button data-view="0">多日研判</button><button>对比明细</button><button>离线文本分析</button><button>日报与导出</button><select id="dataset" aria-label="切换数据样本"><option value="0">内置综合样本</option><option value="1">访谈复现 · 大营村</option></select></div><div id="panel"></div></section>
+<section hidden><div id="scores"></div><div class="st-key-timepanel"><div id="title3"></div><div class="fig" id="fig3"></div></div>
+<div class="st-key-history"><b>历史回放明细</b><div class="scroll" id="history"></div></div></section><section hidden id="review"></section><section hidden id="imports"></section></main>

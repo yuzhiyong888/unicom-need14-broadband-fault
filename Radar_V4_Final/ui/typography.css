@@ -1,0 +1,124 @@
+/* Three scales shared by the offline page, the map component and printable reports. */
+:root,.stApp,.r4,.brief{
+ --rd-face:"Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+ --rd-body:16px;--rd-title:20px;--rd-value:32px;
+ --rd-ink:#132942;--rd-copy:#263e59;--rd-note:#4e627a;--rd-blue:#005fbf;
+ font-family:var(--rd-face);font-variant-numeric:tabular-nums;
+}
+@media(max-width:1460px),(max-height:900px){
+ :root,.stApp,.r4,.brief{--rd-body:15px;--rd-title:20px;--rd-value:30px}
+}
+body.stApp,.r4,.report-doc,.stApp .stMain{
+ font-size:var(--rd-body);color:var(--rd-copy);font-weight:400;line-height:1.55
+}
+body.stApp :is(button,input,select,output),.stApp :is(.tile strong,.compare strong,.compare>em,.radarlist td),
+.r4 :is(h3,.rnode,.rmodal,button,input,select,.rgraph text),.stApp [data-testid=stMarkdownContainer] p{
+ font-family:var(--rd-face);font-variant-numeric:tabular-nums
+}
+body.stApp nav button,.stApp .modes :is(button,select),.stApp :is(.hint,.meta,.guard span,.legendline,.legendline small,.pill,.audit,.tile small,.compare small,.tile header,.compare header,.tile i,.compare i,.compare>em,.storyline small,.storyline div,.note-card div,.alertline,.charthead span,.charthead em),
+.stApp .stTabs [role=tab] p,.stApp [data-testid=stButtonGroup] button,.stApp [data-testid=stButtonGroup] button p,
+.stApp .radarlist :is(td,th),#panel .st-key-toplist td,#panel select,.stApp .action,
+.r4 :is(.rtoolbar .rfilter,.rday,.rsearch,.rdays button,.rzonename,.rzonename small,.rname,.rfoot,.rmuted,.rsub,.rlink,.rpill,.rpill b,.rlocation>span,.rlevel,.rmetrics span,.rmetrics small,.rfacts span,.rfacts b,.rrec,.rbtn,.rmilestones,.rtap,.rgraph svg,.rgraph text,.rtip,.rtip small,table,td small,.rlegend button){
+ font-size:var(--rd-body)
+}
+.stApp .hero strong,.stApp .tile strong,.stApp .compare strong,.r4 .rmetrics b{
+ font-size:var(--rd-value);font-weight:700;line-height:1.2;letter-spacing:0
+}
+.stApp .hero strong{font-weight:650;color:var(--rd-ink);line-height:1.3}
+.stApp .tile strong,.r4 .rmetrics b{color:var(--rd-ink);font-weight:600}
+.stApp .compare .current{color:#b51f2b}
+.stApp .compare .former{color:var(--rd-note)}
+.stApp .compare .former strong{font-weight:600}
+.stApp .compare>em{font-style:normal;font-weight:600}
+.stApp .tile header,.stApp .compare header{font-weight:600;letter-spacing:0}
+.stApp .tile header{color:var(--rd-copy)}
+.stApp .tile small,.stApp .meta,.stApp .hint,.stApp .charthead span,.stApp .legendline,.r4 .rmuted,.r4 .rsub{color:var(--rd-note)}
+.stApp .guard span,body.stApp nav button,.stApp .modes button,.r4 .rdays button,.r4 .rpill,.r4 .rzonename small,.r4 .rlegend button{font-weight:400}
+body.stApp nav button[aria-pressed=true],.stApp .modes button.on,.r4 button[aria-pressed=true],.r4 .rname,.r4 .rfacts b,.r4 .rlevel,.r4 .rzonename{font-weight:600}
+.stApp :is(.charthead b,.part,.note-card .part,.report-note b),.r4 h3,.r4 .rlocation strong,#panel .st-key-nlp h3,.stApp .st-key-history>b,#rules output{
+ font:600 var(--rd-title)/1.4 var(--rd-face);letter-spacing:0;color:var(--rd-ink)
+}
+.stApp .storyline b,.r4 .rproofline b,.r4 .rnode.is-picked,.r4 .rnode.priority{font-size:var(--rd-title);font-weight:600}
+.r4 .rnode:not(.priority):not(.is-picked){font-size:var(--rd-body)}
+.r4 .rlocation>span:last-child{font-size:var(--rd-body)}
+#panel .r4 .rfilter,#panel .r4 .rday,.r4 .rtoolbar .rfilter,.r4 .rday{
+ line-height:1.35;font-weight:400;padding-block:2px
+}
+.r4 .rmetrics small,.stApp .tile i,.stApp .compare i{font-weight:400}
+.stApp .radarlist table,.stApp .audit{color:var(--rd-copy);font-size:var(--rd-body)}
+.stApp .radarlist th,.stApp .audit th,.r4 th{color:var(--rd-note);font-weight:600}
+.stApp .radarlist td:nth-child(2),.stApp .radarlist td:nth-child(5){font-weight:600;color:var(--rd-ink)}
+.stApp .radarlist td:nth-child(6){font-weight:400}
+.stApp .st-key-alerts .radarlist td:nth-child(5){color:var(--rd-blue)}
+.stApp .radarlist :is(th,td){padding:12px 16px}
+.stApp .charthead em span{color:inherit}
+.stApp .radarlist .pill.red{color:#b51f2b}
+.stApp .radarlist .pill.amber{color:#904500}
+.stApp .st-key-history>b{display:block;margin-bottom:10px}
+@media(max-width:1600px),(max-height:900px){.stApp .hero strong{font-size:var(--rd-title)}}
+@media(max-width:970px){.stApp .tile strong{font-size:var(--rd-title)}}
+@media(max-width:690px){.stApp .tile header,.stApp .compare header{line-height:1.35}.stApp .compare>em{font-size:var(--rd-body)}}
+
+/* Daily and period reports: the same wording, grouped by reading order. */
+.report-doc{max-width:1280px;padding:0 3%;margin:36px auto;background:#fff}
+.brief{font-size:var(--rd-body);color:var(--rd-copy);line-height:1.7;overflow-wrap:anywhere}
+.stApp .st-key-reports{padding:20px 26px}
+.brief-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px;float:right;margin:0 0 10px 16px}
+.brief-tools #print{background:#fff;color:var(--rd-blue);border:1px solid #b6cce8}
+.brief-tools .action:hover{box-shadow:inset 0 0 0 1px var(--rd-blue)}
+.st-key-reports>.brief .brief-head{min-height:41px;align-items:center}
+.brief .brief-head{display:flex;gap:8px 20px;align-items:baseline;flex-wrap:wrap}
+.brief .brief-head b{font-size:var(--rd-title);line-height:1.45;color:var(--rd-ink);font-weight:600}
+.brief .brief-head span,.brief .brief-meta{color:var(--rd-note)}
+.brief .brief-overview{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:baseline;clear:both;margin:8px 0 18px;padding:8px 0 17px;border-bottom:1px solid #dfe6ee}
+.brief .brief-overview b{font-size:var(--rd-value);line-height:1.25;font-weight:600;color:var(--rd-ink);margin:0 5px}
+.brief .brief-overview span:first-child b{color:var(--rd-blue)}
+.brief .brief-overview span{white-space:nowrap}
+.brief .brief-columns{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:0 clamp(24px,2.2vw,42px);align-items:start}
+.brief .brief-columns>div+div{border-left:1px solid #dfe6ee;padding-left:clamp(24px,2.2vw,42px)}
+.brief .brief-title,.brief summary{font-size:var(--rd-title);font-weight:600;color:var(--rd-ink);line-height:1.5;margin:0 0 10px}
+.brief .brief-row{display:grid;grid-template-columns:6.2em 1fr;gap:14px;align-items:baseline;padding:8px 0;break-inside:avoid}
+.brief .brief-row>span:first-child{font-weight:500;color:var(--rd-note)}
+.brief .brief-row b{color:var(--rd-ink);font-weight:600}
+.brief .brief-row:first-child{border:0}
+.brief .brief-row+.brief-row{border-top:1px solid #e8edf3}
+.brief .brief-columns .brief-row{padding-block:14px}
+.brief .brief-case{padding:11px 0;break-inside:avoid}
+.brief .brief-case+.brief-case{border-top:1px solid #e4eaf0}
+.brief .brief-line{display:flex;align-items:baseline;gap:5px 16px;flex-wrap:wrap}
+.brief .brief-line b{color:var(--rd-ink);font-weight:600}
+.brief .brief-line strong{color:#b51f2b;font-weight:600}
+.brief .brief-line .watch{color:#975000}
+.brief .brief-case p,.brief .brief-row p{margin:2px 0 0;font-size:var(--rd-body);line-height:1.65;color:var(--rd-copy)}
+.brief .brief-case p{color:var(--rd-note)}
+.brief .brief-case p b{color:var(--rd-ink);font-weight:600}
+.brief .brief-meta,.brief details{border-top:1px solid #dde4ee;margin-top:14px;padding-top:14px}
+.brief .brief-meta .brief-row{padding:3px 0}
+.brief summary{cursor:pointer;margin:0}
+.brief summary::marker{color:var(--rd-blue)}
+.brief .scroll{overflow:auto;margin:12px 0 18px}
+.brief .audit{width:100%;border-collapse:collapse;font-size:var(--rd-body)}
+.brief .audit :is(td,th){padding:10px 14px;border-bottom:1px solid #e1e8ef;text-align:left;white-space:nowrap}
+.brief .audit th{background:#f1f5fa;color:var(--rd-note);font-weight:600}
+.brief .audit :is(td,th):not(:first-child){text-align:right}
+.brief .audit td:nth-child(2){color:var(--rd-blue);font-weight:600}
+@media(max-width:1100px),print{
+ .brief .brief-columns{grid-template-columns:1fr;gap:20px}
+ .brief .brief-columns>div+div{border:0;padding:0}
+}
+@media(max-width:640px){
+ .stApp .st-key-reports{padding:16px}
+ .brief .brief-row{grid-template-columns:1fr;gap:0}
+ .brief .brief-overview{gap:10px 20px}
+}
+@media print{
+ .report-doc,.brief{margin:0;padding:0;--rd-body:10pt;--rd-title:13pt;--rd-value:18pt}
+ .stApp .st-key-reports{border:0;padding:0}
+ .brief-tools{display:none}
+ .brief,.brief details{break-inside:auto}
+ .brief summary,.brief .brief-title{break-after:avoid}
+ .brief .scroll{overflow:visible}
+ .brief .audit :is(td,th){padding:5px 6px;white-space:normal}
+ .brief .audit tr{break-inside:avoid}
+ .brief details::details-content{display:block;content-visibility:visible}
+}

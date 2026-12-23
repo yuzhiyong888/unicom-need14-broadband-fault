@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-22　障碍研判日报</title><style>/* Three scales shared by the offline page, the map component and printable reports. */
+:root,.stApp,.r4,.brief{
+ --rd-face:"Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+ --rd-body:16px;--rd-title:20px;--rd-value:32px;
+ --rd-ink:#132942;--rd-copy:#263e59;--rd-note:#4e627a;--rd-blue:#005fbf;
+ font-family:var(--rd-face);font-variant-numeric:tabular-nums;
+}
+@media(max-width:1460px),(max-height:900px){
+ :root,.stApp,.r4,.brief{--rd-body:15px;--rd-title:20px;--rd-value:30px}
+}
+body.stApp,.r4,.report-doc,.stApp .stMain{
+ font-size:var(--rd-body);color:var(--rd-copy);font-weight:400;line-height:1.55
+}
+body.stApp :is(button,input,select,output),.stApp :is(.tile strong,.compare strong,.compare>em,.radarlist td),
+.r4 :is(h3,.rnode,.rmodal,button,input,select,.rgraph text),.stApp [data-testid=stMarkdownContainer] p{
+ font-family:var(--rd-face);font-variant-numeric:tabular-nums
+}
+body.stApp nav button,.stApp .modes :is(button,select),.stApp :is(.hint,.meta,.guard span,.legendline,.legendline small,.pill,.audit,.tile small,.compare small,.tile header,.compare header,.tile i,.compare i,.compare>em,.storyline small,.storyline div,.note-card div,.alertline,.charthead span,.charthead em),
+.stApp .stTabs [role=tab] p,.stApp [data-testid=stButtonGroup] button,.stApp [data-testid=stButtonGroup] button p,
+.stApp .radarlist :is(td,th),#panel .st-key-toplist td,#panel select,.stApp .action,
+.r4 :is(.rtoolbar .rfilter,.rday,.rsearch,.rdays button,.rzonename,.rzonename small,.rname,.rfoot,.rmuted,.rsub,.rlink,.rpill,.rpill b,.rlocation>span,.rlevel,.rmetrics span,.rmetrics small,.rfacts span,.rfacts b,.rrec,.rbtn,.rmilestones,.rtap,.rgraph svg,.rgraph text,.rtip,.rtip small,table,td small,.rlegend button){
+ font-size:var(--rd-body)
+}
+.stApp .hero strong,.stApp .tile strong,.stApp .compare strong,.r4 .rmetrics b{
+ font-size:var(--rd-value);font-weight:700;line-height:1.2;letter-spacing:0
+}
+.stApp .hero strong{font-weight:650;color:var(--rd-ink);line-height:1.3}
+.stApp .tile strong,.r4 .rmetrics b{color:var(--rd-ink);font-weight:600}
+.stApp .compare .current{color:#b51f2b}
+.stApp .compare .former{color:var(--rd-note)}
+.stApp .compare .former strong{font-weight:600}
+.stApp .compare>em{font-style:normal;font-weight:600}
+.stApp .tile header,.stApp .compare header{font-weight:600;letter-spacing:0}
+.stApp .tile header{color:var(--rd-copy)}
+.stApp .tile small,.stApp .meta,.stApp .hint,.stApp .charthead span,.stApp .legendline,.r4 .rmuted,.r4 .rsub{color:var(--rd-note)}
+.stApp .guard span,body.stApp nav button,.stApp .modes button,.r4 .rdays button,.r4 .rpill,.r4 .rzonename small,.r4 .rlegend button{font-weight:400}
+body.stApp nav button[aria-pressed=true],.stApp .modes button.on,.r4 button[aria-pressed=true],.r4 .rname,.r4 .rfacts b,.r4 .rlevel,.r4 .rzonename{font-weight:600}
+.stApp :is(.charthead b,.part,.note-card .part,.report-note b),.r4 h3,.r4 .rlocation strong,#panel .st-key-nlp h3,.stApp .st-key-history>b,#rules output{
+ font:600 var(--rd-title)/1.4 var(--rd-face);letter-spacing:0;color:var(--rd-ink)
+}
+.stApp .storyline b,.r4 .rproofline b,.r4 .rnode.is-picked,.r4 .rnode.priority{font-size:var(--rd-title);font-weight:600}
+.r4 .rnode:not(.priority):not(.is-picked){font-size:var(--rd-body)}
+.r4 .rlocation>span:last-child{font-size:var(--rd-body)}
+#panel .r4 .rfilter,#panel .r4 .rday,.r4 .rtoolbar .rfilter,.r4 .rday{
+ line-height:1.35;font-weight:400;padding-block:2px
+}
+.r4 .rmetrics small,.stApp .tile i,.stApp .compare i{font-weight:400}
+.stApp .radarlist table,.stApp .audit{color:var(--rd-copy);font-size:var(--rd-body)}
+.stApp .radarlist th,.stApp .audit th,.r4 th{color:var(--rd-note);font-weight:600}
+.stApp .radarlist td:nth-child(2),.stApp .radarlist td:nth-child(5){font-weight:600;color:var(--rd-ink)}
+.stApp .radarlist td:nth-child(6){font-weight:400}
+.stApp .st-key-alerts .radarlist td:nth-child(5){color:var(--rd-blue)}
+.stApp .radarlist :is(th,td){padding:12px 16px}
+.stApp .charthead em span{color:inherit}
+.stApp .radarlist .pill.red{color:#b51f2b}
+.stApp .radarlist .pill.amber{color:#904500}
+.stApp .st-key-history>b{display:block;margin-bottom:10px}
+@media(max-width:1600px),(max-height:900px){.stApp .hero strong{font-size:var(--rd-title)}}
+@media(max-width:970px){.stApp .tile strong{font-size:var(--rd-title)}}
+@media(max-width:690px){.stApp .tile header,.stApp .compare header{line-height:1.35}.stApp .compare>em{font-size:var(--rd-body)}}
+
+/* Daily and period reports: the same wording, grouped by reading order. */
+.report-doc{max-width:1280px;padding:0 3%;margin:36px auto;background:#fff}
+.brief{font-size:var(--rd-body);color:var(--rd-copy);line-height:1.7;overflow-wrap:anywhere}
+.stApp .st-key-reports{padding:20px 26px}
+.brief-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px;float:right;margin:0 0 10px 16px}
+.brief-tools #print{background:#fff;color:var(--rd-blue);border:1px solid #b6cce8}
+.brief-tools .action:hover{box-shadow:inset 0 0 0 1px var(--rd-blue)}
+.st-key-reports>.brief .brief-head{min-height:41px;align-items:center}
+.brief .brief-head{display:flex;gap:8px 20px;align-items:baseline;flex-wrap:wrap}
+.brief .brief-head b{font-size:var(--rd-title);line-height:1.45;color:var(--rd-ink);font-weight:600}
+.brief .brief-head span,.brief .brief-meta{color:var(--rd-note)}
+.brief .brief-overview{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:baseline;clear:both;margin:8px 0 18px;padding:8px 0 17px;border-bottom:1px solid #dfe6ee}
+.brief .brief-overview b{font-size:var(--rd-value);line-height:1.25;font-weight:600;color:var(--rd-ink);margin:0 5px}
+.brief .brief-overview span:first-child b{color:var(--rd-blue)}
+.brief .brief-overview span{white-space:nowrap}
+.brief .brief-columns{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:0 clamp(24px,2.2vw,42px);align-items:start}
+.brief .brief-columns>div+div{border-left:1px solid #dfe6ee;padding-left:clamp(24px,2.2vw,42px)}
+.brief .brief-title,.brief summary{font-size:var(--rd-title);font-weight:600;color:var(--rd-ink);line-height:1.5;margin:0 0 10px}
+.brief .brief-row{display:grid;grid-template-columns:6.2em 1fr;gap:14px;align-items:baseline;padding:8px 0;break-inside:avoid}
+.brief .brief-row>span:first-child{font-weight:500;color:var(--rd-note)}
+.brief .brief-row b{color:var(--rd-ink);font-weight:600}
+.brief .brief-row:first-child{border:0}
+.brief .brief-row+.brief-row{border-top:1px solid #e8edf3}
+.brief .brief-columns .brief-row{padding-block:14px}
+.brief .brief-case{padding:11px 0;break-inside:avoid}
+.brief .brief-case+.brief-case{border-top:1px solid #e4eaf0}
+.brief .brief-line{display:flex;align-items:baseline;gap:5px 16px;flex-wrap:wrap}
+.brief .brief-line b{color:var(--rd-ink);font-weight:600}
+.brief .brief-line strong{color:#b51f2b;font-weight:600}
+.brief .brief-line .watch{color:#975000}
+.brief .brief-case p,.brief .brief-row p{margin:2px 0 0;font-size:var(--rd-body);line-height:1.65;color:var(--rd-copy)}
+.brief .brief-case p{color:var(--rd-note)}
+.brief .brief-case p b{color:var(--rd-ink);font-weight:600}
+.brief .brief-meta,.brief details{border-top:1px solid #dde4ee;margin-top:14px;padding-top:14px}
+.brief .brief-meta .brief-row{padding:3px 0}
+.brief summary{cursor:pointer;margin:0}
+.brief summary::marker{color:var(--rd-blue)}
+.brief .scroll{overflow:auto;margin:12px 0 18px}
+.brief .audit{width:100%;border-collapse:collapse;font-size:var(--rd-body)}
+.brief .audit :is(td,th){padding:10px 14px;border-bottom:1px solid #e1e8ef;text-align:left;white-space:nowrap}
+.brief .audit th{background:#f1f5fa;color:var(--rd-note);font-weight:600}
+.brief .audit :is(td,th):not(:first-child){text-align:right}
+.brief .audit td:nth-child(2){color:var(--rd-blue);font-weight:600}
+@media(max-width:1100px),print{
+ .brief .brief-columns{grid-template-columns:1fr;gap:20px}
+ .brief .brief-columns>div+div{border:0;padding:0}
+}
+@media(max-width:640px){
+ .stApp .st-key-reports{padding:16px}
+ .brief .brief-row{grid-template-columns:1fr;gap:0}
+ .brief .brief-overview{gap:10px 20px}
+}
+@media print{
+ .report-doc,.brief{margin:0;padding:0;--rd-body:10pt;--rd-title:13pt;--rd-value:18pt}
+ .stApp .st-key-reports{border:0;padding:0}
+ .brief-tools{display:none}
+ .brief,.brief details{break-inside:auto}
+ .brief summary,.brief .brief-title{break-after:avoid}
+ .brief .scroll{overflow:visible}
+ .brief .audit :is(td,th){padding:5px 6px;white-space:normal}
+ .brief .audit tr{break-inside:avoid}
+ .brief details::details-content{display:block;content-visibility:visible}
+}
+</style></head><body class="report-doc"><article class="brief"><div class="brief-head"><b>障碍研判日报</b><span>内置模拟数据　·　2026-12-16 至 2026-12-22</span></div><div class="brief-overview"><span>当日独立事件<b>24</b> 起</span><span>近 7 天累计<b>112</b> 起</span><span>较上期<b>+41</b> 起</span></div><div class="brief-columns"><div><div class="brief-title">研判摘要</div><div class="brief-row"><span>账号覆盖</span><span>102 个已识别账号，另有 9 起缺少账号</span></div><div class="brief-row"><span>片区变化</span><span>临港实验区 · 营前镇 · 前营村本期 7 起，上期 0 起（明显增加）</span></div><div class="brief-row"><span>疑似原因</span><span>施工破坏本期 6 起，上期 0 起（明显增加）</span></div><div class="brief-row"><span>集中时段</span><span>08:00–12:00 共 29 起，占本期 25.9%</span></div><div class="brief-row"><span>模型线索</span><span>网速或质量异常 · 27 起，待核实</span></div><div class="brief-row"><span>当前预警规则</span><span>7 天内 3 起关注、5 起重点预警。</span></div></div><div><div class="brief-title">片区预警与排查建议</div><div class="brief-case"><div class="brief-line"><strong>重点预警</strong><b>临港实验区 · 前营村</b><b>户线断(入户光路) 7 起</b></div><p>已识别 5 个账号，另有 2 起待核。线索为外力破坏-无人机作业(5)。</p><p><b>排查建议　</b>联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标。</p></div><div class="brief-case"><div class="brief-line"><strong>重点预警</strong><b>临港实验区 · 南岗村</b><b>户线断(入户光路) 6 起</b></div><p>已识别 5 个账号，另有 1 起待核。线索为施工破坏(6)。</p><p><b>排查建议　</b>联系村委/施工方确认修路或下水道施工范围；安排装维驻点巡线，对跨越段做临时保护或迁改。</p></div><div class="brief-case"><div class="brief-line"><strong>重点预警</strong><b>临港实验区 · 翠湖苑</b><b>主干/配线光路故障 5 起</b></div><p>已识别 5 个账号，另有 0 起待核。线索为设备/光路老化(3)。</p><p><b>排查建议　</b>对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题。</p></div><div class="brief-case"><div class="brief-line"><strong class="watch">关注</strong><b>临港实验区 · 锦绣荷园</b><b>户线断(入户光路) 3 起</b></div><p>已识别 3 个账号，另有 0 起待核。线索为待现场排查确认。</p><p><b>排查建议　</b>同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检。</p></div><div class="brief-case"><div class="brief-line"><strong class="watch">关注</strong><b>白石县 · 龙王村</b><b>户线断(入户光路) 3 起</b></div><p>已识别 3 个账号，另有 0 起待核。线索为外力破坏-车辆/挂断(1)。</p><p><b>排查建议　</b>排查村口/道路跨越段皮线垂度，抬高过路线缆高度。</p></div></div></div><div class="brief-meta"><div class="brief-row"><span>统计范围</span><span>仅区域候选事件</span></div><div class="brief-row"><span>上期</span><span>2026-12-09 至 2026-12-15　　上月同期　2026-11-16 至 2026-11-22</span></div><div class="brief-row"><span>口径说明</span><span>按独立事件首次发生日统计。历史覆盖按最早报修日期估算，缺失批次可能影响对比。上月同期取上月相应截止日向前等长窗口。原因来自记录归类。离线模型提供候选线索，需现场核实。</span></div></div><details><summary>片区对比</summary><div class="scroll"><table class="audit"><thead><tr><th>片区</th><th>本期</th><th>上期</th><th>前两期</th><th>增量</th><th>环比</th><th>上月同期</th><th>走势</th></tr></thead><tbody><tr><td>临港实验区 · 营前镇 · 前营村</td><td>7</td><td>0</td><td>0</td><td>7</td><td>新增</td><td>0</td><td>明显增加</td></tr><tr><td>临港实验区 · 大马乡 · 南岗村</td><td>6</td><td>0</td><td>0</td><td>6</td><td>新增</td><td>0</td><td>明显增加</td></tr><tr><td>临港实验区 · 滨河街道 · 翠湖苑</td><td>5</td><td>0</td><td>0</td><td>5</td><td>新增</td><td>0</td><td>明显增加</td></tr><tr><td>临港实验区 · 郑港街道 · 河东第二安置区</td><td>5</td><td>1</td><td>2</td><td>4</td><td>+400%</td><td>2</td><td>明显增加</td></tr><tr><td>临港实验区 · 郑港街道 · 河东第四安置区</td><td>5</td><td>1</td><td>2</td><td>4</td><td>+400%</td><td>1</td><td>明显增加</td></tr><tr><td>临港实验区 · 大马乡 · 北岗村</td><td>4</td><td>1</td><td>4</td><td>3</td><td>+300%</td><td>5</td><td>明显增加</td></tr><tr><td>临港实验区 · 郑港街道 · 锦绣荷园</td><td>3</td><td>0</td><td>0</td><td>3</td><td>新增</td><td>0</td><td>明显增加</td></tr><tr><td>白石县 · 石门镇 · 王庄村</td><td>4</td><td>2</td><td>1</td><td>2</td><td>+100%</td><td>1</td><td>连续三期上升</td></tr><tr><td>白石县 · 龙王乡 · 龙王村</td><td>4</td><td>2</td><td>3</td><td>2</td><td>+100%</td><td>4</td><td>明显增加</td></tr><tr><td>临港实验区 · 大马乡 · 后宫村</td><td>3</td><td>1</td><td>1</td><td>2</td><td>+200%</td><td>2</td><td>明显增加</td></tr><tr><td>临港实验区 · 大马乡 · 门张村</td><td>3</td><td>1</td><td>2</td><td>2</td><td>+200%</td><td>1</td><td>明显增加</td></tr><tr><td>临港实验区 · 营前镇 · 芦庄村</td><td>3</td><td>1</td><td>4</td><td>2</td><td>+200%</td><td>2</td><td>明显增加</td></tr><tr><td>临港实验区 · 郑港街道 · 锦绣枣园小区</td><td>3</td><td>1</td><td>5</td><td>2</td><td>+200%</td><td>4</td><td>明显增加</td></tr><tr><td>白石县 · 龙王乡 · 下河村</td><td>3</td><td>1</td><td>4</td><td>2</td><td>+200%</td><td>3</td><td>明显增加</td></tr><tr><td>白石县 · 龙王乡 · 桃园村</td><td>3</td><td>1</td><td>2</td><td>2</td><td>+200%</td><td>1</td><td>明显增加</td></tr><tr><td>青禾县 · 三官镇 · 陆庄村</td><td>3</td><td>1</td><td>3</td><td>2</td><td>+200%</td><td>2</td><td>明显增加</td></tr><tr><td>青禾县 · 八岗镇 · 李家寨村</td><td>3</td><td>1</td><td>2</td><td>2</td><td>+200%</td><td>1</td><td>明显增加</td></tr><tr><td>临港实验区 · 滨河街道 · 名门郡景小区</td><td>4</td><td>3</td><td>2</td><td>1</td><td>+33%</td><td>2</td><td>连续三期上升</td></tr><tr><td>临港实验区 · 营前镇 · 马坊村</td><td>3</td><td>2</td><td>5</td><td>1</td><td>+50%</td><td>2</td><td>上升</td></tr><tr><td>青禾县 · 三官镇 · 张庄村</td><td>3</td><td>2</td><td>2</td><td>1</td><td>+50%</td><td>4</td><td>上升</td></tr><tr><td>青禾县 · 三官镇 · 前霍村</td><td>2</td><td>1</td><td>1</td><td>1</td><td>+100%</td><td>2</td><td>上升</td></tr><tr><td>临港实验区 · 营前镇 · 柳河村</td><td>1</td><td>0</td><td>0</td><td>1</td><td>新增</td><td>0</td><td>上升</td></tr><tr><td>青禾县 · 八岗镇 · 王庄村</td><td>1</td><td>0</td><td>1</td><td>1</td><td>新增</td><td>1</td><td>上升</td></tr><tr><td>临港实验区 · 滨河街道 · 滨河第一安置区</td><td>3</td><td>3</td><td>2</td><td>0</td><td>+0%</td><td>2</td><td>持平</td></tr><tr><td>青禾县 · 三官镇 · 陈楼村</td><td>3</td><td>3</td><td>3</td><td>0</td><td>+0%</td><td>4</td><td>持平</td></tr><tr><td>青禾县 · 八岗镇 · 杏花村</td><td>3</td><td>3</td><td>4</td><td>0</td><td>+0%</td><td>5</td><td>持平</td></tr><tr><td>白石县 · 石门镇 · 杨树沟村</td><td>2</td><td>2</td><td>2</td><td>0</td><td>+0%</td><td>1</td><td>持平</td></tr><tr><td>白石县 · 石门镇 · 黄土坡村</td><td>2</td><td>2</td><td>1</td><td>0</td><td>+0%</td><td>3</td><td>持平</td></tr><tr><td>青禾县 · 八岗镇 · 双桥村</td><td>2</td><td>2</td><td>1</td><td>0</td><td>+0%</td><td>2</td><td>持平</td></tr><tr><td>临港实验区 · 滨河街道 · 祥云和苑</td><td>1</td><td>1</td><td>1</td><td>0</td><td>+0%</td><td>3</td><td>持平</td></tr><tr><td>白石县 · 龙王乡 · 上河村</td><td>1</td><td>1</td><td>1</td><td>0</td><td>+0%</td><td>1</td><td>持平</td></tr><tr><td>青禾县 · 八岗镇 · 蔡庄坡村</td><td>0</td><td>0</td><td>0</td><td>0</td><td>持平</td><td>1</td><td>持平</td></tr><tr><td>临港实验区 · 大马乡 · 桐树村</td><td>3</td><td>4</td><td>2</td><td>-1</td><td>-25%</td><td>1</td><td>下降</td></tr><tr><td>临港实验区 · 大马乡 · 胡庄村</td><td>2</td><td>3</td><td>3</td><td>-1</td><td>-33%</td><td>3</td><td>下降</td></tr><tr><td>临港实验区 · 郑港街道 · 裕鸿世界港</td><td>2</td><td>3</td><td>2</td><td>-1</td><td>-33%</td><td>2</td><td>下降</td></tr><tr><td>临港实验区 · 郑港街道 · 润丰悦尚小区</td><td>1</td><td>2</td><td>1</td><td>-1</td><td>-50%</td><td>5</td><td>下降</td></tr><tr><td>临港实验区 · 营前镇 · 后营村</td><td>0</td><td>1</td><td>2</td><td>-1</td><td>-100%</td><td>1</td><td>下降</td></tr><tr><td>临港实验区 · 营前镇 · 寨东村</td><td>2</td><td>4</td><td>1</td><td>-2</td><td>-50%</td><td>3</td><td>下降</td></tr><tr><td>临港实验区 · 滨河街道 · 云筑国际小区</td><td>1</td><td>3</td><td>2</td><td>-2</td><td>-67%</td><td>1</td><td>下降</td></tr><tr><td>临港实验区 · 滨河街道 · 永和花园</td><td>1</td><td>3</td><td>4</td><td>-2</td><td>-67%</td><td>4</td><td>下降</td></tr><tr><td>白石县 · 石门镇 · 石门村</td><td>1</td><td>4</td><td>2</td><td>-3</td><td>-75%</td><td>1</td><td>下降</td></tr><tr><td>青禾县 · 三官镇 · 铁李村</td><td>1</td><td>4</td><td>3</td><td>-3</td><td>-75%</td><td>3</td><td>下降</td></tr></tbody></table></div></details><details><summary>疑似原因对比</summary><div class="scroll"><table class="audit"><thead><tr><th>疑似原因</th><th>本期</th><th>上期</th><th>前两期</th><th>增量</th><th>环比</th><th>上月同期</th><th>走势</th></tr></thead><tbody><tr><td>待现场核实</td><td>77</td><td>56</td><td>62</td><td>21</td><td>+38%</td><td>69</td><td>明显增加</td></tr><tr><td>施工破坏</td><td>6</td><td>0</td><td>0</td><td>6</td><td>新增</td><td>0</td><td>明显增加</td></tr><tr><td>外力破坏-无人机作业</td><td>5</td><td>0</td><td>0</td><td>5</td><td>新增</td><td>0</td><td>明显增加</td></tr><tr><td>设备/光路老化</td><td>9</td><td>6</td><td>5</td><td>3</td><td>+50%</td><td>4</td><td>连续三期上升</td></tr><tr><td>外力破坏-车辆/挂断</td><td>8</td><td>5</td><td>11</td><td>3</td><td>+60%</td><td>6</td><td>明显增加</td></tr><tr><td>局端/数据异常</td><td>7</td><td>4</td><td>5</td><td>3</td><td>+75%</td><td>6</td><td>明显增加</td></tr><tr><td>自然天气因素</td><td>0</td><td>0</td><td>0</td><td>0</td><td>持平</td><td>1</td><td>持平</td></tr></tbody></table></div></details><details><summary>时段对比</summary><div class="scroll"><table class="audit"><thead><tr><th>时段</th><th>本期</th><th>上期</th><th>前两期</th><th>增量</th><th>环比</th><th>上月同期</th><th>走势</th></tr></thead><tbody><tr><td>08:00–12:00</td><td>29</td><td>14</td><td>18</td><td>15</td><td>+107%</td><td>22</td><td>明显增加</td></tr><tr><td>16:00–20:00</td><td>26</td><td>15</td><td>22</td><td>11</td><td>+73%</td><td>23</td><td>明显增加</td></tr><tr><td>12:00–16:00</td><td>27</td><td>19</td><td>17</td><td>8</td><td>+42%</td><td>17</td><td>连续三期上升</td></tr><tr><td>00:00–04:00</td><td>18</td><td>14</td><td>15</td><td>4</td><td>+29%</td><td>12</td><td>上升</td></tr><tr><td>20:00–24:00</td><td>7</td><td>5</td><td>5</td><td>2</td><td>+40%</td><td>5</td><td>明显增加</td></tr><tr><td>04:00–08:00</td><td>5</td><td>4</td><td>6</td><td>1</td><td>+25%</td><td>7</td><td>上升</td></tr></tbody></table></div></details><details><summary>网格对比</summary><div class="scroll"><table class="audit"><thead><tr><th>网格</th><th>本期</th><th>上期</th><th>前两期</th><th>增量</th><th>环比</th><th>上月同期</th><th>走势</th></tr></thead><tbody><tr><td>模拟网格 · 大马乡</td><td>21</td><td>10</td><td>12</td><td>11</td><td>+110%</td><td>12</td><td>明显增加</td></tr><tr><td>模拟网格 · 郑港街道</td><td>19</td><td>8</td><td>12</td><td>11</td><td>+138%</td><td>14</td><td>明显增加</td></tr><tr><td>模拟网格 · 营前镇</td><td>16</td><td>8</td><td>12</td><td>8</td><td>+100%</td><td>8</td><td>明显增加</td></tr><tr><td>模拟网格 · 龙王乡</td><td>11</td><td>5</td><td>10</td><td>6</td><td>+120%</td><td>9</td><td>明显增加</td></tr><tr><td>模拟网格 · 八岗镇</td><td>9</td><td>6</td><td>8</td><td>3</td><td>+50%</td><td>10</td><td>明显增加</td></tr><tr><td>模拟网格 · 滨河街道</td><td>15</td><td>13</td><td>11</td><td>2</td><td>+15%</td><td>12</td><td>连续三期上升</td></tr><tr><td>模拟网格 · 三官镇</td><td>12</td><td>11</td><td>12</td><td>1</td><td>+9%</td><td>15</td><td>上升</td></tr><tr><td>模拟网格 · 石门镇</td><td>9</td><td>10</td><td>6</td><td>-1</td><td>-10%</td><td>6</td><td>下降</td></tr></tbody></table></div></details><details><summary>区县对比</summary><div class="scroll"><table class="audit"><thead><tr><th>区县</th><th>本期</th><th>上期</th><th>前两期</th><th>增量</th><th>环比</th><th>上月同期</th><th>走势</th></tr></thead><tbody><tr><td>临港实验区</td><td>71</td><td>39</td><td>47</td><td>32</td><td>+82%</td><td>46</td><td>明显增加</td></tr><tr><td>白石县</td><td>20</td><td>15</td><td>16</td><td>5</td><td>+33%</td><td>15</td><td>明显增加</td></tr><tr><td>青禾县</td><td>21</td><td>17</td><td>20</td><td>4</td><td>+24%</td><td>25</td><td>上升</td></tr></tbody></table></div></details><details><summary>故障类别对比</summary><div class="scroll"><table class="audit"><thead><tr><th>故障类别</th><th>本期</th><th>上期</th><th>前两期</th><th>增量</th><th>环比</th><th>上月同期</th><th>走势</th></tr></thead><tbody><tr><td>户线断(入户光路)</td><td>51</td><td>28</td><td>30</td><td>23</td><td>+82%</td><td>33</td><td>明显增加</td></tr><tr><td>主干/配线光路故障</td><td>34</td><td>22</td><td>24</td><td>12</td><td>+55%</td><td>19</td><td>明显增加</td></tr><tr><td>网速慢/感知质差</td><td>27</td><td>21</td><td>29</td><td>6</td><td>+29%</td><td>34</td><td>上升</td></tr></tbody></table></div></details></article></body></html>
