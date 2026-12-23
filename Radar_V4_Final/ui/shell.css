@@ -97,3 +97,51 @@ body.stApp>main,.stMain [data-testid=stVerticalBlock]{gap:11px}
  .stApp .modes{margin-bottom:5px}
  .stApp .tune,.stApp [data-testid=stExpandSidebarButton]{top:6px}
 }
+/* Weekly workbook is the primary entry. Keep it visible even on a laptop. */
+.topbar{display:flex;align-items:center;gap:18px;min-width:0}
+#head{flex:1;min-width:0}
+.stApp .st-key-topbar[data-testid=stHorizontalBlock]{align-items:center;flex-direction:row-reverse}
+.st-key-topbar [data-testid=stElementContainer]:has(.hero){flex:1 1 0%;min-width:0}
+.stApp .go-week,.st-key-importEntry button,.st-key-commitWeek button,.st-key-intakeShortcut button{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:white!important;background:#0068d4!important;border:1px solid #005bbf!important;border-radius:12px;padding:0 19px;min-height:46px;white-space:nowrap;font:600 var(--rd-body,16px)/1.45 var(--rd-face,sans-serif);text-decoration:none;cursor:pointer;box-shadow:0 3px 8px #0053ae22}
+.stApp .go-week:hover,.st-key-importEntry button:hover{background:#005bbd!important}
+.go-week:before,.st-key-importEntry button:before{content:"";width:20px;height:20px;display:block;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5'/%3E%3C/svg%3E")}
+.st-key-importEntry button p,.st-key-commitWeek button p,.st-key-intakeShortcut button p{color:#fff!important;font-weight:600!important}
+.st-key-commitWeek button:disabled{opacity:.55}
+.stApp .st-key-weekly{width:min(100%,1080px);margin:clamp(10px,6vh,80px) auto 0}
+.wintro span,.week-steps b{color:#0061c7;font-weight:600}
+.stApp .wintro h1{font-size:var(--rd-big,32px);font-weight:650;color:#142b48;padding:0;margin:7px 0;line-height:1.4}
+.stApp .wintro p,.week-steps p,.wroute p{margin:5px 0 0;color:#465e77;line-height:1.65;font-size:var(--rd-body,16px)}
+.st-key-weekCard{padding:26px 32px;background:#fff;border:1px solid #d5dfec;border-radius:21px;box-shadow:0 6px 24px #213c5607;margin:14px 0}
+.stApp .st-key-weekly [data-testid=stCaptionContainer] p,.stApp .st-key-weekly small{color:#455f7a!important}
+.stApp .st-key-weekly [data-testid=stCaptionContainer] p,.stApp .st-key-weekly button p{font-size:var(--rd-body,16px)!important}
+.stApp .st-key-week_file [data-testid=stFileUploaderDropzone]{display:flex;align-items:center;justify-content:center;gap:16px;background:#f0f6ff;border:2px dashed #82afe1;border-radius:16px;min-height:140px;padding:20px 30px}
+.stApp .st-key-week_file [data-testid=stFileUploaderDropzone]>span{align-self:center;height:auto}
+.stApp .st-key-week_file [data-testid=stFileUploaderDropzone] button{color:white;background:#0068d4;padding:11px 24px;border-radius:12px}
+.stApp .st-key-weekly [data-testid=stFileUploaderDropzone] button p{font-size:0!important}
+.stApp .st-key-weekly [data-testid=stFileUploaderDropzone] button p:after{content:"选择文件";font-size:var(--rd-body,16px)!important}
+.stApp .st-key-week_file [data-testid=stFileUploaderDropzone] button p:after{content:"选择 Excel 周表";font-weight:600;color:white}
+.st-key-week_file [data-testid=stFileUploaderDropzoneInstructions]>div{display:none}
+.st-key-week_file [data-testid=stFileUploaderDropzoneInstructions]:after{content:"或将 .xlsx 文件拖到此处";color:#355e88;font-size:var(--rd-body,16px)}
+.stApp .st-key-weekly:has(.week-details){margin-top:4px}
+.stApp .st-key-weekly:has(.week-details) .st-key-weekCard{padding-block:16px;margin-block:4px}
+.stApp .st-key-weekly:has(.week-details) [data-testid=stVerticalBlock]{gap:8px}
+.stApp .st-key-weekly:has(.week-details) [data-testid=stFileUploaderDropzone]{min-height:0;padding-block:8px}
+@media(max-height:820px){.stApp .st-key-weekly{margin-top:8px}.st-key-weekCard{margin-block:2px;padding-block:14px}.stApp .st-key-week_file [data-testid=stFileUploaderDropzone]{min-height:110px}}
+.st-key-week_file label p{font-weight:600;font-size:20px!important}
+.st-key-weekNav button{border-color:#b9cce3;border-radius:12px;padding:7px 16px;color:#204566}
+.st-key-weekNav .st-key-exampleWeek button{background:#e4f0ff;border-color:#b1cff6;color:#005abb}
+.week-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.week-steps>div{background:#f2f6fb;border:1px solid #e1e8f1;border-radius:14px;padding:15px}
+.week-details{display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap;padding:13px 17px;border-radius:12px;background:#eff6ff;color:#1b578d}
+#weekDialog{margin:auto;padding:30px 34px 22px;width:min(820px,94vw);max-height:92vh;overflow:auto;border:1px solid #dae2ed;color:#183452;border-radius:22px;font-family:var(--rd-face,sans-serif);font-size:var(--rd-body,16px);box-shadow:0 20px 64px #162b4640}
+#weekDialog::backdrop{background:rgba(17,38,62,.43);backdrop-filter:blur(3px)}
+#closeWeek{float:right;cursor:pointer;border:0;border-radius:50%;width:34px;height:34px;color:#324b6b;background:#edf2f8;font-size:20px}
+.wroute{padding:18px 0;margin-top:6px}
+.wroute>b{font-size:20px}
+.wroute.example{border-top:1px solid #d9e1eb;margin:0;padding-bottom:7px}
+.wroute .go-week,.wroute button{margin:14px 10px 0 0}
+.wroute button{background:white;color:#005ebd;border:1px solid #bdd1ec;border-radius:12px;padding:9px 16px;cursor:pointer;font-weight:600}
+@media(max-width:1760px){.topbar .guard,.st-key-topbar .guard{display:none!important}}
+@media(max-width:1120px){.stApp .topbar .hero strong,.stApp .st-key-topbar .hero strong{font-size:20px}.stApp .go-week{padding:0 12px}}
+@media(max-width:800px){.topbar{flex-wrap:wrap;gap:9px}#head{flex-basis:100%}.week-steps{grid-template-columns:1fr}#weekDialog,.st-key-weekCard{padding:18px}}
+@media print{.go-week,#weekDialog{display:none!important}}

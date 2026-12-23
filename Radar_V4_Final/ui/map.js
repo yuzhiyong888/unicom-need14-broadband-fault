@@ -106,6 +106,10 @@ function mountRadar(root,d,state,emit){
  const e=r4esc, q=s=>root.querySelector(s), all=s=>Array.from(root.querySelectorAll(s));
  const areas=new Map(d.areas.map(a=>[a.rid,a]));
  const groups=d.groups.map((g,i)=>({...g,i,a:areas.get(g.rid)})).filter(g=>g.a);
+ const totals=new Map();
+ for(const g of groups)totals.set(g.rid,(totals.get(g.rid)||0)+g.n);
+ const frequency=()=>state.frequency&&!state.fault;
+ const value=g=>frequency()?totals.get(g.rid):g.n;
  const counties=[...new Set(d.areas.map(a=>a.county))];
  const faults=[...new Set(groups.map(g=>g.fault))].sort();
  const sample=d.areas.length===42 && d.areas.every((a,i)=>a.rid==='R'+String(i+1).padStart(3,'0'));
@@ -127,7 +131,7 @@ function mountRadar(root,d,state,emit){
  function pins(){
    const best=new Map();
    for(const g of filtered)if(!best.has(g.rid))best.set(g.rid,g);
-   if(chosen)best.set(chosen.rid,chosen);
+   if(chosen&&!frequency())best.set(chosen.rid,chosen);
    let places=d.areas.filter(a=>!state.county||state.county===a.county);
    const zones=sample&&!state.county;
    const projected=zones?places:places.slice().sort((a,b)=>a.county.localeCompare(b.county)||a.town.localeCompare(b.town));
@@ -137,8 +141,8 @@ function mountRadar(root,d,state,emit){
      let [x,y]=zones?r4slots[i]:[1200*((i%ncol)+.5+(ncol-Math.min(ncol,projected.length-Math.floor(i/ncol)*ncol))/2)/ncol,
                      39+(Math.floor(i/ncol)+.5)*287/nrow];
      const g=best.get(a.rid), hot=g && g.level!=='常规';
-     const sel=g && g===chosen;
-     const r=sel?24:g?.level==='苗头'?10:hot?Math.min(21,13+g.n):g?7:5;
+     const sel=g && g.rid===chosen?.rid;
+     const r=sel?24:g&&frequency()?Math.min(21,13+value(g)):g?.level==='苗头'?10:hot?Math.min(21,13+g.n):g?7:5;
      return {a,g,hot,sel,x:x*w/1200,y:y*h/342,r};
    }).sort((a,b)=>(!!b.sel-!!a.sel)||(!!b.hot-!!a.hot)||((b.g?.n||0)-(a.g?.n||0)));
    const labels=[], captions=[];
@@ -160,9 +164,9 @@ function mountRadar(root,d,state,emit){
      if(!g){
        nodes.push(`<span class="rnone" title="${e(a.name)} · 窗口内无匹配事件" style="${position}"></span>`);continue
      }
-     const title=`${e(a.county)} · ${e(a.town)} · ${e(a.name)}　${e(g.fault)}　${g.n} 起　${g.level}`;
+     const title=`${e(a.county)} · ${e(a.town)} · ${e(a.name)}　全片区 ${totals.get(g.rid)} 起　${e(g.fault)} ${g.n} 起　${g.level}`;
      const ink=r4colors[g.level], style=`${position}--ink:${ink};--dim:${2*r}px`;
-     const num=sel||(hot&&g.level!=='苗头')?g.n:'';
+     const num=sel||frequency()||(hot&&g.level!=='苗头')?value(g):'';
      nodes.push(`<button type="button" class="rnode ${sel?'is-picked':''} ${hot?'hot':''} ${g.level==='重点预警'?'priority':''}" data-pick="${g.i}" title="${title}" aria-label="${title}" aria-pressed="${!!sel}" style="${style}">${num}</button>`);
      if(!sel&&(!hot||g.level==='苗头'||(dense&&(!['重点预警'].includes(g.level)||labels.length>zoneNames.length+6))))continue;
      const len=Math.min(a.name.length,7)*16+24, bh=30;
@@ -183,7 +187,7 @@ function mountRadar(root,d,state,emit){
    const tabs=top.map(x=>`<button class="rpill" title="${e(x.a.name)} · ${e(x.fault)}" data-pick="${x.i}" aria-pressed="${g===x}">${marker(x)}<span>${e(x.a.name)}</span><b>${x.n}</b></button>`).join('');
    return `<div class="rflex rheadright"><h3>${r4icon('pin')}预警详情</h3><button class="rlink" data-action="list">全部组合 · ${filtered.length} ${r4icon('arrow')}</button></div>
    <div class="rcandidates">${tabs}</div>
-   <div class="rlocation"><strong>${e(a.name)}</strong>${tag(g)}<span>${e(a.county)} · ${e(a.town)}</span></div>
+   <div class="rlocation"><strong>${e(a.name)}</strong>${tag(g)}<span>${frequency()?'片区合计 '+totals.get(a.rid)+' 起 · 以下为单类':e(a.county)+' · '+e(a.town)}</span></div>
    <div class="rmetrics">
     ${[[g.n,'起','独立事件'],[g.users,'个','已识别账号'],[g.missing,'起','无账号报障']].map(([n,u,k])=>`<div><span>${k}</span><b>${n}<small> ${u}</small></b></div>`).join('')}
    </div>
@@ -303,7 +307,8 @@ function mountRadar(root,d,state,emit){
        <button class="rreset" aria-label="清除地图筛选" title="清除地图筛选" data-action="reset">${r4icon('reset')}</button>
        <div class="rdays">${[3,7,15,30].map(n=>`<button data-days="${n}" aria-pressed="${d.days===n}">${n} 天</button>`).join('')}</div></div>
        <div class="rcanvas" role="group" aria-label="区域风险点"></div>
-       <div class="rflex rfoot">${legend}<span class="rmuted">脱敏区域示意 · ${state.fault?'已按故障类别筛选':'默认展示各片区最高风险组合'}</span></div>
+       <div class="rflex rfoot">${legend}<span class="rmuted">${state.fault?'已按故障类别筛选':frequency()?'数字为片区合计 · 颜色按单类最高等级':'示意图 · 单类独立事件数'}</span>
+       ${state.fault?'':'<button type="button" class="rfreq" data-action="frequency" aria-pressed="'+!!state.frequency+'">'+(frequency()?'查看单类预警':'看片区总频次')+'</button>'}</div>
      </div>
      <div class="rcard rright" aria-live="polite">${detail()}</div></div>${viz}
      <dialog class="rmodal" aria-label="区域预警详情"></dialog>`;
@@ -319,7 +324,8 @@ function mountRadar(root,d,state,emit){
        if(+days!==d.days){q('.rdays').classList.add('busy');emit({days:+days,pair:state.pair})}return
      }
      switch(action){
-      case 'reset': state.fault=state.county='';state.pair=null;d.selected=null;render();break;
+      case 'frequency':state.frequency=!state.frequency;render();break;
+      case 'reset': state.fault=state.county='';state.frequency=false;state.pair=null;d.selected=null;render();break;
       case 'evidence':case 'latest':dialog('proof');break;
       case 'list':dialog('list');break;
       case 'close':q('dialog').close();break;

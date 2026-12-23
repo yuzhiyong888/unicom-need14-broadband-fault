@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 import plotly.graph_objects as go
 import ledger as db
+import phone_view
 from offline_model import predict, CORPUS
 from analysis_view import narrative, delta_message, report, printable, brief_html, comparisons_html
 
@@ -17,6 +18,7 @@ ROOT=Path(__file__).parent
 
 
 def persist(message):
+    phone_view.close_share(state)
     try:
         db.save_db(state)
     except (RuntimeError,OSError,db.sqlite3.Error) as exc:
@@ -28,6 +30,7 @@ def persist(message):
 
 
 def init(mode,load_default,base):
+    phone_view.close_share(state)
     state.workspace=mode
     state.corrections={}
     state.split_pairs=set()
@@ -38,6 +41,11 @@ def init(mode,load_default,base):
     if mode==db.DEMO:
         state.raw_records,state.batches,state.truth=load_default()
         state.regions=[dict(r,grid="模拟网格 · "+r["town"]) for r in base]
+    elif mode==db.WEEK:
+        state.regions=[db.DEFAULT_REGION]
+        raw,mapping=db.read_sheet(db.WEEK_FILE)
+        frame,audit=db.imported(raw,mapping,"障碍统计表","WEEK-01",state.regions)
+        db.record_batch(state,frame,audit,"WEEK-01","模拟周表 · 单表",hashlib.sha256(db.WEEK_FILE.read_bytes()).hexdigest())
     elif mode==db.CASE:
         state.regions=[db.DEFAULT_REGION]
         for i,(source,df) in enumerate(zip(["障碍统计表","人工补录台账"],db.case_tables())):
@@ -49,10 +57,46 @@ def init(mode,load_default,base):
     state.view_version=uuid.uuid4().hex
 
 
+def confirm_panel(records):
+    pending = records.loc[db.needs_reason(records)].sort_values("occurred_at", ascending=False)
+    done = [k for k, v in state.corrections.items() if v.get("confirmed_reason")]
+    with st.expander(f"一线口述回填　待核实 {len(pending)} 条 · 已回填 {len(done)} 条", expanded=bool(len(pending))):
+        st.caption("工单已存在时，在原记录回填装维核实的原因。仅有“无法上网”等用户描述时，请先询问一线处理人。")
+        if done:
+            history = records.loc[records.record_uid.isin(done), ["record_uid","address_masked","reason_raw"]]
+            st.dataframe(history.rename(columns={"record_uid":"原记录","address_masked":"脱敏地点","reason_raw":"一线核实结果"}),
+                         hide_index=True, width="stretch", height=130)
+        all_rows = st.checkbox("检索其他已有工单", value=pending.empty, key="all_reasons_"+state.view_version)
+        rows = records.sort_values("occurred_at",ascending=False) if all_rows else pending
+        if rows.empty:
+            return
+        labels = {r.record_uid: f"{r.occurred_at:%m-%d %H:%M} · {r.address_masked} · {r.record_uid}"
+                  for r in rows.itertuples()}
+        uid = st.selectbox("选择原工单", list(labels), format_func=labels.get, key="reason_target_"+state.view_version)
+        item = rows.loc[rows.record_uid==uid].iloc[0]
+        show = lambda x: "未填写" if pd.isna(x) or not str(x).strip() else str(x)
+        st.text(f"阶段汇报　{show(item.stage_raw)}\n当前原因　{show(item.reason_raw)}")
+        with st.form("verbal_"+state.view_version+uid, clear_on_submit=True):
+            note = st.text_area("一线核实结果（口述转记）", placeholder="例如，装维现场确认施工挖断入户皮线", max_chars=300)
+            ok = st.checkbox("已向一线处理人核实，文字中无个人信息")
+            if st.form_submit_button("回填原工单并重新统计"):
+                if not ok:
+                    st.warning("请先核实原因和脱敏情况。")
+                    return
+                try:
+                    db.confirm_reason(state.corrections, uid, note)
+                except ValueError as exc:
+                    st.warning(str(exc))
+                    return
+                persist("已回填原工单，未新增报障。重新归类时保留已确认的人工类别和片区。")
+
+
 def intake():
-    st.caption("本地历史库只保存经确认的台账和脱敏字段。工单原文件留在原位置。试用时请使用已脱敏样本。")
+    from weekly_intake import start
+    st.button("导入 Excel 并分析",type="primary",key="intakeShortcut",on_click=start)
+    st.caption("一张已核实的障碍统计表即可分析。下方保留人工台账和批量导入等可选操作。")
     if state.workspace!=db.LOCAL:
-        st.info("侧栏选择「本地历史库」后可导入自己的台账。模拟工作区与本地库隔离。")
+        st.caption("当前为模拟工作区。正式导入单独写入本地历史库，不会混入演示样本。")
     template=pd.DataFrame([["示例区","示例乡","大营村","示例网格","示例大营村"]],columns=db.REGION_KEYS)
     with st.expander("区域与网格字典 · 下载模板或登记村落",expanded=not state.regions):
         st.download_button("下载区域字典模板",template.to_csv(index=False).encode("utf-8-sig"),"区域字典模板.csv")

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>宽带区域预警 · 手机简报</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#142f4c;background:#eef2f6;font:15px/1.5 "Noto Sans SC","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:530px;margin:auto;padding:18px 13px 28px}
+header,.line,.name,.controls{display:flex;align-items:center;gap:8px}
+header svg{width:32px;flex:none}
+h1,h2,p{margin:0}
+h1,h2{font-size:19px;font-weight:650;line-height:1.4;letter-spacing:-.3px}
+header span{margin-left:auto;color:#145fa7;max-width:47%;text-align:right}
+#period,.muted,footer{color:#536a82}
+#period{margin:6px 0 12px}
+section{padding:14px 13px;margin:10px 0;background:#fff;border-radius:18px;border:1px solid #dbe2ec;box-shadow:0 2px 4px #233e5c04}
+#stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:0;text-align:center}
+#stats div+div{border-left:1px solid #e0e6ec}
+#stats strong{font-size:30px;display:block;line-height:1.22}
+#stats strong span{font-size:15px;font-weight:500;margin-left:3px}
+#stats div:first-child strong{color:#0066cc}
+#stats div:nth-child(2) strong{color:#ce3330}
+#stats div:last-child strong{color:#ab5900}
+#delta{padding:10px 0 0;margin:10px 0 0;border-top:1px solid #e0e6ec;text-align:center}
+button,select,textarea{font:inherit;color:inherit;background:white;cursor:pointer}
+button,select{border:1px solid #cedbe9;border-radius:11px;padding:6px 10px}
+button:focus-visible,select:focus-visible{outline:3px solid #1672dd}
+select{max-width:53%;margin-left:auto}
+#map{margin:10px 0 7px;border-radius:13px;overflow:hidden;background:#edf4fa;position:relative;min-height:174px}
+#map svg{width:100%;height:100%;position:absolute;inset:0}
+#map button{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:3px;padding:0;color:#132b47;background:none;border:0;max-width:39%}
+#map button b{background:var(--color);box-shadow:0 0 0 6px var(--ring),0 2px 5px #132b4733;color:#fff;border:2px solid #fff;min-width:37px;padding:0 5px;height:37px;border-radius:30px;line-height:33px}
+#map button span{max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#ffffffed;box-shadow:0 1px 3px #2346;border-radius:7px;padding:2px 6px;font-weight:600}
+#map button{width:38%;grid-template-columns:minmax(0,1fr)}
+#more{width:100%;border:none;margin-top:5px;background:#eef5ff;color:#0059b9}
+#map button[aria-pressed=true] span{background:#193859;color:#fff}
+.lv3{--color:#ca3533;--ring:#f74b4833;--bg:#fff0ee}
+.lv2{--color:#ab5800;--ring:#f091243d;--bg:#fff4df}
+.lv1{--color:#1766c3;--ring:#317ee42e;--bg:#edf5ff}
+.lv0{--color:#536b85;--ring:#697e972b;--bg:#eff4fa}
+#picked{padding:11px 0 0;margin-top:9px;border-top:1px solid #dee6ee}
+.name{justify-content:space-between;font-size:19px;font-weight:600;flex-wrap:wrap}
+.name i,.row i{color:var(--color);background:var(--bg);border-radius:8px;padding:2px 7px;font-size:15px;font-weight:600;font-style:normal;white-space:nowrap}
+p{overflow-wrap:anywhere}
+#picked p{margin-top:5px}
+#picked .act{background:#f2f7fd;padding:9px 10px;border-radius:9px;color:#185898}
+#rank{margin-top:7px}
+.row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 54px;gap:6px;align-items:center;text-align:left;padding:10px 0;border:none;border-bottom:1px solid #e4ebf3;border-radius:0}
+.row span{overflow-wrap:anywhere}
+.row b{text-align:right}
+.row[aria-pressed=true] span{color:#0066cc;font-weight:600}
+#chart{display:flex;align-items:end;gap:3px;margin:12px 0 4px;height:76px}
+#chart div{flex:1;text-align:center;min-width:0}
+#chart i{display:block;border-radius:4px 4px 0 0;max-width:26px;background:#adcdf1;margin:auto}
+#chart div:last-child i{background:#0071e3}
+.controls{justify-content:space-between;flex-wrap:wrap}
+#copy{background:#0068d5;color:white;border:0;padding:11px;width:100%;margin:3px 0 10px}
+textarea{width:100%;border:1px solid #bed0e1;border-radius:12px;padding:10px;resize:vertical}
+footer p{margin:7px 2px}
+@media(max-width:355px){main{padding:12px 8px}section{padding:12px 9px}header{gap:5px}header svg{width:26px}header span{max-width:40%}}
+@media print{#copy,#clip,select{display:none}body{background:#fff}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#0071e3"/><path d="M5 17h6l3-9 4 16 3-7h6" stroke="white" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg><h1>区域预警简报</h1><span id="source"></span></header>
+<p id="period"></p>
+<section><div id="stats"></div><p id="delta"></p></section>
+<section>
+<div class="line"><h2>片区频次地图</h2><select id="county" aria-label="筛选区县"><option value="">全部区县</option></select></div>
+<div id="map" aria-label="片区示意图"></div>
+<p class="muted" id="tip"></p>
+<div id="picked" aria-live="polite"></div>
+</section>
+<section><div class="line"><h2>片区清单</h2><select id="order" aria-label="清单排序"><option value="alert">预警优先</option><option value="total">频次优先</option></select></div>
+<div id="rank"></div><button id="more" hidden></button></section>
+<section><div class="controls"><h2>全区每日新增</h2><span class="muted">独立事件 / 起</span></div><div id="chart"></div><div class="controls muted" id="labels"></div></section>
+<footer>
+<button id="copy">复制全区简报</button><textarea id="clip" rows="6" hidden readonly aria-label="长按复制简报"></textarea>
+<p id="rules"></p><p>只读快照 · 示意位置无地理含义。异常需一线核实，请在授权范围内使用。</p>
+</footer>
+</main>
+<script>
+const d={"source":"内置模拟数据","period":"2026-12-16 至 2026-12-22","days":7,"complete":true,"total":112,"today":24,"prior":71,"series":[12,18,9,20,14,15,24],"dates":["2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"focus":5,"watch":3,"places":[{"county":"临港实验区","town":"营前镇","name":"前营村","n":7,"level":3,"items":[["户线断",7,3]]},{"county":"临港实验区","town":"大马乡","name":"南岗村","n":6,"level":3,"items":[["户线断",6,3]]},{"county":"临港实验区","town":"滨河街道","name":"翠湖苑","n":5,"level":3,"items":[["主干或配线光路",5,3]]},{"county":"白石县","town":"龙王乡","name":"龙王村","n":4,"level":2,"items":[["户线断",3,2],["主干或配线光路",1,0]]},{"county":"临港实验区","town":"郑港街道","name":"锦绣荷园","n":3,"level":2,"items":[["户线断",3,2]]},{"county":"临港实验区","town":"郑港街道","name":"河东第四安置区","n":5,"level":1,"items":[["户线断",2,1],["主干或配线光路",2,0],["网速慢",1,0]]},{"county":"临港实验区","town":"营前镇","name":"芦庄村","n":3,"level":1,"items":[["户线断",2,1],["主干或配线光路",1,0]]},{"county":"临港实验区","town":"滨河街道","name":"滨河第一安置区","n":3,"level":1,"items":[["户线断",2,1],["主干或配线光路",1,0]]},{"county":"临港实验区","town":"郑港街道","name":"锦绣枣园小区","n":3,"level":1,"items":[["网速慢",2,1],["户线断",1,0]]},{"county":"青禾县","town":"三官镇","name":"张庄村","n":3,"level":1,"items":[["户线断",2,1],["网速慢",1,0]]},{"county":"白石县","town":"石门镇","name":"杨树沟村","n":2,"level":1,"items":[["网速慢",2,1]]},{"county":"临港实验区","town":"郑港街道","name":"河东第二安置区","n":5,"level":0,"items":[["主干或配线光路",2,0],["网速慢",2,0],["户线断",1,0]]},{"county":"临港实验区","town":"大马乡","name":"北岗村","n":4,"level":0,"items":[["主干或配线光路",2,0],["户线断",2,0]]},{"county":"临港实验区","town":"滨河街道","name":"名门郡景小区","n":4,"level":0,"items":[["主干或配线光路",2,0],["网速慢",1,0],["户线断",1,0]]},{"county":"白石县","town":"石门镇","name":"王庄村","n":4,"level":0,"items":[["网速慢",2,0],["主干或配线光路",1,0],["户线断",1,0]]},{"county":"临港实验区","town":"营前镇","name":"马坊村","n":3,"level":0,"items":[["户线断",2,0],["主干或配线光路",1,0]]},{"county":"临港实验区","town":"大马乡","name":"门张村","n":3,"level":0,"items":[["户线断",2,0],["网速慢",1,0]]},{"county":"青禾县","town":"八岗镇","name":"杏花村","n":3,"level":0,"items":[["主干或配线光路",2,0],["网速慢",1,0]]},{"county":"青禾县","town":"三官镇","name":"陈楼村","n":3,"level":0,"items":[["户线断",2,0],["主干或配线光路",1,0]]},{"county":"青禾县","town":"三官镇","name":"陆庄村","n":3,"level":0,"items":[["网速慢",2,0],["户线断",1,0]]},{"county":"青禾县","town":"三官镇","name":"前霍村","n":2,"level":0,"items":[["主干或配线光路",2,0]]},{"county":"白石县","town":"石门镇","name":"黄土坡村","n":2,"level":0,"items":[["户线断",2,0]]},{"county":"临港实验区","town":"大马乡","name":"桐树村","n":3,"level":0,"items":[["主干或配线光路",1,0],["户线断",1,0],["网速慢",1,0]]},{"county":"临港实验区","town":"大马乡","name":"后宫村","n":3,"level":0,"items":[["户线断",1,0],["网速慢",1,0],["主干或配线光路",1,0]]},{"county":"青禾县","town":"八岗镇","name":"李家寨村","n":3,"level":0,"items":[["户线断",1,0],["网速慢",1,0],["主干或配线光路",1,0]]},{"county":"白石县","town":"龙王乡","name":"下河村","n":3,"level":0,"items":[["户线断",1,0],["网速慢",1,0],["主干或配线光路",1,0]]},{"county":"白石县","town":"龙王乡","name":"桃园村","n":3,"level":0,"items":[["主干或配线光路",1,0],["户线断",1,0],["网速慢",1,0]]},{"county":"临港实验区","town":"营前镇","name":"寨东村","n":2,"level":0,"items":[["网速慢",1,0],["主干或配线光路",1,0]]},{"county":"临港实验区","town":"大马乡","name":"胡庄村","n":2,"level":0,"items":[["主干或配线光路",1,0],["网速慢",1,0]]},{"county":"临港实验区","town":"郑港街道","name":"裕鸿世界港","n":2,"level":0,"items":[["主干或配线光路",1,0],["网速慢",1,0]]},{"county":"青禾县","town":"八岗镇","name":"双桥村","n":2,"level":0,"items":[["户线断",1,0],["网速慢",1,0]]},{"county":"临港实验区","town":"营前镇","name":"柳河村","n":1,"level":0,"items":[["户线断",1,0]]},{"county":"临港实验区","town":"滨河街道","name":"永和花园","n":1,"level":0,"items":[["主干或配线光路",1,0]]},{"county":"临港实验区","town":"滨河街道","name":"祥云和苑","n":1,"level":0,"items":[["主干或配线光路",1,0]]},{"county":"临港实验区","town":"滨河街道","name":"云筑国际小区","n":1,"level":0,"items":[["网速慢",1,0]]},{"county":"临港实验区","town":"郑港街道","name":"润丰悦尚小区","n":1,"level":0,"items":[["户线断",1,0]]},{"county":"青禾县","town":"八岗镇","name":"王庄村","n":1,"level":0,"items":[["主干或配线光路",1,0]]},{"county":"青禾县","town":"三官镇","name":"铁李村","n":1,"level":0,"items":[["网速慢",1,0]]},{"county":"白石县","town":"石门镇","name":"石门村","n":1,"level":0,"items":[["户线断",1,0]]},{"county":"白石县","town":"龙王乡","name":"上河村","n":1,"level":0,"items":[["网速慢",1,0]]}],"regional":true};
+const el=id=>document.getElementById(id), counts=level=>d.places.filter(p=>p.level===level).length;
+const levels=['常规','苗头','关注','重点预警'];
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const change=d.prior===null?'上期数据不足':d.prior===d.total?'与上期持平':'较上期'+(d.total>d.prior?'增加':'减少')+Math.abs(d.total-d.prior)+' 起';
+el('source').textContent=d.source;
+el('period').textContent=d.period+' · '+(d.complete?'近 '+d.days+' 天':'覆盖不足 '+d.days+' 天');
+el('stats').innerHTML=[['独立事件',d.total,'起'],['重点预警',counts(3),'处'],['关注',counts(2),'处']].map(([k,n,u])=>'<div>'+k+'<strong>'+n+'<span>'+u+'</span></strong></div>').join('');
+el('delta').textContent='截止日新增 '+d.today+' 起　·　'+change;
+el('rules').textContent=(d.regional?'默认外线口径':'含户内问题')+' · 同片区同类故障满 '+d.focus+' 起重点'+(d.watch<d.focus?'，满 '+d.watch+' 起关注':'')+'。片区按最高等级计一次，地图数字为各类合计。';
+for(const c of new Set(d.places.map(p=>p.county)))el('county').add(new Option(c,c));
+const plans={'户线断':'核实近期外力作业，巡查架空入户线。','主干或配线光路':'核对光功率及同路由告警，排查配线段。','网速慢':'核对高峰时段负载及接入链路质量。'};
+let selected,expanded=false;
+function render(pick,scroll=false){
+ const c=el('county').value;
+ const rows=d.places.filter(p=>!c||p.county===c);
+ if(el('order').value==='total')rows.sort((a,b)=>b.n-a.n||b.level-a.level);
+ selected=pick||rows[0];
+ el('more').hidden=rows.length<=5;
+ el('more').textContent=expanded?'收起清单':'查看全部 '+rows.length+' 处';
+ el('rank').innerHTML=(expanded?rows:rows.slice(0,5)).map((p,i)=>'<button class="row lv'+p.level+'" aria-pressed="'+(p===selected)+'"><span>'+esc(p.name)+'<br><span class="muted">'+esc(p.county)+' · '+esc(p.town)+'</span></span><i>'+levels[p.level]+'</i><b>'+p.n+' 起</b></button>').join('')||'本期无匹配事件';
+ Array.from(el('rank').children).forEach((b,i)=>b.onclick=()=>render(rows[i],true));
+ el('map').hidden=!selected;
+ el('picked').hidden=!selected;
+ if(!selected){el('tip').textContent='本期无可定位的独立事件。';return}
+ const shown=rows.slice(0,3);
+ if(!shown.includes(selected))shown[2]=selected;
+ const xy=[[],[[50,50]],[[26,36],[74,64]],[[21,38],[51,69],[80,32]]][shown.length];
+ el('map').innerHTML='<svg viewBox="0 0 350 174" preserveAspectRatio="none" aria-hidden="true"><rect width="350" height="174" fill="#e3edf7"/><path d="M0 0H133L104 87 68 118 0 110Z M219 0H350V119L265 102Z" fill="#d3e4f2"/><path d="M-10 120L68 118 104 87 145 -20M72 195L68 118M220 -5L265 102 356 119M265 102L242 183M0 32L115 50 230 25 350 77M150 180L164 40" stroke="white" stroke-width="4" fill="none"/><path d="M-15 172Q98 96 171 84T270 -10" fill="none" stroke="#9bcaf2" stroke-width="9"/><path d="M-10 56L360 153M37 -10L175 180M308 -10L176 183" stroke="#fff" stroke-width="2" fill="none"/></svg>';
+ shown.forEach((p,i)=>{
+  const b=document.createElement('button');b.className='lv'+p.level;b.style.left=xy[i][0]+'%';b.style.top=xy[i][1]+'%';
+  b.setAttribute('aria-pressed',p===selected);b.setAttribute('aria-label',p.name+' '+p.n+' 起 '+levels[p.level]);
+  b.innerHTML='<b>'+p.n+'</b><span>'+esc(p.name)+'</span>';b.onclick=()=>render(p);el('map').append(b)
+ });
+ el('tip').textContent='示意图 · '+shown.length+' / '+rows.length+' 处 · 点选查看分类';
+ const p=selected;
+ el('picked').innerHTML='<div class="name lv'+p.level+'"><p>'+esc(p.name)+' · '+p.n+' 起</p><i>'+levels[p.level]+'</i></div><p class="muted">'+esc(p.county)+' · '+esc(p.town)+'</p><p>'+p.items.map(([name,n,l])=>esc(name)+' '+n+' 起'+(l?'（'+levels[l]+'）':'')).join('　')+'</p>'+
+  (p.level>=2?'<p class="act">建议　'+(plans[p.items[0][0]]||'联系装维核对故障类别和影响范围。')+'</p>':'');
+ if(scroll)el('map').scrollIntoView({block:'center'})
+}
+el('county').onchange=el('order').onchange=()=>{expanded=false;render()};
+el('more').onclick=()=>{expanded=!expanded;render(expanded?selected:undefined);if(!expanded)el('rank').scrollIntoView()};
+render();
+const max=Math.max(1,...d.series);
+el('chart').innerHTML=d.series.map((v,i)=>v===null?'<div title="缺少覆盖">–</div>':'<div title="'+esc(d.dates[i])+' '+v+' 起">'+(d.series.length<=7?v:'')+'<i style="height:'+Math.max(1,v*50/max)+'px"></i></div>').join('');
+el('labels').innerHTML='<span>'+esc(d.dates[0].slice(5))+'</span><span>峰值 '+Math.max(0,...d.series)+' 起</span><span>'+esc(d.dates.at(-1).slice(5))+'</span>';
+el('copy').onclick=async()=>{
+ const top=d.places.filter(p=>p.level===3);
+ const summary=[d.source+' · '+d.period,'全区 '+d.total+' 起独立事件，'+change+'。重点 '+top.length+' 处，关注 '+counts(2)+' 处。',...top.slice(0,5).map(p=>p.county+' · '+p.town+' · '+p.name+'　'+p.items[0][0]+' '+p.items[0][1]+' 起'),top.length>5?'仅列前 5 处，详见简报。':'','预警线索需一线核实。'].filter(Boolean).join('\n');
+ try{await navigator.clipboard.writeText(summary);el('copy').textContent='已复制全区简报'}
+ catch{el('clip').value=summary;el('clip').hidden=false;el('clip').select();el('copy').textContent='长按下方文字复制'}
+};
+</script>
+</body></html>

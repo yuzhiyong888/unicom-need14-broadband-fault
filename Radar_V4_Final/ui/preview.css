@@ -72,3 +72,15 @@ nav button:hover{background:#ffffff80}nav button[aria-pressed=true]{background:w
  #panel>.analysis-pair{margin:6px 0}
 }
 @media(max-width:1199px){#panel .analysis-pair>div+div{margin-top:10px}}
+.phone-panel{display:grid;grid-template-columns:minmax(350px,410px) minmax(390px,660px);gap:clamp(24px,4vw,74px);justify-content:center;align-items:center;padding:14px 20px;background:white;border:1px solid #dde3ec;border-radius:20px}
+.phone-panel iframe{width:100%;height:clamp(500px,calc(100vh - 389px),720px);border:1px solid #c4d2e2;border-radius:22px;background:#eef2f6}
+.phone-info,.phone-steps{line-height:1.7;color:#38506a;font-size:var(--rd-body,16px)}
+.phone-kicker{color:#0068cf;font-weight:600}
+.phone-info h2,.phone-info h3{line-height:1.4;margin:7px 0;color:#162c46;font-size:20px}
+.phone-info h2{font-size:32px}
+.phone-info p,.phone-steps p{margin:6px 0 10px}
+.phone-block{border-top:1px solid #dde3ec;margin-top:22px;padding-top:14px}
+.phone-steps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.phone-steps div{padding:14px 18px 6px;border-radius:13px;background:#f1f6fc}
+.phone-steps b{color:#084e9f}
+@media(max-width:860px){.phone-panel,.phone-steps{grid-template-columns:1fr}.phone-panel iframe{max-width:420px;margin:auto}}

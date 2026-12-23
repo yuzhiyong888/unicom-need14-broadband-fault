@@ -16,11 +16,12 @@ from linked_view import map_data, DAYS, UI
 from analysis_view import report, brief_html, comparisons_html
 from offline_model import IDF,CENTERS,CATEGORY
 import ledger as db
+import phone_view
 
 
 def collect():
     packs=[]
-    for mode in [db.DEMO,db.CASE]:
+    for mode in [db.DEMO,db.CASE,db.WEEK]:
         app=AppTest.from_string("""import runpy,streamlit as st
 st.session_state.preview_env=runpy.run_path('charts_demo.py')""",default_timeout=90)
         app.session_state["insight_mode"]="多日研判"
@@ -56,6 +57,7 @@ st.session_state.preview_env=runpy.run_path('charts_demo.py')""",default_timeout
                     pending=e["pend"][["record_uid","occurred_at","address_masked","addr_note","symptom"]]
                     pending=pending.rename(columns=dict(record_uid="记录编号",occurred_at="报修时间",address_masked="脱敏地点",addr_note="匹配说明",symptom="类别"))
                     fixed=dict(map=map_data(e["REGIONS"],sm,e["valid"],rec,e["as_of_ts"],cfg,e["source_name"],e["available"]),
+                               missingReasons=int(db.needs_reason(rec).sum()),
                                stats=a,storyline=html('class="storyline"'),reason=next((m for m in markup if m.startswith('<div class="radarlist"') and '<th>走势</th>' in m),'<p>暂无可比较的原因。</p>'),
                                bar=plots[1],category=html('工单类别分布 ·'),audit=audit,pending=pending.to_dict('records'))
                     base={(g['rid'],g['fault']):i for i,g in enumerate(fixed["map"]["groups"])}
@@ -89,11 +91,21 @@ def render(packs):
         for sample in pack.values():
             stats=sample["fixed"]["stats"]
             sample["fixed"]["comparisonTables"]=comparisons_html(stats)
-            for d in sample["variants"].values():
+            m=sample["fixed"]["map"]
+            for limit,d in sample["variants"].items():
+                groups=(dict(m["groups"][i],level=level) for i,level in d["order"])
+                d["phone"]=phone_view.aggregate(stats,m["areas"],groups,int(limit),min(3,int(limit)),m["source"])
                 d["briefs"]={k:brief_html(d[k],stats) for k in ("daily","week")}
+    default=packs[0]
+    sample=default.get(7,default.get("7"))["variants"]
+    phone=sample.get(5,sample.get("5"))["phone"]
+    (ROOT/"模拟报告"/"手机简报_模拟.html").write_text(phone_view.document(phone),"utf8")
     content=head+"<style>"+css+read("preview.css")+read("shell.css")+read("map.css")+'</style><style id="rd-type">'+read("typography.css")+"</style></head>"
     content+='<body class="stApp">'+read("preview_body.html")+'<script>'+get_plotlyjs()+'</script><script>'
     content+='const packs='+inline(packs)+';const [idf,centers,categories]='+inline([IDF,CENTERS,CATEGORY])+';\n'
+    from base64 import b64encode
+    content+="const weekBook="+inline(b64encode(db.WEEK_FILE.read_bytes()).decode())+";\n"
+    content+="const phoneTemplate="+inline(phone_view.TEMPLATE.read_text("utf-8"))+";\n"
     content+=read("map.js")+"\n"+read("preview.js")+"</script></body></html>"
     (ROOT/"AGY_Demo.html").write_text(content,"utf8")
 

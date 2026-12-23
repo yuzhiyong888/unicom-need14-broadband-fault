@@ -175,3 +175,7 @@
  .r4 .rlegend button{padding:1px 7px}
  .r4 .rgraph{height:clamp(112px,calc(100vh - 608px),144px);margin-top:2px}
 }
+.r4 button.rfreq{background:#eaf3ff;border:1px solid #c3dcfa;border-radius:18px;font-size:var(--rd-body,16px);padding:2px 12px;color:#005cbf;cursor:pointer}
+.r4 button.rfreq[aria-pressed=true]{background:#046cda;color:white}
+.r4 .rfoot:has(.rfreq){column-gap:13px}
+@container(max-width:1240px){.r4 .rfoot:has(.rfreq){column-gap:8px}.r4 .rfoot:has(.rfreq) .rmuted{display:none}.r4 button.rfreq{margin-left:auto}}

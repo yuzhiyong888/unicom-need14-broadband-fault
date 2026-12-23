@@ -115,6 +115,17 @@ function render(d){
  }else if(mode===3){
   host.innerHTML='<div class="st-key-nlp"><h3>离线文本研判</h3><p class="hint">中文字符 TF-IDF 最近类别中心模型 · 合成例句训练。相似度不是概率，仅用于辅助复核。</p><div class="grid"><div>处理人核实记录<input id="reason" maxlength="512" value="植保飞行器扫到架空线缆，入户皮线受损">阶段汇报<input id="stage" maxlength="512" value="村口农田作业后断网"></div><div class="report-note" id="prediction"></div></div><p class="hint">输入上方描述可实时试算。下表是本期独立事件的离线分析结果。</p>'+showTable(a.models)+'</div>';
   $('#reason').oninput=infer;$('#stage').oninput=infer;infer()
+ }else if(mode===5){
+  const mobile=phoneTemplate.replace('__PHONE_DATA__',()=>JSON.stringify(d.phone).replaceAll('<','\\u003c'));
+  host.innerHTML='<div class="phone-panel"><iframe title="手机端只读预览" sandbox="allow-scripts"></iframe><div class="phone-info">'+
+   '<div class="phone-kicker">手机简报　/　只读预览</div><h2>把重点片区发给巡检负责人</h2>'+
+   '<p class="hint">'+text(d.map.source)+'　·　'+text(a.periods[0])+'　·　同类满 '+d.phone.focus+' 起重点</p>'+
+   '<div class="phone-block"><h3>导出独立简报</h3><p>包含全区频次、预警地图和分类统计。点地图或片区清单可看详情，不含账号、处理人和工单原文。</p>'+
+   '<button class="action" id="savePhone">下载手机简报 HTML</button></div>'+
+   '<div class="phone-block"><h3>同一局域网扫码</h3><p>双击「启动演示.bat」，在「智能研判与趋势 → 手机简报」选择对应样本和周期，点击「开启扫码查看」。二维码 10 分钟后失效。</p>'+
+   '<p class="hint">当前离线文件不会开启网络服务。电脑和手机无需接入互联网。</p></div></div></div>';
+  $('.phone-panel iframe').srcdoc=mobile;
+  $('#savePhone').onclick=()=>r4save('片区简报_'+a.last+'_'+a.days+'天.html',mobile,'text/html');
  }else{
   host.innerHTML='<div class="st-key-reports"><div class="brief-tools"><select id="period" aria-label="输出周期"><option value="daily">每日研判</option><option value="week">周期报告</option></select><button class="action" id="download">下载报告</button><button class="action" id="print">打印 / 另存 PDF</button></div><article class="brief"></article></div>';
   const refresh=()=>{$('.brief').innerHTML=d.briefs[$('#period').value]+d.comparisonTables};
@@ -139,20 +150,39 @@ function draw(){
  if(current===2){$('#scores').innerHTML=d.scores;$('#history').innerHTML=d.history;$('#title3').innerHTML=d.replayTitle||'';plot(3,d.replay)}
  if(current===3){
    $('#review').innerHTML=`<div class="st-key-checkpanel"><div class="part">人工复核 · ${text(d.map.source)}</div>
-   <p class="hint">归属或分类待核实 ${d.pending.length} 条。此页可检索模拟记录，保存校正、拆分疑似重复及新增线下报障请使用随包的 Streamlit 完整版。</p>
+   <div class="phone-steps"><div><b>已有工单 · 原因待核实 ${d.missingReasons} 条</b><p>询问一线处理人，在原工单回填核实结果。保留原始记录，不新增报障。</p></div><div><b>未生成工单 · 线下补录</b><p>登记片区、发生时间和师傅口述的原因，与系统工单一起去重。</p></div></div>
+   <p class="hint">归属或分类待核实 ${d.pending.length} 条。此处仅检索模拟记录。回填、人工校正、拆分和补录请使用完整版。</p>
    <div class="filter"><input type="search" aria-label="搜索待核实记录" placeholder="检索编号、类别或脱敏地点" id="reviewSearch"></div>
    <div id="reviewTable"></div></div>`;
    const update=()=>{$('#reviewTable').innerHTML=showTable(d.pending.filter(x=>Object.values(x).join(' ').includes($('#reviewSearch').value.trim())))};
    $('#reviewSearch').oninput=update;update()
  }
  if(current===4){
-   $('#imports').innerHTML=`<div class="st-key-importpanel"><div class="part">导入批次与脱敏审计 · ${text(d.map.source)}</div>
-   <p class="hint">只读展示本样本的批次与敏感列拦截结果。上传、字段映射和本机历史库请使用随包的 Streamlit 完整版。</p>${showTable(d.audit)}
+   $('#imports').innerHTML=`<div class="st-key-importpanel"><div class="part">Excel 导入与审计 · ${text(d.map.source)}</div>
+   <p><button class="go-week" id="importAgain">导入 Excel 并分析</button></p>
+   <p class="hint">统计员从内网导出并预处理 Excel，在电脑端核对授权、脱敏和字段映射后导入。此处只读展示样本，实际导入请使用完整版。</p>${showTable(d.audit)}
    <p><button class="action" id="auditCsv">下载批次审计 CSV</button></p></div>`;
+   $('#importAgain').onclick=showWeek;
    $('#auditCsv').onclick=()=>r4save('批次审计.csv',r4csv([Object.keys(d.audit[0]),...d.audit.map(Object.values)]),'text/csv')
  }
 }
 function tune(open){panel.hidden=!open;$('.tune').setAttribute('aria-expanded',open)}
+const intakeDialog=$('#weekDialog');
+function showWeek(){tune(false);intakeDialog.showModal()}
+$('#beginWeek').onclick=showWeek;
+$('#closeWeek').onclick=()=>intakeDialog.close();
+intakeDialog.onclick=e=>{if(e.target===intakeDialog&&e.target.matches(':not(:hover)'))intakeDialog.close()};
+$('#sampleWeek').onclick=()=>{
+ intakeDialog.close();range.value=5;windowDays=7;mode=1;viewState={};
+ $('#dataset').value='2';$('#keyword').value='';$('#level').value='';
+ tabs[1].click();window.scrollTo(0,0)
+};
+$('#saveWeek').onclick=()=>{
+ const book=Uint8Array.from(atob(weekBook),ch=>ch.charCodeAt(0));
+ const url=URL.createObjectURL(new Blob([book],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+ const a=document.createElement('a');a.href=url;a.download='01_系统工单.xlsx';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
 $('.tune').onclick=()=>tune(panel.hidden);$('.close').onclick=()=>tune(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tune(false)});
 $('#reset').onclick=()=>{range.value=5;windowDays=7;viewState={};draw()};

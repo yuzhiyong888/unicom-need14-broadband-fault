@@ -14,6 +14,8 @@ DB = Path(__file__).parent / "local" / "history.sqlite3"
 DEMO = "内置演示"
 LOCAL = "本地历史库"
 CASE = "访谈复现 · 大营村"
+WEEK = "周表演练 · 单张 Excel"
+WEEK_FILE = Path(__file__).parent / "示例导入" / "01_系统工单.xlsx"
 DEFAULT_REGION = dict(region_id="EXAMPLE01",county="示例区",town="示例乡",region_name="大营村",grid="示例网格",aliases=[],gx=0,gy=0)
 FIELDS = ["source","batch_id","raw_row","handler","user_key","occurred_at","address_masked",
           "rep_15","rep_30","stage_raw","reason_raw","assigned_region"]
@@ -149,8 +151,33 @@ def save_db(state,path=DB):
     state.revision+=1
 
 
+def with_confirmations(records, fixes):
+    """Apply verified transcripts before classification, preserving the original Excel row."""
+    notes = {k: v["confirmed_reason"] for k, v in fixes.items() if v.get("confirmed_reason")}
+    if not notes:
+        return records
+    df = records.copy()
+    uid = df["record_uid"] if "record_uid" in df else (
+        df.source.astype(str) + ":" + df.batch_id.astype(str) + ":" + df.raw_row.astype(str))
+    updated = uid.map(notes)
+    df["reason_raw"] = updated.where(updated.notna(), df.reason_raw)
+    return df
+
+
+def needs_reason(records):
+    return (~records.is_excluded & records.reason_raw.fillna("").astype(str).str.strip().isin(
+        ["", "无", "-", "—", "未知", "不详", "待核实", "未填写", "待确认", "待补充", "原因不明", "暂不明确"]))
+
+
+def confirm_reason(fixes, uid, text):
+    note = clean(text)
+    if not note.replace("[隐去]", "").strip() or "[隐去]" in note:
+        raise ValueError("请填写一线核实结果，删除姓名、号码和门牌等个人信息后重试。")
+    fixes.setdefault(uid, {})["confirmed_reason"] = note
+
+
 def local_pipeline(state,settings):
-    df=enrich(state.raw_records,state.corrections)
+    df=enrich(with_confirmations(state.raw_records,state.corrections),state.corrections)
     refs={r['region_id']:r for r in state.regions}
     for i,row in df.iterrows():
         fix=state.corrections.get(row.record_uid,{})

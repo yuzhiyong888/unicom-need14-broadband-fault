@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from html import escape
 from base64 import b64encode
@@ -27,8 +28,10 @@ from radar.mockgen import AS_OF, generate
 from radar.pipeline import Settings, alert_history, run_all, summarize
 from radar.regions_data import REGIONS as BASE_REGIONS
 import ledger as db
+import phone_view
 import linked_view
 import screens as ui
+import weekly_intake
 from analysis_view import selected, account_summary, insights, delta_message, narrative
 from offline_model import predict
 from uuid import uuid4
@@ -199,14 +202,21 @@ def load_default_dataset() -> tuple[pd.DataFrame, list[dict], dict]:
 
 
 state=st.session_state
-mode=st.sidebar.radio("数据工作区",[db.DEMO,db.CASE,db.LOCAL],key="data_mode")
+if "show_intake" not in state:
+    state.show_intake = os.environ.get("RADAR_START_IMPORT")=="1" or st.query_params.get("import")=="1"
+    if "import" in st.query_params:
+        del st.query_params["import"]
+if state.show_intake:
+    weekly_intake.show()
+    st.stop()
+mode=st.sidebar.radio("数据工作区",[db.DEMO,db.CASE,db.WEEK,db.LOCAL],key="data_mode")
 if state.get("workspace")!=mode:
     ui.init(mode,load_default_dataset,BASE_REGIONS)
     for reset in ("map_pair","jump_target","drill","sel_levels","county_filter","search_alert"):
         state.pop(reset,None)
 REGIONS=state.regions
 if state.get("notice"):
-    st.success(state.pop("notice"))
+    st.toast(state.pop("notice"))
 if mode==db.LOCAL and state.raw_records.empty:
     st.title("本地历史库")
     st.write("先登记服务区域，再导入每日工单与人工台账。数据保留在本机，演示样本不会写入此库。")
@@ -222,6 +232,7 @@ with st.sidebar:
     if pd.notna(max_dt):
         default_date = max_dt.date()
 
+    default_date = state.pop("import_date", default_date)
     as_of_date = st.date_input(
         "统计截止日期（支持历史回放）",
         value=default_date, key=f"date-{state.view_version}-{max_dt}",
@@ -268,7 +279,7 @@ def demo_events(frame, settings, corrections, split_pairs):
     return run_all(frame,settings,corrections=corrections,split_pairs=split_pairs)
 
 if mode==db.DEMO:
-    rec_df,inc_df=demo_events(state.raw_records,settings,state.corrections,state.split_pairs)
+    rec_df,inc_df=demo_events(db.with_confirmations(state.raw_records,state.corrections),settings,state.corrections,state.split_pairs)
 else:
     rec_df,inc_df=db.local_pipeline(state,settings)
 sum_df = summarize(inc_df, rec_df, settings, as_of_ts)
@@ -280,7 +291,7 @@ analysis=insights(inc_df,rec_df,settings,as_of_ts,REGIONS)
 grid_lookup={r["region_id"]:r["grid"] for r in REGIONS}
 if not sum_df.empty:
     sum_df["网格"]=sum_df.region_id.map(grid_lookup)
-source_name={db.DEMO:"内置模拟数据",db.CASE:"访谈复现 · 合成数据",db.LOCAL:"本地历史库"}[mode]
+source_name={db.DEMO:"内置模拟数据",db.CASE:"访谈复现 · 合成数据",db.WEEK:"单表演练 · 模拟数据",db.LOCAL:"本地历史库"}[mode]
 
 # ================================================================ 顶部标题与合规护栏
 
@@ -323,7 +334,9 @@ for batch in st.session_state.batches:
 dropped_txt = "、".join(sorted(dropped_cols)) or "联系人、联系人电话"
 is_mock = (st.session_state.truth and len(st.session_state.batches) == 2
            and len(st.session_state.raw_records) == sum(b["行数"] for b in st.session_state.batches))
-panel(f"""
+with st.container(horizontal=True, vertical_alignment="center",key="topbar"):
+    st.button("导入 Excel 并分析",type="primary",key="importEntry",on_click=weekly_intake.start)
+    panel(f"""
 <div class="hero">
 <svg viewBox="0 0 80 80" fill="none">
 <defs><linearGradient id="blue" x2=".25" y2="1"><stop stop-color="#5ddaff"/><stop offset=".55" stop-color="#007aff"/><stop offset="1" stop-color="#3345d3"/></linearGradient></defs>
@@ -399,7 +412,7 @@ panel('<div class="deck">' + ''.join([
     tile("待人工复核", pending_review_cnt, "条", "含同名冲突与低置信记录", "edit"),
 ]) + '</div>')
 tab_table, tab_map, tab_eval, tab_fix, tab_import = st.tabs([
-    "区域预警与证据", "智能研判与趋势", "历史回放与评估", "人工校正与补录", "双表导入与审计"
+    "区域预警与证据", "智能研判与趋势", "历史回放与评估", "人工校正与补录", "Excel 导入与审计"
 ], default="智能研判与趋势",key="radar_tabs",on_change="rerun")
 
 
@@ -603,8 +616,10 @@ with tab_map:
         )
         st.plotly_chart(fig, width="stretch", theme=None, config={"displaylogo":False, "displayModeBar":"hover"})
 
-    page=st.segmented_control("分析视图",["风险地图","多日研判","对比明细","离线文本分析","日报与导出"],
+    page=st.segmented_control("分析视图",["风险地图","多日研判","对比明细","离线文本分析","日报与导出","手机简报"],
                               default="风险地图",label_visibility="collapsed",key="insight_mode") or "风险地图"
+    if page!="手机简报" or state.get("radar_tabs")!="智能研判与趋势":
+        phone_view.close_share(state)
     a=analysis
     if page=="多日研判":
         lead=next(iter(a["dims"]["片区"]),None)
@@ -713,6 +728,8 @@ with tab_map:
         ui.model_panel(a)
     elif page=="日报与导出":
         ui.report_panel(a,sum_df,settings,source_name)
+    elif page=="手机简报":
+        phone_view.panel(a,REGIONS,sum_df,settings,source_name,mode==db.LOCAL)
     else:
 
         payload=linked_view.map_data(REGIONS,sum_df,valid,rec_df,as_of_ts,settings,source_name,available)
@@ -828,6 +845,7 @@ with tab_fix:
     c_left, c_right = st.columns([3, 2])
     with c_left, st.container(key="checkpanel"):
         section_title("人工复核", "check")
+        ui.confirm_panel(rec_df)
         pend = rec_df[(rec_df["addr_status"] == "待复核") | (rec_df["cls_status"] == "待复核")].copy()
         st.caption(f"{len(pend)} 条记录需核实辖区或故障类别，以下展示前 30 条。")
         if not pend.empty:
@@ -849,12 +867,12 @@ with tab_fix:
                     if not new_rid or new_cat==UNKNOWN:
                         st.warning("请选择归属片区及已核实的故障类别。")
                         st.stop()
-                    st.session_state.corrections[sel_uid] = {"region_id": new_rid, "symptom": new_cat}
+                    state.corrections.setdefault(sel_uid,{}).update(region_id=new_rid, symptom=new_cat)
                     ui.persist("校正已保存，已重新统计。")
 
     with c_right, st.container(key="addpanel"):
-        section_title("补录线下报障", "plus")
-        st.caption("直接联系装维人员、未生成工单的报障，补录后纳入区域滚动统计。")
+        section_title("新增无工单报障", "plus")
+        st.caption("仅用于直接联系装维且未生成工单的报障。已有工单请在左侧回填，避免重复。")
         with st.form("manual_add_form_"+state.view_version):
             reg_opts2 = {r["region_id"]: f"{r['county']}{r['town']}{r['region_name']}" for r in REGIONS}
             add_rid = st.selectbox("故障所在小区/村", options=list(reg_opts2.keys()), format_func=lambda k: reg_opts2[k])
@@ -863,7 +881,7 @@ with tab_fix:
             add_account=st.text_input("可选脱敏账号（如 DEMO****0001）",max_chars=12)
             add_clock=st.time_input("发生时间", value=pd.Timestamp("12:00").time())
             add_sp = st.text_input("分光器线索（选填，如 FG17）", value="FG17" if mode!=db.LOCAL else "")
-            add_reason = st.text_area("询问故障原因（自由文字）", value="村民直接电话报修，打药无人机刮断入户皮线" if mode!=db.LOCAL else "")
+            add_reason = st.text_area("装维核实原因（口述转记）", value="村民直接电话报修，打药无人机刮断入户皮线" if mode!=db.LOCAL else "")
             checked=st.checkbox("已检查原因和处理人代号，不含客户个人信息") if mode==db.LOCAL else True
             if st.form_submit_button("补录并重新计算区域预警"):
                 if not checked:
