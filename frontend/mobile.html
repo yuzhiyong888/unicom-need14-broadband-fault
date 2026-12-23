@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>联通宽带区域障碍预警快报 · 移动版</title>
+  <style>
+    :root {
+      --navy: #0f1b2d;
+      --red: #d91e2a;
+      --red-bg: #fef2f2;
+      --red-bd: #fecaca;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-bd: #fde68a;
+      --blue: #165dff;
+      --blue-bg: #eff6ff;
+      --green: #0f766e;
+      --green-bg: #f0fdfa;
+      --canvas: #f2f4f7;
+      --surface: #ffffff;
+      --border: #dce2ea;
+      --text: #111827;
+      --text-2: #374151;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; font-variant-numeric: tabular-nums; }
+    body {
+      margin: 0;
+      background: #e5e9f0;
+      color: var(--text);
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .h5-wrap {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--canvas);
+      padding-bottom: 72px;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.12);
+    }
+    .h5-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 16px 12px;
+      border-top: 3px solid var(--red);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .h5-head-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .h5-brand { display: flex; align-items: center; gap: 8px; }
+    .h5-mark {
+      width: 26px; height: 26px; border-radius: 5px; background: var(--red);
+      display: grid; place-items: center; flex: none;
+    }
+    .h5-head h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.01em; }
+    .h5-sub { margin-top: 4px; font-size: 11.5px; color: #94a9c4; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .h5-seg { display: inline-flex; background: #192b46; border-radius: 4px; padding: 2px; gap: 2px; }
+    .h5-seg button {
+      border: 0; background: transparent; color: #b8c8dc; font-size: 11px; padding: 2px 7px; border-radius: 3px; cursor: pointer;
+    }
+    .h5-seg button.active { background: var(--red); color: #fff; font-weight: 600; }
+
+    .h5-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--border);
+      border-radius: 6px; padding: 9px 10px;
+    }
+    .kpi.red { border-top-color: var(--red); }
+    .kpi.amber { border-top-color: #d97706; }
+    .kpi.blue { border-top-color: var(--blue); }
+    .kpi small { display: block; font-size: 11px; color: var(--muted); }
+    .kpi b { display: block; font-size: 22px; line-height: 1.2; margin-top: 2px; color: var(--text); }
+    .kpi.red b { color: var(--red); }
+    .kpi span { font-size: 11px; color: var(--muted); }
+
+    .compare-bar {
+      background: #fff; border: 1px solid var(--border); border-left: 3px solid var(--red);
+      border-radius: 5px; padding: 8px 11px; font-size: 12px; color: var(--text-2);
+    }
+    .compare-bar b { color: var(--red); }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .card-hd {
+      padding: 10px 12px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .card-hd h2 { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .card-hd span { font-size: 11px; color: var(--muted); }
+    .card-bd { padding: 10px 12px; }
+
+    .map-canvas { width: 100%; height: 235px; }
+
+    .ai-btn {
+      border: 1px solid var(--blue); background: var(--blue); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 4px; cursor: pointer;
+    }
+    .ai-btn:disabled { opacity: 0.6; }
+    .ai-box { font-size: 12.5px; color: var(--text-2); line-height: 1.6; }
+    .ai-box ul { margin: 6px 0 0; padding-left: 16px; }
+    .ai-box li { margin-bottom: 4px; }
+
+    .alert-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 11px 12px;
+      border-left: 3px solid #d97706;
+    }
+    .alert-card.focus { border-left-color: var(--red); }
+    .ac-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .ac-title { font-size: 14.5px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 3px; border: 1px solid transparent;
+    }
+    .b-red { background: var(--red-bg); color: var(--red); border-color: var(--red-bd); }
+    .b-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
+    .b-green { background: var(--green-bg); color: var(--green); border-color: #99f6e4; }
+    .b-gray { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+    .ac-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .ac-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0;
+      background: #f8fafc; border: 1px solid #e9eef5; border-radius: 4px; padding: 7px 8px; font-size: 11.5px;
+    }
+    .ac-grid div span { display: block; color: var(--muted); font-size: 10.5px; }
+    .ac-grid div b { color: var(--text); font-size: 13px; }
+    .ac-clue { font-size: 12px; color: var(--text-2); line-height: 1.55; margin-bottom: 6px; }
+    .ac-advice {
+      font-size: 12px; color: #0f4c81; background: var(--blue-bg); border-radius: 4px;
+      padding: 6px 8px; line-height: 1.5;
+    }
+    .ac-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; gap: 8px; }
+    .link-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text-2);
+      font-size: 11.5px; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+    }
+    .ticket-list { margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .tk-item { background: #f8fafc; border: 1px solid #e5ebf3; border-radius: 4px; padding: 6px 8px; font-size: 11.5px; line-height: 1.5; }
+    .tk-item b { color: var(--text); }
+    .tk-item .muted { color: var(--muted); }
+
+    .h5-foot-note { text-align: center; font-size: 11px; color: var(--muted); padding: 6px 10px 10px; line-height: 1.55; }
+
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; background: #fff; border-top: 1px solid var(--border);
+      padding: 9px 12px; display: flex; gap: 8px; z-index: 30;
+    }
+    .bottom-bar button {
+      flex: 1; height: 36px; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: #fff; color: var(--text-2);
+    }
+    .bottom-bar button.primary { background: var(--red); border-color: var(--red); color: #fff; }
+    .toast {
+      position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 7px 14px; border-radius: 4px;
+      font-size: 12px; z-index: 50; white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="h5-wrap">
+    <header class="h5-head">
+      <div class="h5-head-top">
+        <div class="h5-brand">
+          <div class="h5-mark">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.4"><path d="M4 12h4l2.5-6 3 12L16 12h4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h1>联通宽带障碍预警快报</h1>
+        </div>
+        <div class="h5-seg" id="h5DaysSeg">
+          <button type="button" data-d="3">3天</button>
+          <button type="button" data-d="7" class="active">7天</button>
+          <button type="button" data-d="15">15天</button>
+        </div>
+      </div>
+      <div class="h5-sub">
+        <span id="h5Meta">加载中...</span>
+        <span id="h5AiTag">通通在线</span>
+      </div>
+    </header>
+
+    <main class="h5-body" id="h5Root">
+      <div style="text-align:center;padding:40px 0;color:#64748b;">正在加载最新区域预警快报...</div>
+    </main>
+
+    <div class="bottom-bar">
+      <button type="button" id="btnSwitchCase">切大营村案例</button>
+      <button type="button" class="primary" id="btnShareSummary">复制快报转发领导/群</button>
+    </div>
+  </div>
+
+  <script src="/vendor/echarts.min.js"></script>
+  <script>
+    const sp = new URLSearchParams(location.search);
+    const state = {
+      workspace: sp.get("workspace") || "demo",
+      as_of: sp.get("as_of") || "",
+      window_days: Number(sp.get("window_days") || 7),
+      focus_threshold: Number(sp.get("focus_threshold") || 5),
+      watch_threshold: Number(sp.get("watch_threshold") || 3),
+      only_regional_cats: sp.get("only_regional_cats") !== "false",
+      dash: null,
+    };
+
+    const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const showToast = (msg) => {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    };
+
+    let mapChart = null;
+
+    async function loadMobile() {
+      const q = new URLSearchParams({
+        workspace: state.workspace,
+        window_days: String(state.window_days),
+        watch_threshold: String(Math.min(state.watch_threshold, state.focus_threshold)),
+        focus_threshold: String(state.focus_threshold),
+        only_regional_cats: String(state.only_regional_cats),
+      });
+      if (state.as_of) q.set("as_of", state.as_of);
+
+      const resp = await fetch(`/api/dashboard?${q.toString()}`);
+      const data = await resp.json();
+      state.dash = data;
+      state.as_of = data.as_of;
+
+      document.getElementById("h5Meta").textContent = `${data.label} · 截至 ${data.as_of} · 重点≥${state.focus_threshold}起`;
+      document.getElementById("h5AiTag").textContent = data.ai?.configured ? "● 通通在线" : "○ 通通离线兜底";
+      document.getElementById("btnSwitchCase").textContent = state.workspace === "daying" ? "切回综合样本" : "看大营村复现";
+      document.querySelectorAll("#h5DaysSeg button").forEach((b) => b.classList.toggle("active", Number(b.dataset.d) === state.window_days));
+
+      const k = data.kpis;
+      const alerts = (data.summary || []).filter((r) => ["重点预警", "关注"].includes(r["预警级别"]));
+
+      document.getElementById("h5Root").innerHTML = `
+        <div class="kpi-row">
+          <div class="kpi red"><small>重点预警片区</small><b>${k.focus_regions}</b><span>${k.focus_groups} 组重点</span></div>
+          <div class="kpi amber"><small>关注监测片区</small><b>${k.watch_groups}</b><span>提前核查</span></div>
+          <div class="kpi blue"><small>尚未回单</small><b>${k.unclosed_window ?? 0}</b><span>近${state.window_days}天 ${k.window_records}条</span></div>
+        </div>
+
+        <div class="compare-bar">
+          跨户聚合锁定 <b>${k.focus_regions} 处</b> 重点片区，原 15/30 天单户统计在此命中 <b>${k.old_1530_hit_regions} 处</b>；已自动剔除随单营销/移机噪音 <b>${k.excluded_window} 单</b>。
+        </div>
+
+        <section class="card">
+          <div class="card-hd">
+            <h2>区域故障频次态势图</h2>
+            <span>点红点查看对应片区</span>
+          </div>
+          <div class="card-bd" style="padding:6px 8px;">
+            <div id="h5Map" class="map-canvas"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-hd">
+            <h2>通通一分钟领导简报</h2>
+            <button type="button" class="ai-btn" id="btnH5AiBrief">通通生成简报</button>
+          </div>
+          <div class="card-bd ai-box" id="h5AiBriefHost">
+            点击右上角按钮，实时由通通汇总本期趋势、重点隐患与装维资源调度建议，方便直接转发领导审阅。
+          </div>
+        </section>
+
+        <div style="font-size:13px;font-weight:700;color:#1e293b;padding:2px 2px 0;">
+          重点与关注隐患清单（共 ${alerts.length} 组 · 已脱敏）
+        </div>
+
+        ${alerts.length ? alerts.map((r, idx) => `
+          <article class="alert-card ${r["预警级别"] === "重点预警" ? "focus" : ""}" id="ac-${esc(r.region_id)}">
+            <div class="ac-top">
+              <div class="ac-title">
+                <span class="badge ${r["预警级别"] === "重点预警" ? "b-red" : "b-amber"}">${esc(r["预警级别"])}</span>
+                <span>${esc(r["小区/村"])}</span>
+                <span class="badge b-gray">${esc(r["城乡属性"])}</span>
+              </div>
+              <span class="badge ${r["处置状态"] === "已闭环" || r["处置状态"] === "已确认外因" ? "b-green" : "b-amber"}">${esc(r["处置状态"])}</span>
+            </div>
+            <div class="ac-meta">${esc(r["区县"])} · ${esc(r["乡镇/街道"])} ｜ ${esc(r["故障类别"])}${r["高频分光器线索"] !== "—" ? ` ｜ ${esc(r["高频分光器线索"])}` : ""}</div>
+            <div class="ac-grid">
+              <div><span>独立事件</span><b>${r["独立事件数"]} 起</b></div>
+              <div><span>跨户账号</span><b>${r["已识别账号数"]}户${r["无账号事件"] ? "+" + r["无账号事件"] + "待核" : ""}</b></div>
+              <div><span>非系统补录</span><b>${r["仅台账非系统单"]} 起</b></div>
+            </div>
+            <div class="ac-clue"><b>疑似外因(待核)：</b>${esc(r["疑似共性原因"])} ｜ <b>装维：</b>${esc(r["涉及处理人"])}</div>
+            <div class="ac-advice"><b>排查建议：</b>${esc(r["整治建议"])}</div>
+            <div class="ac-actions">
+              <span style="font-size:11px;color:#64748b;">最近报修：${esc(r["最近发生"])}</span>
+              <button type="button" class="link-btn btn-toggle-ev" data-rid="${esc(r.region_id)}" data-fg="${esc(r["故障类别"])}" data-idx="${idx}">展开脱敏工单证据</button>
+            </div>
+            <div class="ticket-list" id="tk-box-${idx}" hidden></div>
+          </article>
+        `).join("") : '<div class="card"><div class="card-bd" style="text-align:center;color:#64748b;">当前窗口暂无重点或关注隐患</div></div>'}
+
+        <div class="h5-foot-note">
+          合规声明：页面已自动阻断联系人姓名与电话，账号与门牌均已脱敏，仅落小区/行政村级。<br/>
+          疑似共性原因供辅助排查，最终根因须以一线装维现场核实为准。
+        </div>
+      `;
+
+      renderH5Map(data.spatial_map);
+
+      document.querySelectorAll(".btn-toggle-ev").forEach((btn) => {
+        btn.onclick = async () => {
+          const box = document.getElementById(`tk-box-${btn.dataset.idx}`);
+          if (!box.hidden) {
+            box.hidden = true;
+            btn.textContent = "展开脱敏工单证据";
+            return;
+          }
+          box.hidden = false;
+          btn.textContent = "收起工单证据";
+          if (box.dataset.loaded) return;
+          box.innerHTML = '<div style="color:#64748b;font-size:11.5px;">正在加载脱敏工单...</div>';
+          const evq = new URLSearchParams({
+            workspace: state.workspace,
+            as_of: state.as_of,
+            window_days: String(state.window_days),
+            focus_threshold: String(state.focus_threshold),
+            region_id: btn.dataset.rid,
+            fault_group: btn.dataset.fg,
+          });
+          const ev = await (await fetch(`/api/region/evidence?${evq.toString()}`)).json();
+          box.dataset.loaded = "1";
+          box.innerHTML = (ev.tickets || []).map((t) => `
+            <div class="tk-item">
+              <div><b>${esc(t.incident_id)}</b> · ${esc(t.occurred_at)} · <span class="muted">${esc(t.source)} · ${esc(t.handler)}</span></div>
+              <div>${esc(t.reason_raw)} <span class="muted">(${esc(t.stage_raw)})</span></div>
+              <div class="muted">脱敏账号：${esc(t.user_key)} ｜ ${esc(t.address_masked)}</div>
+            </div>
+          `).join("") || '<div class="muted">暂无明细</div>';
+        };
+      });
+
+      document.getElementById("btnH5AiBrief").onclick = async () => {
+        const b = document.getElementById("btnH5AiBrief");
+        const host = document.getElementById("h5AiBriefHost");
+        b.disabled = true;
+        b.textContent = "通通生成中...";
+        host.innerHTML = '<span style="color:#64748b;">通通正在提炼多日趋势与调度建议...</span>';
+        try {
+          const r = await (await fetch("/api/ai/executive-report", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              workspace: state.workspace,
+              as_of: state.as_of,
+              window_days: state.window_days,
+              watch_threshold: Math.min(state.watch_threshold, state.focus_threshold),
+              focus_threshold: state.focus_threshold,
+              only_regional_cats: state.only_regional_cats,
+              daily: true,
+              use_llm: true,
+            }),
+          })).json();
+          host.innerHTML = `
+            <div style="margin-bottom:6px;"><span class="badge b-green">${esc(r.engine)}</span> <b>${esc(r.headline)}</b></div>
+            <div style="font-weight:600;color:#0f172a;margin-top:6px;">重点治理：</div>
+            <ul>${(r.governance_priorities || []).slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+            <div style="font-weight:600;color:#0f172a;margin-top:6px;">装维调度：</div>
+            <ul>${(r.resource_scheduling || []).slice(0, 2).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          `;
+        } catch (e) {
+          host.textContent = "生成失败，请稍后重试。";
+        } finally {
+          b.disabled = false;
+          b.textContent = "重新生成简报";
+        }
+      };
+    }
+
+    function renderH5Map(mapData) {
+      const el = document.getElementById("h5Map");
+      if (!el || !window.echarts || !mapData) return;
+      if (mapChart) mapChart.dispose();
+      mapChart = window.echarts.init(el);
+      const zones = mapData.zones || [];
+      const nodes = mapData.nodes || [];
+      const focusPts = [], watchPts = [], otherPts = [];
+      nodes.forEach((n) => {
+        const it = { name: n.region_name, value: [n.x, n.y, n.count], node: n, symbolSize: n.level === "重点预警" ? 18 : n.level === "关注" ? 13 : 6 };
+        if (n.level === "重点预警") focusPts.push(it);
+        else if (n.level === "关注") watchPts.push(it);
+        else otherPts.push(it);
+      });
+      mapChart.setOption({
+        animationDuration: 260,
+        backgroundColor: "#f6f9fc",
+        grid: { top: 10, right: 10, bottom: 12, left: 10 },
+        xAxis: { type: "value", min: 0, max: 100, show: false },
+        yAxis: { type: "value", min: 0, max: 100, show: false },
+        tooltip: {
+          trigger: "item",
+          formatter: (p) => {
+            const n = p?.data?.node;
+            return n ? `<b>${n.region_name}</b>（${n.level}）<br/>${n.fault_group || "无异常"} · ${n.count}起` : "";
+          },
+        },
+        series: [
+          {
+            type: "custom", silent: true, z: 1,
+            renderItem: (params, api) => {
+              const z = zones[params.dataIndex];
+              if (!z) return null;
+              const p1 = api.coord([z.x0, z.y1]), p2 = api.coord([z.x1, z.y0]);
+              return {
+                type: "group",
+                children: [
+                  { type: "rect", shape: { x: p1[0], y: p1[1], width: Math.max(20, p2[0]-p1[0]), height: Math.max(20, p2[1]-p1[1]), r: 5 }, style: { fill: "rgba(255,255,255,0.85)", stroke: "#cbd5e1", lineDash: [4,3] } },
+                  { type: "text", style: { x: p1[0]+5, y: p1[1]+5, text: z.county, fill: "#475569", font: "600 10.5px sans-serif" } },
+                ],
+              };
+            },
+            data: zones.map((_, i) => [i]),
+          },
+          { type: "scatter", z: 2, itemStyle: { color: "#94a3b8", opacity: 0.6 }, data: otherPts },
+          {
+            type: "scatter", z: 3, itemStyle: { color: "#d97706", borderColor: "#fff", borderWidth: 1.5 },
+            label: { show: true, position: "top", formatter: (p) => `${p.data.name}${p.data.value[2]}`, fontSize: 10, color: "#92400e" },
+            labelLayout: { moveOverlap: "shiftY" },
+            data: watchPts,
+          },
+          {
+            type: "effectScatter", z: 4, rippleEffect: { brushType: "stroke", scale: 2.1 },
+            itemStyle: { color: "#d91e2a", borderColor: "#fff", borderWidth: 1.5 },
+            label: { show: true, position: "top", formatter: (p) => `${p.data.name}·${p.data.value[2]}起`, fontSize: 10.5, fontWeight: 700, color: "#fff", backgroundColor: "#0f1b2d", borderRadius: 2, padding: [1, 4] },
+            labelLayout: { moveOverlap: "shiftY" },
+            data: focusPts,
+          },
+        ],
+      });
+      mapChart.on("click", (p) => {
+        const n = p?.data?.node;
+        if (!n) return;
+        const card = document.getElementById(`ac-${n.region_id}`);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
+
+    document.querySelectorAll("#h5DaysSeg button").forEach((b) => {
+      b.onclick = () => { state.window_days = Number(b.dataset.d); loadMobile(); };
+    });
+    document.getElementById("btnSwitchCase").onclick = () => {
+      state.workspace = state.workspace === "daying" ? "demo" : "daying";
+      state.as_of = "";
+      loadMobile();
+    };
+    document.getElementById("btnShareSummary").onclick = async () => {
+      if (!state.dash) return;
+      const focus = (state.dash.summary || []).filter((r) => r["预警级别"] === "重点预警");
+      const txt = [
+        `【联通宽带区域隐患快报｜${state.dash.as_of}·近${state.window_days}天】`,
+        `重点预警 ${focus.length} 组，尚未回单 ${state.dash.kpis.unclosed_window ?? 0} 件：`,
+        ...focus.map((r, i) => `${i + 1}. ${r["小区/村"]}(${r["故障类别"]}${r["独立事件数"]}起)｜线索：${r["疑似共性原因"]}｜装维：${r["涉及处理人"]}`),
+        `手机查看详情：${location.href}`,
+      ].join("\n");
+      try { await navigator.clipboard.writeText(txt); } catch {}
+      showToast("领导快报摘要已复制，可直接转发微信/企微群");
+    };
+
+    loadMobile();
+  </script>
+</body>
+</html>

@@ -3,18 +3,215 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>宽带障碍历史数据 AI 智能分析与区域性问题预警</title>
-  <style>
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #0b101b; color: #f1f5f9; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
-    .box { max-width: 560px; padding: 28px; border-radius: 16px; background: #121a2b; border: 1px solid rgba(148,163,184,.2); }
-    h1 { margin: 0 0 10px; font-size: 20px; color: #7cf25b; }
-    p { margin: 0; color: #94a3b8; font-size: 14px; line-height: 1.6; }
-  </style>
+  <title>中国联通宽带障碍区域性智能分析与预警工作台</title>
+  <link rel="stylesheet" href="/styles/ops.css" />
 </head>
 <body>
-  <div class="box">
-    <h1>需求 14 · 宽带障碍历史数据 AI 智能分析与区域性问题预警</h1>
-    <p>项目脚手架已就绪（14 号桌 · 需求人：刘鑫洋）。12.23 上午拿到脱敏历史障碍工单样例后，直接在此构建时空热力地图、口语障碍归类与区域隐患预警指挥台。</p>
+  <div class="ops-shell">
+    <!-- 左侧固定深色工业导航栏 -->
+    <aside class="ops-sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M4 12h4l2.5-6 3 12L16 12h4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>宽带障碍区域预警台</strong>
+          <span>区县装维支撑 · 需求14</span>
+        </div>
+      </div>
+
+      <div class="nav-group-label">日常调度闭环</div>
+      <nav class="side-nav" id="sideNav">
+        <button class="nav-item active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg>
+          <span>区域预警工作台</span>
+          <em class="nav-badge danger" id="navFocusBadge" hidden>0</em>
+        </button>
+        <button class="nav-item" data-page="intake">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+          <span>数据接入与口述补录</span>
+        </button>
+        <button class="nav-item" data-page="quality">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>质量核验与字典</span>
+          <em class="nav-badge" id="navPendingBadge" hidden>0</em>
+        </button>
+
+        <div class="nav-group-label">研判 · 调研 · 交付</div>
+        <button class="nav-item" data-page="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>
+          <span>多维趋势与城乡研判</span>
+        </button>
+        <button class="nav-item" data-page="research">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6M11 8v6"/></svg>
+          <span>预警需求调研与基线</span>
+        </button>
+        <button class="nav-item" data-page="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          <span>报告中心与整治导出</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="compliance-box">
+          <div class="compliance-head"><i class="dot-ok"></i> 数据合规护栏已开启</div>
+          <p>联系人/电话入库自动拦截，账号哈希脱敏，地址仅留村/小区级，疑似外因须现场核实。</p>
+        </div>
+        <button class="ai-status-btn" id="openAiConfigBtn" type="button">
+          <span class="ai-dot" id="aiStatusDot"></span>
+          <span class="ai-label" id="aiStatusText">通通离线兜底</span>
+          <span class="ai-action">配置</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 右侧主内容区 -->
+    <div class="ops-main">
+      <!-- 顶部 52px 精干全局控制栏 -->
+      <header class="ops-topbar">
+        <div class="topbar-left">
+          <h1 id="pageTitle">区域预警工作台</h1>
+          <span class="topbar-sub" id="pageSub">跨用户区域共性隐患监控与处置闭环</span>
+        </div>
+        <div class="topbar-controls">
+          <label class="ctrl-group" title="切换工作区">
+            <span>工作区</span>
+            <select id="ctrlWorkspace" class="ctrl-select">
+              <option value="demo">综合仿真样本</option>
+              <option value="daying">访谈复现 · 大营村</option>
+              <option value="local">本地真实历史库</option>
+            </select>
+          </label>
+
+          <label class="ctrl-group" title="统计截止日期（支持历史回溯）">
+            <span>截止日</span>
+            <input type="date" id="ctrlAsOf" class="ctrl-date" value="2026-12-22" />
+          </label>
+
+          <div class="seg-group" id="ctrlWindowSeg" role="group" aria-label="滚动周期">
+            <button type="button" data-days="3">3天</button>
+            <button type="button" data-days="7" class="active">7天</button>
+            <button type="button" data-days="15">15天</button>
+            <button type="button" data-days="30">30天</button>
+          </div>
+
+          <div class="stepper" title="动态调整重点预警门槛（默认7天5起）">
+            <span>重点≥</span>
+            <button type="button" id="focusMinus" aria-label="降低门槛">−</button>
+            <strong id="focusVal">5</strong>
+            <button type="button" id="focusPlus" aria-label="提高门槛">+</button>
+            <span>起</span>
+          </div>
+
+          <label class="ctrl-check" title="自动剔除随单营销/移机，并分离个人路由器/自愈恢复单">
+            <input type="checkbox" id="ctrlOnlyReg" checked />
+            <span>去噪</span>
+          </label>
+
+          <button type="button" class="btn btn-sm btn-danger" id="btnOpenMobileQr" title="生成手机端H5领导快报二维码，扫码即可随时查阅转发">手机扫码看报</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btnRefresh" title="刷新计算">刷新</button>
+        </div>
+      </header>
+
+      <!-- 页面容器 -->
+      <main class="ops-content" id="pageRoot">
+        <div class="loading-box">正在加载工作台数据...</div>
+      </main>
+    </div>
   </div>
+
+  <!-- 右侧滑出式：工单证据 + AI联合研判 + 现场核实处置闭环抽屉 -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="ops-drawer" id="evidenceDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title-row">
+          <span class="badge" id="drawerLevelBadge">重点预警</span>
+          <h2 id="drawerTitle">片区详情</h2>
+        </div>
+        <div class="drawer-meta" id="drawerMeta"></div>
+      </div>
+      <button type="button" class="icon-close" id="closeDrawerBtn" aria-label="关闭抽屉">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- 通通大模型引擎配置弹窗 -->
+  <div class="modal-backdrop" id="aiModalBackdrop" hidden>
+    <div class="ops-modal" role="dialog" aria-labelledby="aiModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="aiModalTitle">联通通通 · AI 混合引擎配置</h3>
+          <p>仅传脱敏后的小区/村与故障描述，不传任何客户隐私；未配置或断网时自动降级本地规则与 TF-IDF 引擎。</p>
+        </div>
+        <button type="button" class="icon-close" id="closeAiModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>模型服务地址（支持通通/元景/OpenAI 兼容接口）</label>
+          <input type="text" id="cfgBaseUrl" class="input" placeholder="https://api.deepseek.com/v1" />
+        </div>
+        <div class="form-row">
+          <label>底层模型标识</label>
+          <input type="text" id="cfgModel" class="input" placeholder="deepseek-chat" />
+        </div>
+        <div class="form-row">
+          <label>模型 API Key <small id="cfgKeyHint" class="muted"></small></label>
+          <input type="password" id="cfgApiKey" class="input" placeholder="输入 sk-...（仅存当前进程内存，不写入代码仓库）" />
+        </div>
+        <div class="test-result" id="aiTestResult" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="btnTestAi">测试通通连通性</button>
+        <button type="button" class="btn btn-primary" id="btnSaveAi">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手机端 H5 领导快报扫码分享弹窗 -->
+  <div class="modal-backdrop" id="mobileModalBackdrop" hidden>
+    <div class="ops-modal" style="width:min(820px,96vw);" role="dialog" aria-labelledby="mobileModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="mobileModalTitle">手机端 H5 领导快报 · 扫码查阅与群转发</h3>
+          <p>电脑端负责内网预处理 Excel 导入与口述补录；手机端 H5 供领导及班组随时扫码查阅区域频次图与重点隐患快报。</p>
+        </div>
+        <button type="button" class="icon-close" id="closeMobileModalBtn">✕</button>
+      </div>
+      <div class="modal-body" style="display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div id="mobileQrBox" style="background:#fff;border:1px solid var(--border);border-radius:6px;padding:12px;display:grid;place-items:center;min-height:220px;">
+            <span class="muted">正在生成二维码...</span>
+          </div>
+          <div class="form-row" style="margin-bottom:0;">
+            <label>扫码访问网段（同 Wi-Fi / 热点或填公网地址）</label>
+            <input type="text" id="mobileOriginInput" class="input" style="height:29px;font-size:12px;" placeholder="http://192.168.x.x:8014" />
+          </div>
+          <div id="mobileOriginChips" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm btn-primary" style="flex:1;" id="btnRegenQr">更新二维码</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btnCopyMobileUrl">复制链接</button>
+          </div>
+          <a id="btnOpenMobileNewTab" class="btn btn-sm btn-ghost" href="/mobile" target="_blank" style="width:100%;">新标签页打开 H5</a>
+          <div class="muted" style="line-height:1.5;">提示：手机与当前电脑连同一 Wi-Fi/热点时，微信或相机扫码即可直达当前筛选周期的脱敏快报。</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:12.5px;">手机端 H5 实时预览（375px 视口）</strong>
+            <span class="badge badge-closed">已脱敏 · 可直接转发领导</span>
+          </div>
+          <iframe id="mobilePreviewIframe" style="width:100%;height:500px;border:1px solid var(--border-strong);border-radius:8px;background:#f2f4f7;" title="手机端H5预览"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局轻提示 -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="/vendor/echarts.min.js"></script>
+  <script type="module" src="/js/app.js"></script>
 </body>
 </html>

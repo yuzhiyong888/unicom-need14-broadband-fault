@@ -14,14 +14,18 @@ env/
 *.pem
 *.key
 
-# Raw / Real Business Data (数据安全红线：严禁上传真实或未脱敏业务数据)
+# Raw / Real Business Data & Local Runtime Storage (数据安全红线：严禁上传真实或未脱敏业务数据)
 data/raw/
 data/private/
+local/
+inbox/
+reports/
 *.xlsx
 *.xls
 *.csv
 *.db
 *.sqlite
+*.sqlite3
 !data/mock/sample_schema.json
 
 # OS / IDE / Build
