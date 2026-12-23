@@ -15,7 +15,13 @@ function plot(i,spec){
  }
  for(const trace of f.data)if(trace.textfont)Object.assign(trace.textfont,{family,size});
  if(f.layout.legend)f.layout.legend.font={...f.layout.legend.font,family,size};
- if(i===4)Object.assign(f.layout.legend,{yanchor:'bottom',y:1.07});
+ // The two analysis plots follow their CSS containers, including after F11 or a projector change.
+ if(i===1||i===4)delete f.layout.height;
+ if(i===4&&c.clientWidth<700&&f.data[0]?.x){
+  const labels=f.data[0].x;
+  Object.assign(f.layout.xaxis,{tickmode:'array',tickvals:labels,ticktext:labels.map(label=>label.replace(' · ','<br>')),tickangle:0});
+  f.layout.margin.b=44;
+ }
  Plotly.newPlot(c,f.data,{...f.layout,autosize:true},{responsive:true,displaylogo:false,displayModeBar:'hover',showLink:false});
 }
 let mode=1,windowDays=7,viewState={},unmount=null;
@@ -95,9 +101,10 @@ function render(d){
  let host=$('#panel'),a=d.stats;
  document.querySelectorAll('#modes button').forEach((b,i)=>b.classList.toggle('on',modeId(b,i)===mode));
  if(mode===0){
-  host.innerHTML=d.storyline+'<div class="grid"><div class="st-key-chart"><div class="charthead"><b>同类障碍 · 重点片区与高频组合</b><span>独立事件数 / 起</span></div><div id="fig4" class="fig"></div></div><div class="st-key-toplist"><div class="charthead"><b>疑似原因变化</b><span>按增量排序 · 需核实</span></div>'+d.reason+'</div></div><div class="st-key-spotlight">'+d.priority+'</div><p class="hint">统计日 '+a.last+' · 当日 '+a.today+' 起。上期为前 '+a.days+' 天，上月同期按相应截止日回看 '+a.days+' 天。未覆盖的窗口不作对比。</p>';
+  host.innerHTML=d.storyline+'<div class="grid analysis-pair"><div class="st-key-chart"><div class="charthead"><b>同类障碍 · 重点片区与高频组合</b><span>独立事件数 / 起</span></div><div id="fig4" class="fig"></div></div><div class="st-key-toplist"><div class="charthead"><b>疑似原因变化</b><span>按增量排序 · 需核实</span></div>'+d.reason+'</div></div>'+
+    '<div class="st-key-types">'+d.category+'<div class="fig" id="fig1"></div></div>'+
+    '<div class="st-key-spotlight">'+d.priority+'</div><p class="hint">统计日 '+a.last+' · 当日 '+a.today+' 起。上期为前 '+a.days+' 天，上月同期按相应截止日回看 '+a.days+' 天。未覆盖的窗口不作对比。</p>';
   plot(4,d.top);
-  host.insertAdjacentHTML('beforeend','<div class="st-key-types">'+d.category+'<div class="fig" id="fig1"></div></div>');
   plot(1,d.bar);
  }else if(mode===1){
   host.innerHTML='<div class="r4"></div>';

@@ -116,7 +116,7 @@ function mountRadar(root,d,state,emit){
  const button=(id,name,icon,primary=false)=>`<button type="button" class="rbtn ${primary?'rprimary':''}" data-action="${id}">${r4icon(icon)}${name}</button>`;
  if(!counties.includes(state.county))state.county='';
  if(!faults.includes(state.fault))state.fault='';
- let chosen, filtered, chartSet, lastWidth=0;
+ let chosen, filtered, chartSet, lastSize='';
  let disposed=false;
  function pick(i,focus=false){
    const g=groups.find(g=>g.i===i);
@@ -331,8 +331,8 @@ function mountRadar(root,d,state,emit){
  render();
  const resize=new ResizeObserver(()=>{
    if(disposed||!q('.rcanvas'))return;
-   const w=root.clientWidth;
-   if(w && w!==lastWidth){lastWidth=w;pins();chart()}
+   const size=[root.clientWidth,q('.rcanvas').clientHeight,q('.rgraph')?.clientHeight].join('/');
+   if(root.clientWidth && size!==lastSize){lastSize=size;pins();chart()}
  });
  resize.observe(root);
  return ()=>{disposed=true;resize.disconnect();root.onclick=root.onchange=null}

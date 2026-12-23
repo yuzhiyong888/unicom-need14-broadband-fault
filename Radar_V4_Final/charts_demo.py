@@ -638,14 +638,14 @@ with tab_map:
                     prev=valid[valid.occurred_at.between(until-pd.Timedelta(days=window_days),until,inclusive="right")]
                     counts=prev.groupby(["region_id","fault_group"]).size()
                     vals=[int(counts.get(k,0)) for k in groups]
-                    fig.add_bar(x=labels,y=vals,name=title,text=vals,textposition="outside",cliponaxis=False,
+                    fig.add_bar(x=labels,y=vals,name=title,text=vals,textposition="outside",cliponaxis=False,constraintext="none",
                             marker=dict(color=col,cornerradius=5),textfont=dict(size=15,color="#263b59"),
                             hovertemplate="%{x}　%{y} 起<extra>%{fullData.name}</extra>")
                 fig.update_layout(barmode="group",bargap=.35,legend=dict(orientation="h",y=1.07,yanchor="bottom",font_size=16))
                 fig.update_yaxes(range=[0,max(3,max(v for trace in fig.data for v in trace.y)+2)])
                 fig.update_yaxes(gridcolor="#ebf0f6",zerolinecolor="#dce4ee",rangemode="tozero",tickfont_size=15)
                 fig.update_xaxes(tickfont_size=15,automargin=True)
-                plot(fig,269,dict(l=35,r=18,t=58,b=42))
+                plot(fig,204,dict(l=32,r=14,t=42,b=32))
             else:
                 st.info("暂无纳入统计的独立事件。")
         with right,st.container(key="toplist"):
@@ -654,16 +654,6 @@ with tab_map:
             keys=["疑似原因","本期","上期","环比","走势"]
             rows=''.join('<tr>'+''.join(f'<td>{escape(str(row[k]))}</td>' for k in keys)+'</tr>' for row in reason_list[:4])
             st.html('<div class="radarlist"><table><thead><tr>'+''.join('<th>'+k+'</th>' for k in keys)+'</tr></thead><tbody>'+rows+'</tbody></table></div>' if rows else '<p>未提取可比较的原因，需补充处理记录。</p>')
-        with st.container(key="spotlight"):
-            if n_focus:
-                first=focus_rows.iloc[0]
-                text=(f'{first["小区/村"]} · {first["故障类别"]} {first["独立事件数"]} 起，'
-                      f'已识别 {first["已识别账号数"]} 个账号，另有 {first["无账号事件"]} 起无账号。'
-                      f'疑似原因为{first["疑似共性原因(待核实)"]}。{first["整治建议"]}。')
-            else:
-                text="当前窗口未触发重点预警，请结合历史覆盖范围、关注片区和待复核记录进一步判断。"
-            st.html('<div class="alertline"><b>优先排查</b>'+escape(text)+'</div>')
-        st.caption(f'统计日 {as_of_date} · 当日 {analysis["today"]} 起。仅显示有数据覆盖的对比窗口；切换“对比明细”可查网格、时段、原因和故障类型。')
         with st.container(key="types"):
             cat_cnt = rec_df[~rec_df["exact_dup"]]["symptom"].value_counts().reset_index()
             cat_cnt.columns = ["类别", "工单数"]
@@ -693,12 +683,22 @@ with tab_map:
                 x=values, y=cat_cnt["类别"], orientation="h", width=.50,
                 marker=dict(color=[by_category[c] for c in cat_cnt["类别"]], cornerradius=8),
                 text=[f"{v:,}　{v/total:.1%}" for v in values] if total else [],
-                textposition="outside", textfont=dict(size=16, weight=600, color="#263851"),
+                textposition="outside", constraintext="none", textfont=dict(size=16, weight=600, color="#263851"),
                 cliponaxis=False, hovertemplate="%{y}<br><b>%{x:,} 单</b><extra></extra>"))
             fig_bar.update_yaxes(autorange="reversed", automargin=True, ticklabelstandoff=10, showgrid=False,
                                  tickfont_size=15, fixedrange=True)
             fig_bar.update_xaxes(visible=False, rangemode="tozero", fixedrange=True)
-            plot(fig_bar, 275, dict(l=6, r=112, t=4, b=2))
+            plot(fig_bar, max(178,30*len(values)), dict(l=6, r=126, t=4, b=3))
+        with st.container(key="spotlight"):
+            if n_focus:
+                first=focus_rows.iloc[0]
+                text=(f'{first["小区/村"]} · {first["故障类别"]} {first["独立事件数"]} 起，'
+                      f'已识别 {first["已识别账号数"]} 个账号，另有 {first["无账号事件"]} 起无账号。'
+                      f'疑似原因为{first["疑似共性原因(待核实)"]}。{first["整治建议"]}。')
+            else:
+                text="当前窗口未触发重点预警，请结合历史覆盖范围、关注片区和待复核记录进一步判断。"
+            st.html('<div class="alertline"><b>优先排查</b>'+escape(text)+'</div>')
+        st.caption(f'统计日 {as_of_date} · 当日 {analysis["today"]} 起。仅显示有数据覆盖的对比窗口。切换“对比明细”可查网格、时段、原因和故障类型。')
 
     elif page=="对比明细":
         scope=st.selectbox("按区域查看",["全部片区"]+list(dict.fromkeys(
@@ -782,25 +782,40 @@ with tab_eval:
             tile("预计减少重复上门", total_saved_trips if comparisons else None, "趟次", f"按 {watch_th} 起关注门槛估算", "route"),
         ]) + '</div>')
         with st.container(key="timepanel"):
-            st.html('<div class="charthead"><b>系统预警与人工发现时间差</b><span>人工日期为模拟基线，可晚于统计截止日</span></div>')
+            st.html('<div class="charthead"><b>系统预警与人工发现时间差</b><span>以各片区正式预警日为第 0 天 · 人工发现时间为模拟基线</span></div>')
             if comparisons:
+                # Only the chart uses offsets. The timeline data and evaluation stay on calendar dates.
+                ranked = sorted(comparisons, key=lambda c: (c[2]-c[1]).days, reverse=True)
+                gaps = [(manual-warned).days for _,warned,manual,_ in ranked]
+                yy = list(range(len(ranked)))
+                dates = [[name, fault, warn.strftime("%Y-%m-%d"), manual.strftime("%Y-%m-%d")]
+                         for name,warn,manual,fault in ranked]
+                differences = [f"提前 {v} 天" if v>0 else f"晚于人工 {abs(v)} 天" if v<0 else "同日" for v in gaps]
                 fig_time = go.Figure()
-                yy = list(range(len(comparisons)))
-                for j, (_, warned, manual, _) in enumerate(comparisons):
-                    fig_time.add_shape(type="line", x0=warned, x1=manual, y0=j, y1=j,
-                                       line=dict(color="#9db7d4", width=5), layer="below")
-                for n, title, color in [(1, "系统正式预警", "#0071e3"), (2, "人工发现（模拟）", "#dc8632")]:
+                for j, gap in enumerate(gaps):
+                    fig_time.add_shape(type="line", x0=0, x1=gap, y0=j, y1=j,
+                                       line=dict(color="#a1c6ee", width=5), layer="below")
+                for baseline, title, color in [(True, "系统正式预警", "#0071e3"), (False, "人工发现（模拟）", "#d67d1d")]:
                     fig_time.add_trace(go.Scatter(
-                        x=[c[n] for c in comparisons], y=yy, name=title, mode="markers",
-                        marker=dict(size=15, color=color, symbol="circle" if n==1 else "diamond"),
-                        customdata=[[c[0], c[3], (c[2]-c[1]).days] for c in comparisons],
-                        hovertemplate="%{customdata[0]} · %{customdata[1]}<br>"+title+"　%{x|%Y-%m-%d}<extra></extra>"))
-                fig_time.update_yaxes(tickmode="array", tickvals=yy, autorange="reversed",
-                                      ticktext=[f'{c[0]}　{("提前" if c[2]>=c[1] else "晚于")}{abs((c[2]-c[1]).days)} 天' for c in comparisons],
-                                      automargin=True, ticklabelstandoff=12, tickfont_size=15, showgrid=False, zeroline=False)
-                fig_time.update_xaxes(type="date", tickformat="%m-%d", tickfont_size=15, gridcolor="#edf0f6")
-                fig_time.update_layout(legend=dict(orientation="h", x=0, y=1.04, yanchor="bottom", font_size=15))
-                plot(fig_time, max(212, 37*len(comparisons)+80), dict(l=12, r=26, t=43, b=32))
+                        x=[0]*len(yy) if baseline else gaps, y=yy, name=title,
+                        mode="markers" if baseline else "markers+text",
+                        text=None if baseline else differences,
+                        textposition=["middle left" if v<0 else "middle right" for v in gaps],
+                        textfont=dict(size=16,weight=600,color="#153e6c"),cliponaxis=False,
+                        marker=dict(size=16 if baseline else 12, color=color, symbol="circle" if baseline else "diamond"),
+                        customdata=dates,
+                        hovertemplate=("%{customdata[0]} · %{customdata[1]}<br>系统正式预警　%{customdata[2]}"
+                                       "<br>人工发现（模拟）　%{customdata[3]}<extra></extra>")))
+                low,high=min(0,min(gaps)),max(0,max(gaps))
+                span=max(1,high-low)
+                fig_time.update_yaxes(tickmode="array",tickvals=yy,range=[len(yy)-.5,-.5],
+                                      ticktext=[c[0] for c in ranked],automargin=True,
+                                      ticklabelstandoff=12,tickfont_size=16,showgrid=False,zeroline=False,fixedrange=True)
+                fig_time.update_xaxes(type="linear",tick0=0,dtick=max(1,(span+6)//7),ticksuffix=" 天",
+                                      range=[low-span*(.18 if low<0 else .025),high+span*.025],
+                                      tickfont_size=16,gridcolor="#e2eaf4",zeroline=False,fixedrange=True)
+                fig_time.update_layout(legend=dict(orientation="h",x=0,y=1.03,yanchor="bottom",font_size=16))
+                plot(fig_time, max(178, 40*len(yy)+76), dict(l=12, r=104, t=40, b=32))
             else:
                 st.caption("回放期内尚无同时具备正式预警和模拟人工发现日期的样本。")
         with st.container(key="history"):

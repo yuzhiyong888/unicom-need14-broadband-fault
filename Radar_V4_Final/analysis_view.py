@@ -142,7 +142,7 @@ def brief_html(lines, a):
     if a["prior"] is None:
         lead += '<span>上期历史不足</span>'
     notes = [row("账号覆盖", f'{a["identified"]} 个已识别账号，另有 {a["missing"]} 起缺少账号')]
-    cases, meta = [], []
+    cases, watch, meta = [], [], []
     for line in lines[2:]:
         label, _, value = line.partition("　")
         if label in ("重点预警", "关注"):
@@ -151,9 +151,10 @@ def brief_html(lines, a):
             context, _, action = rest.partition("。线索为")
             clue, _, advice = action.partition("。")
             style = ' class="watch"' if label == "关注" else ""
-            cases.append(f'<div class="brief-case"><div class="brief-line"><strong{style}>{label}</strong>'
-                         f'<b>{esc(name)}</b><b>{esc(fault)}</b></div>'
-                         f'<p>{esc(context)}。线索为{esc(clue)}。</p><p><b>排查建议　</b>{esc(advice)}</p></div>')
+            bucket = cases if label == "重点预警" else watch
+            bucket.append(f'<div class="brief-case"><div class="brief-line"><strong{style}>{label}</strong>'
+                          f'<b>{esc(name)}</b><b>{esc(fault)}</b></div>'
+                          f'<p>{esc(context)}。线索为{esc(clue)}。</p><p><b>排查建议　</b>{esc(advice)}</p></div>')
         elif label in ("统计范围", "上期", "口径说明"):
             meta.append(row(label, value))
         elif line.startswith(("当日独立事件", "本期共")):
@@ -162,6 +163,11 @@ def brief_html(lines, a):
             notes.append(row(label, value))
         else:
             cases.append(f'<div class="brief-case">{esc(line)}</div>')
+    if watch:
+        # In windows without priority warnings keep the available cases visible.
+        opened = "" if cases else " open"
+        cases.append(f'<details class="brief-watch"{opened}><summary>关注片区 · {len(watch)} 组</summary>'
+                     f'{"".join(watch)}</details>')
     return (f'<div class="brief-head"><b>{esc(title)}</b><span>{esc(lines[1])}</span></div>'
             f'<div class="brief-overview">{lead}</div><div class="brief-columns">'
             f'<div><div class="brief-title">研判摘要</div>{"".join(notes)}</div>'
