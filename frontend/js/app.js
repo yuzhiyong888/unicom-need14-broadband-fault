@@ -1,5 +1,5 @@
 /** 主应用控制器：导航路由、全局参数栏、通通配置与手机端H5扫码弹窗 */
-import { apiGet, apiPost, copyText, qs, toast } from "./api.js";
+import { apiGet, apiPost, clearApiCache, copyText, prefetchApi, qs, toast } from "./api.js";
 import { disposeAllCharts } from "./charts.js";
 import { initDrawer } from "./drawer.js";
 import { renderAnalyticsPage, renderReportsPage, renderResearchPage } from "./pages_analytics.js";
@@ -147,7 +147,10 @@ function wireEvents() {
     renderCurrentPage();
   };
 
-  document.getElementById("btnRefresh").onclick = () => renderCurrentPage();
+  document.getElementById("btnRefresh").onclick = () => {
+    clearApiCache();
+    renderCurrentPage();
+  };
 
   // 手机端 H5 领导快报扫码弹窗
   const mobileModalBg = document.getElementById("mobileModalBackdrop");
@@ -240,11 +243,30 @@ function wireEvents() {
   };
 }
 
+function scheduleIdlePrefetch() {
+  const run = () => {
+    const p = queryParams();
+    prefetchApi("/api/analytics", p);
+    prefetchApi("/api/research", p);
+    prefetchApi("/api/quality/pending", p);
+  };
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(run, { timeout: 400 });
+  } else {
+    setTimeout(run, 120);
+  }
+}
+
 async function boot() {
   wireEvents();
-  initDrawer(() => renderCurrentPage());
-  await loadBootstrap(AppState.workspace);
-  await renderCurrentPage();
+  initDrawer(() => {
+    clearApiCache();
+    renderCurrentPage();
+  });
+  syncTopControls();
+  // 并行加载 bootstrap 与首屏工作台，彻底消除串行请求瀑布
+  await Promise.all([loadBootstrap(AppState.workspace), renderCurrentPage()]);
+  scheduleIdlePrefetch();
 }
 
 boot();

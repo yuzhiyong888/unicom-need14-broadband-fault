@@ -172,3 +172,41 @@ def test_adaptive_address_and_real_table_edge_cases():
     # 门前地标/户号脱敏
     masked = mask_address("虚拟市东区新河乡北赵村张某门前05户 FG02")
     assert "门前" not in masked and "05户" not in masked and "FG02" in masked
+
+
+def test_daying_supplement_merge_no_uid_crash():
+    """回归：补录非系统台账合并到无预设 record_uid 的基础表后，聚合不抛 TypeError 且独立事件数正确递增。"""
+    s = Settings(window_days=7, watch_threshold=3, focus_threshold=5)
+    base_df, _, regs_d, _ = build_daying_case()
+    with TemporaryDirectory() as td:
+        lg = OpsLedger(Path(td) / "sup.sqlite3")
+        inserted = lg.append_supplement_records(
+            "daying",
+            [
+                {
+                    "occurred_at": "2026-12-22 17:10",
+                    "address": "示例区示例乡大营村 FG17",
+                    "region_id": "CASE_DY01",
+                    "handler": "周师傅",
+                    "reason_raw": "植保无人机打药扇叶刮断皮线",
+                    "stage_raw": "装维群口述补录（未进工单系统）",
+                },
+                {
+                    "occurred_at": "2026-12-22 17:25",
+                    "address": "示例区示例乡大营村 FG17",
+                    "region_id": "CASE_DY01",
+                    "handler": "周师傅",
+                    "reason_raw": "植保无人机打药扇叶刮断皮线",
+                    "stage_raw": "装维群口述补录（未进工单系统）",
+                },
+            ],
+            regs_d,
+        )
+        assert inserted == 2
+        ov = lg.read_overrides("daying")
+        merged = pd.concat([base_df, ov["extra_records"]], ignore_index=True)
+        rec, inc = run_all(merged, s, regions=regs_d)
+        sm = summarize(inc, rec, s, pd.Timestamp("2026-12-22 23:59:59"))
+        assert sm.iloc[0]["小区/村"] == "大营村"
+        assert int(sm.iloc[0]["独立事件数"]) == 9
+

@@ -1,4 +1,4 @@
-/** ECharts 5 工程级可视化组件（离线运行，无花哨渐变与假地图） */
+/** ECharts 5 新野兽派（Neo-Brutalism）工程级可视化组件（离线运行，与主界面高对比墨线体系 100% 协调） */
 
 const _instances = new Map();
 
@@ -26,9 +26,16 @@ export function disposeAllCharts() {
   _instances.clear();
 }
 
-const PALETTE = ["#d91e2a", "#165dff", "#d97706", "#0f766e", "#6d28d9"];
+const PALETTE = ["#e60012", "#2563eb", "#d97706", "#059669", "#7c3aed"];
+const NEO_TOOLTIP = {
+  backgroundColor: "#ffffff",
+  borderColor: "#111111",
+  borderWidth: 2,
+  textStyle: { color: "#111111", fontSize: 12 },
+  extraCssText: "box-shadow: 4px 4px 0 #111111; border-radius: 0;",
+};
 
-/** 联通工业级片区空间态势图（GIS 坐标网格 + 三区行政片区轮廓 + ODN 拓扑连线 + 重点脉动预警点，支持缩放与点击下钻） */
+/** 联通新野兽派片区空间态势图（暖纸测绘网格 + 粗黑框硬投影行政区 + ODN 拓扑连线 + 重点红点） */
 export function renderSpatialMapChart(el, mapData, { selectedCounty = "全部", selectedRegionId = null, onNodeClick = null } = {}) {
   const chart = getChart(el);
   if (!chart || !mapData) return;
@@ -66,7 +73,6 @@ export function renderSpatialMapChart(el, mapData, { selectedCounty = "全部", 
     else normalPts.push(item);
   });
 
-  // 根据过滤结果自适应视图边界
   let xMin = 0, xMax = 100, yMin = 0, yMax = 100;
   if (selectedCounty !== "全部" && zones.length) {
     xMin = Math.max(0, Math.min(...zones.map((z) => z.x0)) - 4);
@@ -75,7 +81,6 @@ export function renderSpatialMapChart(el, mapData, { selectedCounty = "全部", 
     yMax = Math.min(100, Math.max(...zones.map((z) => z.y1)) + 4);
   }
 
-  // ODN 镇级汇聚拓扑线（仅在未筛选或节点同属区县时展示）
   const visibleCoordSet = new Set(nodes.map((n) => `${n.x},${n.y}`));
   const linkLines = allLinks
     .filter((seg) => selectedCounty === "全部" || visibleCoordSet.has(`${seg[1][0]},${seg[1][1]}`))
@@ -84,51 +89,46 @@ export function renderSpatialMapChart(el, mapData, { selectedCounty = "全部", 
   const tooltipFmt = (params) => {
     const n = params?.data?.node;
     if (!n) return "";
-    const lvColor =
-      n.level === "重点预警" ? "#d91e2a" : n.level === "关注" ? "#d97706" : n.level === "苗头" ? "#165dff" : "#64748b";
+    const lvBg =
+      n.level === "重点预警" ? "#e60012;color:#fff" : n.level === "关注" ? "#ffe14d;color:#111" : n.level === "苗头" ? "#dbeafe;color:#111" : "#f5f2eb;color:#111";
     return `
-      <div style="font-size:12.5px;line-height:1.6;min-width:210px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #e2e8f0;padding-bottom:4px;margin-bottom:5px;">
-          <b style="font-size:13.5px;color:#0f172a;">${n.region_name}</b>
-          <span style="color:${lvColor};font-weight:700;">${n.level}</span>
+      <div style="font-size:12.5px;line-height:1.6;min-width:215px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid #111111;padding-bottom:4px;margin-bottom:5px;">
+          <b style="font-size:13.5px;color:#111111;">${n.region_name}</b>
+          <span style="background:${lvBg};border:1.5px solid #111;padding:0 6px;font-weight:800;font-size:11px;">${n.level}</span>
         </div>
-        <div><span style="color:#64748b;">归属：</span>${n.county} · ${n.town}（${n.scene_label}）</div>
-        <div><span style="color:#64748b;">障碍：</span><b>${n.fault_group || "无区域异常"}</b>（${n.count} 起）</div>
-        ${n.splitter && n.splitter !== "—" ? `<div><span style="color:#64748b;">分光器线索：</span><b>${n.splitter}</b></div>` : ""}
-        ${n.cause ? `<div><span style="color:#64748b;">疑似外因：</span>${n.cause}</div>` : ""}
-        <div><span style="color:#64748b;">涉及处理人：</span>${n.handlers || "—"}</div>
-        <div style="margin-top:4px;color:#165dff;font-size:11.5px;">点击节点直接打开工单证据与通通研判抽屉 →</div>
+        <div><b>归属：</b>${n.county} · ${n.town}（${n.scene_label}）</div>
+        <div><b>障碍：</b><b>${n.fault_group || "无区域异常"}</b>（${n.count} 起）</div>
+        ${n.splitter && n.splitter !== "—" ? `<div><b>分光器线索：</b>${n.splitter}</div>` : ""}
+        ${n.cause ? `<div><b>疑似外因：</b>${n.cause}</div>` : ""}
+        <div><b>涉及处理人：</b>${n.handlers || "—"}</div>
+        <div style="margin-top:4px;color:#2563eb;font-weight:800;font-size:11.5px;">点击节点直接打开证据与通通研判抽屉 →</div>
       </div>
     `;
   };
 
   chart.setOption({
-    animationDuration: 320,
-    backgroundColor: "#f6f9fc",
-    tooltip: {
-      trigger: "item",
-      backgroundColor: "#ffffff",
-      borderColor: "#cbd5e1",
-      borderWidth: 1,
-      textStyle: { color: "#1e293b" },
-      formatter: tooltipFmt,
-    },
+    animation: false,
+    backgroundColor: "#fffdf7",
+    tooltip: { ...NEO_TOOLTIP, trigger: "item", formatter: tooltipFmt },
     dataZoom: [
       { type: "inside", xAxisIndex: 0, filterMode: "none" },
       { type: "inside", yAxisIndex: 0, filterMode: "none" },
     ],
-    grid: { top: 14, right: 14, bottom: 22, left: 38 },
+    grid: { top: 14, right: 26, bottom: 24, left: 54 },
     xAxis: {
       type: "value",
       min: xMin,
       max: xMax,
       splitNumber: 6,
-      axisLine: { lineStyle: { color: "#d5dee8" } },
-      axisTick: { show: false },
-      splitLine: { lineStyle: { color: "#e5ecf4", type: "dashed" } },
+      axisLine: { lineStyle: { color: "#111111", width: 1.8 } },
+      axisTick: { show: true, lineStyle: { color: "#111111" } },
+      splitLine: { lineStyle: { color: "#e3dccd", type: "dashed" } },
       axisLabel: {
-        color: "#94a3b8",
+        color: "#404040",
         fontSize: 10,
+        fontWeight: 700,
+        fontFamily: "Consolas, monospace",
         formatter: (v) => `E${(113.6 + v * 0.005).toFixed(2)}°`,
       },
     },
@@ -137,17 +137,19 @@ export function renderSpatialMapChart(el, mapData, { selectedCounty = "全部", 
       min: yMin,
       max: yMax,
       splitNumber: 5,
-      axisLine: { lineStyle: { color: "#d5dee8" } },
-      axisTick: { show: false },
-      splitLine: { lineStyle: { color: "#e5ecf4", type: "dashed" } },
+      axisLine: { lineStyle: { color: "#111111", width: 1.8 } },
+      axisTick: { show: true, lineStyle: { color: "#111111" } },
+      splitLine: { lineStyle: { color: "#e3dccd", type: "dashed" } },
       axisLabel: {
-        color: "#94a3b8",
+        color: "#404040",
         fontSize: 10,
+        fontWeight: 700,
+        fontFamily: "Consolas, monospace",
         formatter: (v) => `N${(34.35 + v * 0.004).toFixed(2)}°`,
       },
     },
     series: [
-      // 1) 行政片区轮廓底框
+      // 1) 新野兽派粗墨线 + 硬偏移投影行政分区框
       {
         type: "custom",
         silent: true,
@@ -159,27 +161,44 @@ export function renderSpatialMapChart(el, mapData, { selectedCounty = "全部", 
           const p2 = api.coord([z.x1, z.y0]);
           const w = Math.max(24, p2[0] - p1[0]);
           const h = Math.max(24, p2[1] - p1[1]);
+          const titleTxt = `${z.county}${z.alert_count > 0 ? ` · ${z.alert_count}处异常` : ""}`;
           return {
             type: "group",
             children: [
+              // 硬偏移底影
               {
                 type: "rect",
-                shape: { x: p1[0], y: p1[1], width: w, height: h, r: 6 },
+                shape: { x: p1[0] + 4, y: p1[1] + 4, width: w, height: h },
+                style: { fill: "#111111", opacity: 0.16 },
+              },
+              // 分区主体白箱
+              {
+                type: "rect",
+                shape: { x: p1[0], y: p1[1], width: w, height: h },
                 style: {
-                  fill: z.alert_count > 0 ? "rgba(255, 255, 255, 0.85)" : "rgba(241, 245, 249, 0.65)",
-                  stroke: z.alert_count > 0 ? "#94a3b8" : "#cbd5e1",
-                  lineWidth: 1.2,
-                  lineDash: [5, 4],
+                  fill: z.alert_count > 0 ? "#ffffff" : "#f5f2eb",
+                  stroke: "#111111",
+                  lineWidth: 1.8,
+                },
+              },
+              // 顶部黄底黑字铭牌
+              {
+                type: "rect",
+                shape: { x: p1[0], y: p1[1], width: Math.min(w, titleTxt.length * 9 + 18), height: 21 },
+                style: {
+                  fill: z.alert_count > 0 ? "#ffe14d" : "#e7e2d5",
+                  stroke: "#111111",
+                  lineWidth: 1.5,
                 },
               },
               {
                 type: "text",
                 style: {
-                  x: p1[0] + 8,
-                  y: p1[1] + 7,
-                  text: `${z.county}${z.alert_count > 0 ? ` · ${z.alert_count}处异常` : ""}`,
-                  fill: z.alert_count > 0 ? "#1e293b" : "#64748b",
-                  font: "600 11.5px 'Microsoft YaHei', sans-serif",
+                  x: p1[0] + 7,
+                  y: p1[1] + 5,
+                  text: titleTxt,
+                  fill: "#111111",
+                  font: "800 11px 'Microsoft YaHei', sans-serif",
                 },
               },
             ],
@@ -187,81 +206,73 @@ export function renderSpatialMapChart(el, mapData, { selectedCounty = "全部", 
         },
         data: zones.map((z, idx) => [idx]),
       },
-      // 2) ODN 镇级汇聚骨干拓扑连线
+      // 2) ODN 拓扑连线
       {
         type: "lines",
         coordinateSystem: "cartesian2d",
         silent: true,
         z: 2,
-        lineStyle: { color: "#cbd5e1", width: 1, opacity: 0.75, type: "solid" },
+        lineStyle: { color: "#111111", width: 1, opacity: 0.25, type: "dashed" },
         data: linkLines,
       },
-      // 3) 常规 / 无异常节点
+      // 3) 常规节点
       {
         name: "常规",
         type: "scatter",
         z: 3,
-        itemStyle: { color: "#94a3b8", borderColor: "#ffffff", borderWidth: 1.2, opacity: 0.8 },
+        itemStyle: { color: "#d4cdc0", borderColor: "#111111", borderWidth: 1.2 },
         data: normalPts,
       },
-      // 4) 苗头提示节点
+      // 4) 苗头节点
       {
         name: "苗头",
         type: "scatter",
         z: 4,
-        itemStyle: { color: "#165dff", borderColor: "#ffffff", borderWidth: 1.6 },
-        label: {
-          show: false,
-          position: "top",
-          formatter: (p) => p.data.name,
-          fontSize: 11,
-          color: "#1e3a8a",
-        },
-        emphasis: { label: { show: true } },
+        itemStyle: { color: "#2563eb", borderColor: "#111111", borderWidth: 1.8 },
         data: earlyPts,
       },
-      // 5) 关注节点
+      // 5) 关注节点（明黄填色 + 纯黑粗边）
       {
         name: "关注",
         type: "scatter",
         z: 5,
-        itemStyle: { color: "#d97706", borderColor: "#ffffff", borderWidth: 2, shadowBlur: 6, shadowColor: "rgba(217,119,6,0.28)" },
+        itemStyle: { color: "#ffe14d", borderColor: "#111111", borderWidth: 2 },
         label: {
           show: true,
           position: "top",
           distance: 4,
           formatter: (p) => `${p.data.name} ${p.data.value[2]}`,
           fontSize: 11,
-          fontWeight: 600,
-          color: "#78350f",
-          backgroundColor: "rgba(255,251,235,0.94)",
-          borderColor: "#fcd34d",
-          borderWidth: 1,
-          borderRadius: 3,
+          fontWeight: 800,
+          color: "#111111",
+          backgroundColor: "#ffe14d",
+          borderColor: "#111111",
+          borderWidth: 1.5,
+          borderRadius: 0,
           padding: [2, 5],
         },
         labelLayout: { moveOverlap: "shiftY" },
         data: watchPts,
       },
-      // 6) 重点预警节点（克制脉动红圈）
+      // 6) 重点预警节点（联通红 + 纯黑粗边 + 黑底黄字强对比标签）
       {
         name: "重点预警",
         type: "effectScatter",
         z: 6,
-        rippleEffect: { brushType: "stroke", scale: 2.2, period: 4.5 },
-        itemStyle: { color: "#d91e2a", borderColor: "#ffffff", borderWidth: 2, shadowBlur: 8, shadowColor: "rgba(217,30,42,0.35)" },
+        rippleEffect: { brushType: "stroke", scale: 2.2, period: 4.2 },
+        itemStyle: { color: "#e60012", borderColor: "#111111", borderWidth: 2.2 },
         label: {
           show: true,
           position: "top",
           distance: 5,
-          formatter: (p) => `${p.data.name} · ${p.data.value[2]}起`,
+          formatter: (p) => `${p.data.name}·${p.data.value[2]}起`,
           fontSize: 11.5,
-          fontWeight: 700,
-          color: "#ffffff",
-          backgroundColor: "#0f1b2d",
-          borderColor: "#d91e2a",
-          borderWidth: 1,
-          borderRadius: 3,
+          fontWeight: 800,
+          color: "#ffe14d",
+          backgroundColor: "#111111",
+          borderColor: "#111111",
+          borderWidth: 1.5,
+          borderRadius: 0,
           padding: [2, 6],
         },
         labelLayout: { moveOverlap: "shiftY" },
@@ -277,7 +288,7 @@ export function renderSpatialMapChart(el, mapData, { selectedCounty = "全部", 
   });
 }
 
-/** 近 14 天滚动窗口聚集趋势线（带 3 起关注线 & 5 起重点线） */
+/** 近 14 天滚动窗口聚集趋势线（新野兽派粗折线 + 实黑轴） */
 export function renderTrendChart(el, trendData) {
   const chart = getChart(el);
   if (!chart || !trendData) return;
@@ -285,28 +296,28 @@ export function renderTrendChart(el, trendData) {
     name: `${s.region_name} · ${s.fault_group.replace(/\(.*\)/, "")}`,
     type: "line",
     smooth: false,
-    symbol: "circle",
-    symbolSize: 6,
-    lineStyle: { width: idx === 0 ? 2.5 : 2, color: PALETTE[idx % PALETTE.length] },
-    itemStyle: { color: PALETTE[idx % PALETTE.length] },
+    symbol: "rect",
+    symbolSize: 7,
+    lineStyle: { width: idx === 0 ? 3 : 2.4, color: PALETTE[idx % PALETTE.length] },
+    itemStyle: { color: PALETTE[idx % PALETTE.length], borderColor: "#111111", borderWidth: 1.2 },
     data: s.values,
     markLine: idx === 0
       ? {
           silent: true,
           symbol: "none",
-          label: { position: "insideEndTop", fontSize: 11 },
+          label: { position: "insideEndTop", fontSize: 11, fontWeight: 800 },
           data: [
             {
               yAxis: trendData.focus_threshold,
               name: "重点线",
-              lineStyle: { color: "#d91e2a", type: "dashed", width: 1.5 },
-              label: { formatter: `重点线 ${trendData.focus_threshold}起`, color: "#d91e2a" },
+              lineStyle: { color: "#e60012", type: "dashed", width: 2 },
+              label: { formatter: `重点线 ${trendData.focus_threshold}起`, color: "#e60012" },
             },
             {
               yAxis: trendData.watch_threshold,
               name: "关注线",
-              lineStyle: { color: "#d97706", type: "dotted", width: 1.4 },
-              label: { formatter: `关注线 ${trendData.watch_threshold}起`, color: "#b45309" },
+              lineStyle: { color: "#111111", type: "dotted", width: 1.6 },
+              label: { formatter: `关注线 ${trendData.watch_threshold}起`, color: "#111111" },
             },
           ],
         }
@@ -314,50 +325,66 @@ export function renderTrendChart(el, trendData) {
   }));
 
   chart.setOption({
-    animationDuration: 300,
-    tooltip: { trigger: "axis" },
-    legend: { top: 2, left: 0, textStyle: { fontSize: 11.5, color: "#334155" }, itemWidth: 14, itemHeight: 8 },
+    animationDuration: 280,
+    backgroundColor: "#ffffff",
+    tooltip: { ...NEO_TOOLTIP, trigger: "axis" },
+    legend: { top: 2, left: 0, textStyle: { fontSize: 11.5, fontWeight: 700, color: "#111111" }, itemWidth: 14, itemHeight: 8 },
     grid: { top: 48, right: 16, bottom: 24, left: 32 },
     xAxis: {
       type: "category",
       data: trendData.dates || [],
-      axisLine: { lineStyle: { color: "#cbd5e1" } },
-      axisLabel: { color: "#64748b", fontSize: 11 },
+      axisLine: { lineStyle: { color: "#111111", width: 1.8 } },
+      axisLabel: { color: "#111111", fontSize: 11, fontWeight: 700, fontFamily: "Consolas, monospace" },
     },
     yAxis: {
       type: "value",
       minInterval: 1,
-      splitLine: { lineStyle: { color: "#edf1f6" } },
-      axisLabel: { color: "#64748b", fontSize: 11 },
+      axisLine: { show: true, lineStyle: { color: "#111111", width: 1.8 } },
+      splitLine: { lineStyle: { color: "#e5dfd3", type: "dashed" } },
+      axisLabel: { color: "#111111", fontSize: 11, fontWeight: 700, fontFamily: "Consolas, monospace" },
     },
     series: series.length ? series : [{ type: "line", data: [] }],
   });
 }
 
-/** 6 个 4 小时时段报障潮汐柱状图 */
+/** 6 个 4 小时时段报障潮汐柱状图（硬黑描边直角柱） */
 export function renderHourlyChart(el, hourly) {
   const chart = getChart(el);
   if (!chart) return;
   chart.setOption({
-    animationDuration: 300,
-    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-    legend: { top: 2, right: 8, textStyle: { fontSize: 12, color: "#334155" } },
+    animationDuration: 280,
+    backgroundColor: "#ffffff",
+    tooltip: { ...NEO_TOOLTIP, trigger: "axis", axisPointer: { type: "shadow" } },
+    legend: { top: 2, right: 8, textStyle: { fontSize: 12, fontWeight: 700, color: "#111111" } },
     grid: { top: 34, right: 14, bottom: 28, left: 36 },
     xAxis: {
       type: "category",
       data: hourly.map((h) => h.slot),
-      axisLine: { lineStyle: { color: "#cbd5e1" } },
-      axisLabel: { color: "#475569", fontSize: 11.5 },
+      axisLine: { lineStyle: { color: "#111111", width: 1.8 } },
+      axisLabel: { color: "#111111", fontSize: 11.5, fontWeight: 700 },
     },
     yAxis: {
       type: "value",
       minInterval: 1,
-      splitLine: { lineStyle: { color: "#edf1f6" } },
-      axisLabel: { color: "#64748b", fontSize: 11 },
+      axisLine: { show: true, lineStyle: { color: "#111111", width: 1.8 } },
+      splitLine: { lineStyle: { color: "#e5dfd3", type: "dashed" } },
+      axisLabel: { color: "#111111", fontSize: 11, fontWeight: 700 },
     },
     series: [
-      { name: "本期独立事件", type: "bar", barMaxWidth: 26, itemStyle: { color: "#165dff", borderRadius: [3, 3, 0, 0] }, data: hourly.map((h) => h.current) },
-      { name: "上期同期", type: "bar", barMaxWidth: 26, itemStyle: { color: "#cbd5e1", borderRadius: [3, 3, 0, 0] }, data: hourly.map((h) => h.prior) },
+      {
+        name: "本期独立事件",
+        type: "bar",
+        barMaxWidth: 26,
+        itemStyle: { color: "#2563eb", borderColor: "#111111", borderWidth: 1.8, borderRadius: 0 },
+        data: hourly.map((h) => h.current),
+      },
+      {
+        name: "上期同期",
+        type: "bar",
+        barMaxWidth: 26,
+        itemStyle: { color: "#ffe14d", borderColor: "#111111", borderWidth: 1.8, borderRadius: 0 },
+        data: hourly.map((h) => h.prior),
+      },
     ],
   });
 }
@@ -366,33 +393,44 @@ export function renderHourlyChart(el, hourly) {
 export function renderFunnelChart(el, funnel) {
   const chart = getChart(el);
   if (!chart) return;
-  const colors = ["#64748b", "#475569", "#2563eb", "#0f766e", "#d91e2a"];
+  const colors = ["#e5dfd3", "#dbeafe", "#5ce6a0", "#ffe14d", "#e60012"];
   chart.setOption({
-    animationDuration: 320,
+    animationDuration: 300,
+    backgroundColor: "#ffffff",
     tooltip: {
+      ...NEO_TOOLTIP,
       trigger: "axis",
       axisPointer: { type: "shadow" },
       formatter: (params) => {
         const idx = params[0].dataIndex;
         const item = funnel[idx];
-        return `<b>${item.stage}</b><br/>数量：<b>${item.count}</b>${item.removed ? `<br/>本环节过滤：${item.removed}` : ""}<br/><span style="color:#94a3b8">${item.desc}</span>`;
+        return `<b>${item.stage}</b><br/>数量：<b>${item.count}</b>${item.removed ? `<br/>本环节过滤：${item.removed}` : ""}<br/><span style="color:#525252">${item.desc}</span>`;
       },
     },
-    grid: { top: 12, right: 56, bottom: 16, left: 190 },
-    xAxis: { type: "value", splitLine: { lineStyle: { color: "#edf1f6" } }, axisLabel: { color: "#64748b", fontSize: 11 } },
+    grid: { top: 12, right: 56, bottom: 16, left: 196 },
+    xAxis: {
+      type: "value",
+      splitNumber: 3,
+      axisLine: { show: true, lineStyle: { color: "#111111", width: 1.8 } },
+      splitLine: { lineStyle: { color: "#e5dfd3", type: "dashed" } },
+      axisLabel: { color: "#111111", fontSize: 11, fontWeight: 700 },
+    },
     yAxis: {
       type: "category",
       inverse: true,
       data: funnel.map((f) => f.stage),
-      axisLine: { lineStyle: { color: "#cbd5e1" } },
-      axisLabel: { color: "#1e293b", fontSize: 12, fontWeight: 500 },
+      axisLine: { lineStyle: { color: "#111111", width: 1.8 } },
+      axisLabel: { color: "#111111", fontSize: 12, fontWeight: 800 },
     },
     series: [
       {
         type: "bar",
-        barMaxWidth: 22,
-        data: funnel.map((f, i) => ({ value: f.count, itemStyle: { color: colors[i % colors.length], borderRadius: [0, 3, 3, 0] } })),
-        label: { show: true, position: "right", color: "#0f172a", fontWeight: 600, fontSize: 12 },
+        barMaxWidth: 24,
+        data: funnel.map((f, i) => ({
+          value: f.count,
+          itemStyle: { color: colors[i % colors.length], borderColor: "#111111", borderWidth: 1.8, borderRadius: 0 },
+        })),
+        label: { show: true, position: "right", color: "#111111", fontWeight: 900, fontSize: 12, fontFamily: "Consolas, monospace" },
       },
     ],
   });
@@ -404,8 +442,10 @@ export function renderReplayChart(el, items) {
   if (!chart) return;
   const valid = (items || []).filter((x) => x.lead_days !== null && x.lead_days !== undefined);
   chart.setOption({
-    animationDuration: 320,
+    animationDuration: 300,
+    backgroundColor: "#ffffff",
     tooltip: {
+      ...NEO_TOOLTIP,
       trigger: "axis",
       formatter: (params) => {
         const it = valid[params[0].dataIndex];
@@ -413,15 +453,27 @@ export function renderReplayChart(el, items) {
       },
     },
     grid: { top: 20, right: 86, bottom: 26, left: 86 },
-    xAxis: { type: "value", name: "天", nameTextStyle: { color: "#64748b", fontSize: 11 }, splitLine: { lineStyle: { color: "#edf1f6" } } },
-    yAxis: { type: "category", data: valid.map((x) => x.region), axisLabel: { color: "#1e293b", fontSize: 12, fontWeight: 600 } },
+    xAxis: {
+      type: "value",
+      name: "天",
+      nameTextStyle: { color: "#111111", fontSize: 11, fontWeight: 800 },
+      axisLine: { show: true, lineStyle: { color: "#111111", width: 1.8 } },
+      splitLine: { lineStyle: { color: "#e5dfd3", type: "dashed" } },
+      axisLabel: { color: "#111111", fontWeight: 700 },
+    },
+    yAxis: {
+      type: "category",
+      data: valid.map((x) => x.region),
+      axisLine: { lineStyle: { color: "#111111", width: 1.8 } },
+      axisLabel: { color: "#111111", fontSize: 12, fontWeight: 800 },
+    },
     series: [
       {
         type: "bar",
         barMaxWidth: 24,
         data: valid.map((x) => x.lead_days),
-        itemStyle: { color: "#165dff", borderRadius: [0, 3, 3, 0] },
-        label: { show: true, position: "right", formatter: "提前 {c} 天", color: "#165dff", fontWeight: 700, fontSize: 12 },
+        itemStyle: { color: "#2563eb", borderColor: "#111111", borderWidth: 1.8, borderRadius: 0 },
+        label: { show: true, position: "right", formatter: "提前 {c} 天", color: "#111111", fontWeight: 900, fontSize: 12 },
       },
     ],
   });

@@ -27,15 +27,65 @@ export function qs(params) {
   return sp.toString();
 }
 
-export async function apiGet(path, params = {}) {
+const _GET_CACHE = new Map();
+const _INFLIGHT = new Map();
+const _READONLY_POSTS = new Set([
+  "/api/ai/ask",
+  "/api/ai/executive-report",
+  "/api/ai/analyze-text",
+  "/api/ai/parse-dispatch",
+  "/api/ai/test",
+  "/api/region/diagnose",
+]);
+
+export function clearApiCache() {
+  _GET_CACHE.clear();
+}
+
+export async function apiGet(path, params = {}, { bypassCache = false } = {}) {
   const query = qs(params);
   const url = query ? `${path}?${query}` : path;
-  const resp = await fetch(url);
-  if (!resp.ok) {
-    const err = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
-    throw new Error(err.detail || `请求失败 (${resp.status})`);
+
+  if (!bypassCache && _GET_CACHE.has(url)) {
+    return _GET_CACHE.get(url);
   }
-  return resp.json();
+  if (!bypassCache && window.__PREFETCH__ && window.__PREFETCH__[url]) {
+    const p = window.__PREFETCH__[url];
+    delete window.__PREFETCH__[url];
+    const data = await p;
+    if (data !== null && data !== undefined) {
+      _GET_CACHE.set(url, data);
+      return data;
+    }
+  }
+  if (!bypassCache && _INFLIGHT.has(url)) {
+    return _INFLIGHT.get(url);
+  }
+
+  const reqPromise = (async () => {
+    const resp = await fetch(url);
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
+      throw new Error(err.detail || `请求失败 (${resp.status})`);
+    }
+    const data = await resp.json();
+    if (!bypassCache && _GET_CACHE.size < 48) {
+      _GET_CACHE.set(url, data);
+    }
+    return data;
+  })().finally(() => {
+    _INFLIGHT.delete(url);
+  });
+
+  if (!bypassCache) _INFLIGHT.set(url, reqPromise);
+  return reqPromise;
+}
+
+export function prefetchApi(path, params = {}) {
+  const query = qs(params);
+  const url = query ? `${path}?${query}` : path;
+  if (_GET_CACHE.has(url) || _INFLIGHT.has(url)) return;
+  apiGet(path, params).catch(() => {});
 }
 
 export async function apiPost(path, body = {}) {
@@ -48,6 +98,9 @@ export async function apiPost(path, body = {}) {
     const err = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
     throw new Error(err.detail || `请求失败 (${resp.status})`);
   }
+  if (!_READONLY_POSTS.has(path.split("?")[0])) {
+    _GET_CACHE.clear();
+  }
   return resp.json();
 }
 
@@ -57,6 +110,7 @@ export async function apiUpload(path, formData) {
     const err = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
     throw new Error(err.detail || `上传失败 (${resp.status})`);
   }
+  _GET_CACHE.clear();
   return resp.json();
 }
 

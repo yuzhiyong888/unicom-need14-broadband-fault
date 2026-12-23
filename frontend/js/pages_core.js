@@ -131,10 +131,10 @@ export async function renderDashboardPage(root, { navigate, refresh }) {
             <h3>片区空间态势分布</h3>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <div class="matrix-legend">
-                <span><i style="background:#d91e2a;"></i>重点</span>
-                <span><i style="background:#d97706;"></i>关注</span>
-                <span><i style="background:#165dff;"></i>苗头</span>
-                <span><i style="background:#cbd5e1;"></i>常规</span>
+                <span><i style="background:#e60012;"></i>重点</span>
+                <span><i style="background:#ffe14d;"></i>关注</span>
+                <span><i style="background:#2563eb;"></i>苗头</span>
+                <span><i style="background:#d4cdc0;"></i>常规</span>
               </div>
               <div class="seg-group" id="spatialViewSeg">
                 <button type="button" data-sv="map" class="${AppState.spatialView === "map" ? "active" : ""}">空间态势图</button>
@@ -629,7 +629,7 @@ export async function renderIntakePage(root, { refresh, switchWorkspace }) {
       const host = document.getElementById("uploadPreviewHost");
       const mapState = { ...prev.guessed_mapping };
       host.innerHTML = `
-        <div class="ai-panel" style="border-left-color:var(--green);background:#f0fdfa;">
+        <div class="ai-panel" style="background:var(--mint-soft);">
           <div class="ai-panel-head">
             <strong>解析成功：${esc(prev.filename)}（共 ${prev.row_count} 行）</strong>
             <span class="badge badge-closed">已自动屏蔽敏感列：${esc(prev.dropped_sensitive_columns.join("、") || "无")}</span>

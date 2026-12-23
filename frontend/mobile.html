@@ -4,158 +4,317 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>联通宽带区域障碍预警快报 · 移动版</title>
+  <link rel="icon" type="image/svg+xml" href="/vendor/unicom-icon.svg" />
+  <link rel="preload" href="/vendor/echarts.min.js" as="script" />
+  <script>
+    // 移动端首屏零瀑布预拉取
+    (function () {
+      var sp = new URLSearchParams(location.search);
+      var ws = ["demo", "daying", "local"].indexOf(sp.get("workspace")) >= 0 ? sp.get("workspace") : "demo";
+      var wd = [3, 7, 15].indexOf(Number(sp.get("window_days"))) >= 0 ? Number(sp.get("window_days")) : 7;
+      var ft = Number(sp.get("focus_threshold") || 5);
+      var wt = Math.min(Number(sp.get("watch_threshold") || 3), ft);
+      var onlyReg = sp.get("only_regional_cats") !== "false";
+      var q = new URLSearchParams({ workspace: ws, window_days: String(wd), watch_threshold: String(wt), focus_threshold: String(ft), only_regional_cats: String(onlyReg) });
+      if (sp.get("as_of")) q.set("as_of", sp.get("as_of"));
+      var uDash = "/api/dashboard?" + q.toString();
+      var uBoot = "/api/bootstrap?workspace=" + encodeURIComponent(ws);
+      window.__H5_PREFETCH__ = {};
+      window.__H5_PREFETCH__[uDash] = fetch(uDash).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      window.__H5_PREFETCH__[uBoot] = fetch(uBoot).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    })();
+  </script>
   <style>
     :root {
-      --navy: #0f1b2d;
-      --red: #d91e2a;
-      --red-bg: #fef2f2;
-      --red-bd: #fecaca;
-      --amber: #b45309;
-      --amber-bg: #fffbeb;
-      --amber-bd: #fde68a;
-      --blue: #165dff;
-      --blue-bg: #eff6ff;
-      --green: #0f766e;
-      --green-bg: #f0fdfa;
-      --canvas: #f2f4f7;
+      --ink: #111111;
+      --ink-soft: #262626;
+      --muted: #525252;
+      --red: #e60012;
+      --red-bg: #ffd9dc;
+      --yellow: #ffe14d;
+      --yellow-soft: #fff4b8;
+      --blue: #2563eb;
+      --blue-bg: #dbeafe;
+      --mint: #5ce6a0;
+      --mint-soft: #d7fbe8;
+      --canvas: #f5f2eb;
       --surface: #ffffff;
-      --border: #dce2ea;
-      --text: #111827;
-      --text-2: #374151;
-      --muted: #64748b;
     }
     * { box-sizing: border-box; font-variant-numeric: tabular-nums; }
-    body {
+    html, body {
       margin: 0;
-      background: #e5e9f0;
-      color: var(--text);
-      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: #e5dfd3;
+      background-image: radial-gradient(#c6beae 1px, transparent 1px);
+      background-size: 18px 18px;
+      color: var(--ink);
+      font: 14px/1.5 "Microsoft YaHei UI", "PingFang SC", -apple-system, sans-serif;
     }
     .h5-wrap {
       max-width: 480px;
       min-height: 100vh;
       margin: 0 auto;
-      background: var(--canvas);
-      padding-bottom: 72px;
-      box-shadow: 0 0 24px rgba(15, 23, 42, 0.12);
+      background-color: var(--canvas);
+      background-image: radial-gradient(#d4cdc0 1px, transparent 1px);
+      background-size: 20px 20px;
+      padding-bottom: 84px;
+      border-left: 2px solid var(--ink);
+      border-right: 2px solid var(--ink);
     }
+    @media (max-width: 480px) {
+      .h5-wrap { border-left: 0; border-right: 0; }
+    }
+
+    /* 顶部粘性通栏 */
     .h5-head {
-      background: var(--navy);
-      color: #fff;
-      padding: 14px 16px 12px;
-      border-top: 3px solid var(--red);
+      background: var(--yellow);
+      color: var(--ink);
+      padding: 10px 12px 9px;
+      border-bottom: 2.5px solid var(--ink);
       position: sticky;
       top: 0;
       z-index: 20;
     }
-    .h5-head-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .h5-brand { display: flex; align-items: center; gap: 8px; }
+    .h5-head-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .h5-brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
     .h5-mark {
-      width: 26px; height: 26px; border-radius: 5px; background: var(--red);
-      display: grid; place-items: center; flex: none;
+      width: 30px; height: 30px; background: #ffffff; border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink); display: grid; place-items: center; flex: none;
     }
-    .h5-head h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.01em; }
-    .h5-sub { margin-top: 4px; font-size: 11.5px; color: #94a9c4; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .h5-seg { display: inline-flex; background: #192b46; border-radius: 4px; padding: 2px; gap: 2px; }
+    .h5-head h1 { margin: 0; font-size: 15px; font-weight: 900; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+    .h5-top-right { display: flex; align-items: center; gap: 6px; flex: none; }
+    .ai-pill {
+      font-size: 10.5px; font-weight: 900; padding: 2px 6px; border: 1.5px solid var(--ink);
+      background: var(--mint-soft); color: var(--ink); white-space: nowrap;
+    }
+    .ai-pill.off { background: #fff; color: var(--muted); }
+    .icon-btn {
+      width: 26px; height: 26px; border: 1.5px solid var(--ink); background: #fff; color: var(--ink);
+      box-shadow: 2px 2px 0 var(--ink); font-size: 13px; font-weight: 900; cursor: pointer;
+      display: grid; place-items: center; padding: 0;
+    }
+    .icon-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+
+    .h5-controls {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .h5-seg {
+      display: inline-flex;
+      background: #fff;
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
     .h5-seg button {
-      border: 0; background: transparent; color: #b8c8dc; font-size: 11px; padding: 2px 7px; border-radius: 3px; cursor: pointer;
+      border: 0; border-right: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+      font-size: 11px; font-weight: 800; padding: 3px 7px; cursor: pointer; white-space: nowrap;
     }
-    .h5-seg button.active { background: var(--red); color: #fff; font-weight: 600; }
+    .h5-seg button:last-child { border-right: 0; }
+    .h5-seg button.active { background: var(--ink); color: var(--yellow); }
 
-    .h5-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .h5-sub {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
 
+    .h5-body { padding: 11px 12px; display: flex; flex-direction: column; gap: 11px; }
+
+    /* KPI 3列 */
     .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .kpi {
-      background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--border);
-      border-radius: 6px; padding: 9px 10px;
+      background: var(--surface); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+      padding: 8px 8px;
     }
-    .kpi.red { border-top-color: var(--red); }
-    .kpi.amber { border-top-color: #d97706; }
-    .kpi.blue { border-top-color: var(--blue); }
-    .kpi small { display: block; font-size: 11px; color: var(--muted); }
-    .kpi b { display: block; font-size: 22px; line-height: 1.2; margin-top: 2px; color: var(--text); }
+    .kpi.red { background: var(--red-bg); }
+    .kpi.amber { background: var(--yellow-soft); }
+    .kpi.blue { background: var(--blue-bg); }
+    .kpi small { display: block; font-size: 11px; font-weight: 800; color: var(--ink); }
+    .kpi b { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 23px; font-weight: 900; line-height: 1.15; margin-top: 2px; color: var(--ink); }
     .kpi.red b { color: var(--red); }
-    .kpi span { font-size: 11px; color: var(--muted); }
+    .kpi span { font-size: 10.5px; font-weight: 600; color: var(--ink-soft); }
 
     .compare-bar {
-      background: #fff; border: 1px solid var(--border); border-left: 3px solid var(--red);
-      border-radius: 5px; padding: 8px 11px; font-size: 12px; color: var(--text-2);
+      background: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+      padding: 8px 10px; font-size: 12px; font-weight: 600; color: var(--ink);
     }
-    .compare-bar b { color: var(--red); }
+    .compare-bar b { color: var(--red); font-weight: 900; }
 
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    /* 通用卡片 */
+    .card { background: var(--surface); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); overflow: hidden; }
     .card-hd {
-      padding: 10px 12px; border-bottom: 1px solid var(--border);
+      padding: 8px 11px; border-bottom: 2px solid var(--ink); background: #fffdf7;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .card-hd h2 { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--text); }
-    .card-hd span { font-size: 11px; color: var(--muted); }
-    .card-bd { padding: 10px 12px; }
+    .card-hd h2 { margin: 0; font-size: 13.5px; font-weight: 900; color: var(--ink); }
+    .card-hd span { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .card-bd { padding: 10px 11px; }
 
-    .map-canvas { width: 100%; height: 235px; }
+    .map-canvas { width: 100%; height: 268px; }
 
-    .ai-btn {
-      border: 1px solid var(--blue); background: var(--blue); color: #fff;
-      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 4px; cursor: pointer;
+    /* 按钮 */
+    .btn {
+      border: 2px solid var(--ink); background: #fff; color: var(--ink); box-shadow: 2px 2px 0 var(--ink);
+      font-size: 11.5px; font-weight: 800; padding: 5px 9px; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 4px; text-decoration: none;
     }
-    .ai-btn:disabled { opacity: 0.6; }
-    .ai-box { font-size: 12.5px; color: var(--text-2); line-height: 1.6; }
-    .ai-box ul { margin: 6px 0 0; padding-left: 16px; }
+    .btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-yellow { background: var(--yellow); color: var(--ink); }
+    .btn-mint { background: var(--mint); color: var(--ink); }
+    .btn-dark { background: var(--ink); color: var(--yellow); }
+
+    .ai-box { font-size: 12.5px; color: var(--ink); line-height: 1.6; }
+    .ai-box ul { margin: 4px 0 0; padding-left: 16px; }
     .ai-box li { margin-bottom: 4px; }
 
-    .alert-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 11px 12px;
-      border-left: 3px solid #d97706;
+    /* 筛选条 */
+    .filter-panel { display: flex; flex-direction: column; gap: 7px; }
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: none; border: 2px solid var(--ink); background: #fff; color: var(--ink);
+      box-shadow: 2px 2px 0 var(--ink); font-size: 11.5px; font-weight: 800;
+      padding: 4px 9px; cursor: pointer;
     }
-    .alert-card.focus { border-left-color: var(--red); }
-    .ac-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .ac-title { font-size: 14.5px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .badge {
-      display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 3px; border: 1px solid transparent;
+    .chip.active { background: var(--ink); color: var(--yellow); }
+    .search-input, .field-input, .field-select, .field-textarea {
+      width: 100%; border: 2px solid var(--ink); background: #fff; color: var(--ink);
+      font: inherit; font-size: 12.5px; font-weight: 600; padding: 7px 9px; outline: none;
     }
-    .b-red { background: var(--red-bg); color: var(--red); border-color: var(--red-bd); }
-    .b-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
-    .b-green { background: var(--green-bg); color: var(--green); border-color: #99f6e4; }
-    .b-gray { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+    .search-input:focus, .field-input:focus, .field-select:focus, .field-textarea:focus {
+      background: #fffdf7; box-shadow: 2px 2px 0 var(--blue);
+    }
+    .field-textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
 
-    .ac-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    /* 隐患卡片 */
+    .alert-card {
+      background: var(--surface); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+      padding: 10px 11px; transition: background-color 0.25s ease;
+    }
+    .alert-card.focus { border-left: 6px solid var(--red); }
+    .alert-card.flash { animation: cardFlash 1.4s ease; }
+    @keyframes cardFlash {
+      0% { background: var(--yellow); transform: scale(1.01); }
+      60% { background: var(--yellow-soft); }
+      100% { background: var(--surface); transform: scale(1); }
+    }
+    .ac-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .ac-title { font-size: 14px; font-weight: 900; color: var(--ink); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .badge {
+      display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 6px;
+      border: 1.5px solid var(--ink); line-height: 1.35; white-space: nowrap;
+    }
+    .b-red { background: var(--red); color: #fff; }
+    .b-amber { background: var(--yellow); color: var(--ink); }
+    .b-green { background: var(--mint); color: var(--ink); }
+    .b-blue { background: var(--blue-bg); color: var(--ink); }
+    .b-gray { background: #f5f2eb; color: var(--ink); }
+
+    .ac-meta { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 4px; }
     .ac-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0;
-      background: #f8fafc; border: 1px solid #e9eef5; border-radius: 4px; padding: 7px 8px; font-size: 11.5px;
+      background: #fffdf7; border: 1.5px solid var(--ink); padding: 6px 8px; font-size: 11px;
     }
-    .ac-grid div span { display: block; color: var(--muted); font-size: 10.5px; }
-    .ac-grid div b { color: var(--text); font-size: 13px; }
-    .ac-clue { font-size: 12px; color: var(--text-2); line-height: 1.55; margin-bottom: 6px; }
+    .ac-grid div span { display: block; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .ac-grid div b { font-family: ui-monospace, Consolas, monospace; color: var(--ink); font-size: 13px; font-weight: 900; }
+    .ac-clue { font-size: 12px; color: var(--ink); line-height: 1.55; margin-bottom: 6px; }
     .ac-advice {
-      font-size: 12px; color: #0f4c81; background: var(--blue-bg); border-radius: 4px;
-      padding: 6px 8px; line-height: 1.5;
+      font-size: 12px; color: var(--ink); background: var(--mint-soft); border: 1.5px solid var(--ink);
+      padding: 6px 8px; line-height: 1.5; font-weight: 600;
     }
-    .ac-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; gap: 8px; }
-    .link-btn {
-      border: 1px solid var(--border); background: #fff; color: var(--text-2);
-      font-size: 11.5px; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+    .ac-disp-note {
+      margin-top: 6px; font-size: 11.5px; background: var(--blue-bg); border: 1.5px solid var(--ink);
+      padding: 5px 8px; color: var(--ink);
     }
-    .ticket-list { margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
-    .tk-item { background: #f8fafc; border: 1px solid #e5ebf3; border-radius: 4px; padding: 6px 8px; font-size: 11.5px; line-height: 1.5; }
-    .tk-item b { color: var(--text); }
+    .ac-foot-meta { font-size: 11px; color: var(--muted); margin-top: 7px; font-weight: 600; }
+    .ac-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }
+    .ac-actions .btn { padding: 5px 4px; font-size: 11.5px; }
+
+    .sub-panel {
+      margin-top: 8px; border-top: 2px dashed var(--ink); padding-top: 8px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .tk-item { background: #fffdf7; border: 1.5px solid var(--ink); padding: 6px 8px; font-size: 11.5px; line-height: 1.5; }
     .tk-item .muted { color: var(--muted); }
+    .diag-box { background: var(--yellow-soft); border: 2px solid var(--ink); padding: 8px 9px; font-size: 12px; line-height: 1.55; }
+    .diag-notice { background: #fff; border: 1.5px dashed var(--ink); padding: 6px 8px; margin-top: 6px; font-size: 11.5px; }
 
-    .h5-foot-note { text-align: center; font-size: 11px; color: var(--muted); padding: 6px 10px 10px; line-height: 1.55; }
+    /* 通通问数 & 一线速报 */
+    .qa-card {
+      background: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+      padding: 9px 10px; font-size: 12.5px; line-height: 1.55;
+    }
+    .qa-q { font-weight: 900; color: var(--ink); background: var(--yellow-soft); border: 1.5px solid var(--ink); padding: 5px 8px; margin-bottom: 7px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+    .sup-item {
+      background: #fffdf7; border: 2px solid var(--ink); padding: 8px 9px; font-size: 12px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .sup-item-hd { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 
+    .empty-box {
+      text-align: center; padding: 20px 12px; color: var(--muted); font-size: 12.5px; font-weight: 700;
+      background: #fff; border: 2px dashed var(--ink);
+    }
+    .h5-foot-note { text-align: center; font-size: 11px; font-weight: 600; color: var(--muted); padding: 4px 8px 10px; line-height: 1.55; }
+
+    /* 底部导航条 */
     .bottom-bar {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 480px; background: #fff; border-top: 1px solid var(--border);
-      padding: 9px 12px; display: flex; gap: 8px; z-index: 30;
+      width: 100%; max-width: 480px; background: #fffdf7; border-top: 2.5px solid var(--ink);
+      border-left: 2px solid var(--ink); border-right: 2px solid var(--ink);
+      padding: 8px 10px; display: grid; grid-template-columns: 1fr 1fr 1fr 0.88fr; gap: 6px; z-index: 30;
     }
-    .bottom-bar button {
-      flex: 1; height: 36px; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer;
-      border: 1px solid var(--border); background: #fff; color: var(--text-2);
+    @media (max-width: 480px) {
+      .bottom-bar { border-left: 0; border-right: 0; }
     }
-    .bottom-bar button.primary { background: var(--red); border-color: var(--red); color: #fff; }
+    .nav-btn {
+      height: 38px; font-size: 12px; font-weight: 900; cursor: pointer;
+      border: 2px solid var(--ink); background: #fff; color: var(--ink); box-shadow: 2px 2px 0 var(--ink);
+      padding: 0 4px; white-space: nowrap;
+    }
+    .nav-btn.active { background: var(--yellow); color: var(--ink); }
+    .nav-btn.share { background: var(--red); color: #fff; }
+    .nav-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+
+    /* 底部弹窗 Sheet */
+    .sheet-mask {
+      position: fixed; inset: 0; background: rgba(17, 17, 17, 0.55); z-index: 60;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet-mask[hidden] { display: none; }
+    .sheet {
+      width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
+      background: var(--canvas); border-top: 3px solid var(--ink);
+      border-left: 2px solid var(--ink); border-right: 2px solid var(--ink);
+    }
+    .sheet-hd {
+      background: var(--yellow); border-bottom: 2px solid var(--ink); padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      position: sticky; top: 0; z-index: 2;
+    }
+    .sheet-hd h3 { margin: 0; font-size: 14px; font-weight: 900; }
+    .sheet-bd { padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+    .form-lbl { display: block; font-size: 11.5px; font-weight: 800; margin-bottom: 3px; }
+
     .toast {
-      position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 7px 14px; border-radius: 4px;
-      font-size: 12px; z-index: 50; white-space: nowrap;
+      position: fixed; left: 50%; bottom: 66px; transform: translateX(-50%);
+      background: var(--ink); color: var(--yellow); padding: 7px 13px; border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--yellow); font-size: 12px; font-weight: 800; z-index: 90;
+      max-width: 92vw; text-align: center;
     }
   </style>
 </head>
@@ -165,9 +324,23 @@
       <div class="h5-head-top">
         <div class="h5-brand">
           <div class="h5-mark">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.4"><path d="M4 12h4l2.5-6 3 12L16 12h4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg viewBox="510 101 91 71" width="23" height="18" role="img" aria-label="中国联通">
+              <path fill="#E60027" d="M538.7,145.6l5.1-5l-4-4l4-4.1l-5.1-5l-4,4l-2.7-2.7c-4.2-4.2-11.2-4.2-15.4,0c-2.1,2.1-3.2,4.9-3.2,7.7c0,2.8,1,5.6,3.2,7.7c4.2,4.3,11.2,4.3,15.4,0c0.9-0.9,1.8-1.8,2.7-2.7L538.7,145.6z M527,139.2c-1.5,1.5-3.9,1.5-5.3,0c-0.7-0.7-1.1-1.7-1.1-2.6c0-1,0.4-2,1.1-2.7c1.5-1.5,3.9-1.5,5.3,0c1.2,1.2,2.6,2.7,2.6,2.7S528.2,138,527,139.2 M594.2,128.9c-4.2-4.2-11.2-4.2-15.4,0c-1.2,1.2-2.7,2.7-2.7,2.7l-4-4l-5,5l4,4.1l-4,4l5,5l4-4c0,0,1.5,1.4,2.7,2.7c4.3,4.3,11.2,4.3,15.4,0c2.1-2.1,3.2-4.9,3.2-7.7C597.4,133.8,596.3,131,594.2,128.9 M589.1,139.2c-1.5,1.5-3.8,1.5-5.3,0c-1.2-1.2-2.7-2.6-2.7-2.6s1.5-1.5,2.7-2.7c1.5-1.5,3.9-1.5,5.3,0c0.7,0.7,1.1,1.7,1.1,2.7C590.2,137.5,589.9,138.5,589.1,139.2 M560.5,136.6c0,0,11.9-11.9,13-13c4.3-4.3,4.3-11.2,0-15.4c-4.2-4.2-11.1-4.2-15.4,0c-1.7,1.7-2.6,2.7-2.6,2.7s-1-1-2.6-2.7c-4.3-4.2-11.2-4.2-15.4,0c-4.3,4.3-4.3,11.2,0,15.4l13.1,13c0,0-11.9,11.8-13.1,13c-4.3,4.3-4.3,11.2,0,15.4c4.3,4.2,11.2,4.2,15.4,0c1.7-1.7,2.6-2.7,2.6-2.7s1,1,2.6,2.7c4.3,4.2,11.2,4.2,15.4,0c4.3-4.3,4.3-11.2,0-15.4C572.4,148.4,560.5,136.6,560.5,136.6 M542.4,118.5c-1.4-1.5-1.4-3.8,0-5.3c1.5-1.4,3.9-1.4,5.3,0l2.7,2.7l-4,4l5,5.1l4-4l4,4l5-5.1l-4-4c0,0,1.2-1.3,2.7-2.7c1.5-1.4,3.8-1.4,5.3,0c1.5,1.5,1.5,3.8,0,5.3c-1.5,1.5-13.1,13.1-13.1,13.1S543.9,120,542.4,118.5 M568.5,160c-1.5,1.4-3.8,1.4-5.3,0c-1.4-1.4-2.7-2.7-2.7-2.7l4-4l-5-5l-4,4l-4-4l-5,5l4,4c0,0-1.3,1.2-2.7,2.7c-1.4,1.4-3.8,1.4-5.3,0c-1.4-1.5-1.4-3.9,0-5.3c1.5-1.5,13-13.1,13-13.1s11.5,11.6,13.1,13.1C570,156.1,570,158.5,568.5,160"/>
+            </svg>
           </div>
           <h1>联通宽带障碍预警快报</h1>
+        </div>
+        <div class="h5-top-right">
+          <span class="ai-pill" id="h5AiTag">● 通通在线</span>
+          <button type="button" class="icon-btn" id="btnH5Refresh" title="刷新数据" aria-label="刷新数据">↻</button>
+        </div>
+      </div>
+
+      <div class="h5-controls">
+        <div class="h5-seg" id="h5WsSeg">
+          <button type="button" data-ws="demo" class="active">综合样本</button>
+          <button type="button" data-ws="daying">大营村</button>
+          <button type="button" data-ws="local">真实库</button>
         </div>
         <div class="h5-seg" id="h5DaysSeg">
           <button type="button" data-d="3">3天</button>
@@ -175,47 +348,160 @@
           <button type="button" data-d="15">15天</button>
         </div>
       </div>
+
       <div class="h5-sub">
         <span id="h5Meta">加载中...</span>
-        <span id="h5AiTag">通通在线</span>
+        <span id="h5TabHint">点地图红点直查片区</span>
       </div>
     </header>
 
     <main class="h5-body" id="h5Root">
-      <div style="text-align:center;padding:40px 0;color:#64748b;">正在加载最新区域预警快报...</div>
+      <div class="empty-box">正在加载最新区域预警快报...</div>
     </main>
 
-    <div class="bottom-bar">
-      <button type="button" id="btnSwitchCase">切大营村案例</button>
-      <button type="button" class="primary" id="btnShareSummary">复制快报转发领导/群</button>
+    <nav class="bottom-bar" aria-label="移动版主导航">
+      <button type="button" class="nav-btn active" data-tab="brief">预警快报</button>
+      <button type="button" class="nav-btn" data-tab="ask">通通问数</button>
+      <button type="button" class="nav-btn" data-tab="report">一线速报</button>
+      <button type="button" class="nav-btn share" id="btnShareSummary">转发</button>
+    </nav>
+  </div>
+
+  <!-- 督办处置 Bottom Sheet -->
+  <div class="sheet-mask" id="dispSheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dispSheetTitle">
+      <div class="sheet-hd">
+        <h3 id="dispSheetTitle">现场核实与督办处置</h3>
+        <button type="button" class="icon-btn" id="btnCloseDisp">✕</button>
+      </div>
+      <form class="sheet-bd" id="h5DispForm">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);" id="dispSheetMeta"></div>
+        <div>
+          <label class="form-lbl" for="h5DispStatus">处置状态</label>
+          <select class="field-select" id="h5DispStatus">
+            <option value="待核实">待核实</option>
+            <option value="已派单排查">已派单排查</option>
+            <option value="已确认外因">已确认外因</option>
+            <option value="已闭环">已闭环</option>
+            <option value="核实为误报">核实为误报</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-lbl" for="h5DispAssignee">指派核查人 / 责任装维</label>
+          <input type="text" class="field-input" id="h5DispAssignee" placeholder="如：郭亮 / 何平" />
+        </div>
+        <div>
+          <label class="form-lbl" for="h5DispCause">现场核实真实原因</label>
+          <input type="text" class="field-input" id="h5DispCause" placeholder="如：村改修下水道挖断 / 植保无人机刮断 / 老旧分纤箱光衰" />
+        </div>
+        <div>
+          <label class="form-lbl" for="h5DispNote">督办批示 / 整治进度备注</label>
+          <textarea class="field-textarea" id="h5DispNote" placeholder="记录集中巡线、联系村委/施工方交底、批量光功率普测等动作..."></textarea>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:2px;">
+          <button type="button" class="btn" style="flex:1;" id="btnCancelDisp">取消</button>
+          <button type="submit" class="btn btn-red" style="flex:1.6;" id="btnSaveDisp">保存并同步工作台</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <script src="/vendor/echarts.min.js"></script>
+  <!-- 转发快报 Bottom Sheet -->
+  <div class="sheet-mask" id="shareSheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareSheetTitle">
+      <div class="sheet-hd">
+        <h3 id="shareSheetTitle">转发领导 / 装维群快报</h3>
+        <button type="button" class="icon-btn" id="btnCloseShare">✕</button>
+      </div>
+      <div class="sheet-bd">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);">已自动脱敏（无客户姓名、电话与门牌），可直接复制粘贴至微信/企微群：</div>
+        <textarea class="field-textarea" id="sharePreviewText" style="min-height:170px;font-size:12px;"></textarea>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-red" style="flex:1.5;" id="btnCopyShareText">一键复制快报全文</button>
+          <a class="btn btn-yellow" style="flex:1;" id="linkHtmlReport" target="_blank" rel="noopener">正式打印版日报</a>
+        </div>
+        <a class="btn" href="/" style="width:100%;">进入电脑完整版预警工作台 →</a>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="/vendor/echarts.min.js" id="echartsScript"></script>
   <script>
     const sp = new URLSearchParams(location.search);
     const state = {
-      workspace: sp.get("workspace") || "demo",
+      workspace: ["demo", "daying", "local"].includes(sp.get("workspace")) ? sp.get("workspace") : "demo",
       as_of: sp.get("as_of") || "",
-      window_days: Number(sp.get("window_days") || 7),
+      window_days: [3, 7, 15].includes(Number(sp.get("window_days"))) ? Number(sp.get("window_days")) : 7,
       focus_threshold: Number(sp.get("focus_threshold") || 5),
       watch_threshold: Number(sp.get("watch_threshold") || 3),
       only_regional_cats: sp.get("only_regional_cats") !== "false",
+      tab: "brief",
+      filter: "all",
+      keyword: "",
       dash: null,
+      regions: [],
+      aiBrief: null,
+      qaHistory: [],
+      parsedItems: [],
+      parseMeta: "",
+      dispatchDraft: "",
+      activeDispTarget: null,
     };
 
     const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-    const showToast = (msg) => {
+
+    let toastTimer = null;
+    function showToast(msg) {
+      document.querySelectorAll(".toast").forEach((n) => n.remove());
       const el = document.createElement("div");
       el.className = "toast";
       el.textContent = msg;
       document.body.appendChild(el);
-      setTimeout(() => el.remove(), 2400);
-    };
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.remove(), 2500);
+    }
 
-    let mapChart = null;
+    async function copyTextSafe(text, okMsg = "已复制到剪贴板") {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          showToast(okMsg);
+          return true;
+        }
+      } catch {}
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        ta.remove();
+        if (ok) {
+          showToast(okMsg);
+          return true;
+        }
+      } catch {}
+      showToast("请长按上方文本框手动全选复制");
+      return false;
+    }
 
-    async function loadMobile() {
+    async function fetchJson(url, options) {
+      if ((!options || !options.method || options.method === "GET") && window.__H5_PREFETCH__ && window.__H5_PREFETCH__[url]) {
+        const p = window.__H5_PREFETCH__[url];
+        delete window.__H5_PREFETCH__[url];
+        const pre = await p;
+        if (pre !== null && pre !== undefined) return pre;
+      }
+      const resp = await fetch(url, options);
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.detail || `请求失败 (${resp.status})`);
+      return data;
+    }
+
+    function buildQueryParams() {
       const q = new URLSearchParams({
         workspace: state.workspace,
         window_days: String(state.window_days),
@@ -224,64 +510,288 @@
         only_regional_cats: String(state.only_regional_cats),
       });
       if (state.as_of) q.set("as_of", state.as_of);
+      return q;
+    }
 
-      const resp = await fetch(`/api/dashboard?${q.toString()}`);
-      const data = await resp.json();
-      state.dash = data;
-      state.as_of = data.as_of;
+    function syncUrl() {
+      const q = buildQueryParams();
+      const next = `${location.pathname}?${q.toString()}`;
+      try { history.replaceState(null, "", next); } catch {}
+    }
 
-      document.getElementById("h5Meta").textContent = `${data.label} · 截至 ${data.as_of} · 重点≥${state.focus_threshold}起`;
-      document.getElementById("h5AiTag").textContent = data.ai?.configured ? "● 通通在线" : "○ 通通离线兜底";
-      document.getElementById("btnSwitchCase").textContent = state.workspace === "daying" ? "切回综合样本" : "看大营村复现";
+    function isMissingReason(txt) {
+      const s = String(txt ?? "").trim();
+      return !s || s === "—" || s === "-" || s === "无" || s.includes("待补充") || s.includes("未知");
+    }
+
+    let mapChart = null;
+    let speechRec = null;
+    let isRecording = false;
+
+    window.addEventListener("resize", () => {
+      if (mapChart) mapChart.resize();
+    });
+
+    function syncHeaderControls() {
+      document.querySelectorAll("#h5WsSeg button").forEach((b) => b.classList.toggle("active", b.dataset.ws === state.workspace));
       document.querySelectorAll("#h5DaysSeg button").forEach((b) => b.classList.toggle("active", Number(b.dataset.d) === state.window_days));
+      document.querySelectorAll(".bottom-bar .nav-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      const hints = {
+        brief: "点地图红点直查片区",
+        ask: "基于脱敏多日数据精准作答",
+        report: "口述/群消息拆单补录",
+      };
+      document.getElementById("h5TabHint").textContent = hints[state.tab] || "";
+    }
 
-      const k = data.kpis;
-      const alerts = (data.summary || []).filter((r) => ["重点预警", "关注"].includes(r["预警级别"]));
+    async function loadMobileData({ resetBrief = true } = {}) {
+      syncHeaderControls();
+      const root = document.getElementById("h5Root");
+      root.innerHTML = '<div class="empty-box">正在加载最新区域预警数据...</div>';
+      try {
+        const q = buildQueryParams();
+        const [data, boot] = await Promise.all([
+          fetchJson(`/api/dashboard?${q.toString()}`),
+          fetchJson(`/api/bootstrap?workspace=${encodeURIComponent(state.workspace)}`),
+        ]);
+        state.dash = data;
+        state.as_of = data.as_of;
+        state.regions = boot.regions || [];
+        if (resetBrief) state.aiBrief = null;
+        syncUrl();
 
-      document.getElementById("h5Root").innerHTML = `
+        document.getElementById("h5Meta").textContent =
+          `${data.label} · 截至 ${data.as_of} · 重点≥${state.focus_threshold}起`;
+        const aiTag = document.getElementById("h5AiTag");
+        aiTag.textContent = data.ai?.configured ? "● 通通在线" : "○ 通通离线兜底";
+        aiTag.classList.toggle("off", !data.ai?.configured);
+
+        renderActiveTab();
+      } catch (err) {
+        root.innerHTML = `
+          <div class="empty-box">
+            <div>数据加载失败：${esc(err.message)}</div>
+            <button type="button" class="btn btn-yellow" style="margin-top:10px;" id="btnRetryLoad">重新加载</button>
+          </div>
+        `;
+        document.getElementById("btnRetryLoad").onclick = () => loadMobileData();
+      }
+    }
+
+    function renderActiveTab() {
+      syncHeaderControls();
+      if (mapChart) {
+        mapChart.dispose();
+        mapChart = null;
+      }
+      if (!state.dash) return;
+      if (state.tab === "brief") renderBriefTab();
+      else if (state.tab === "ask") renderAskTab();
+      else if (state.tab === "report") renderReportTab();
+    }
+
+    /* =====================================================================
+     * Tab 1: 预警快报（KPI + GIS地图 + 通通简报 + 筛选 + 隐患卡片闭环）
+     * ===================================================================== */
+    function renderBriefTab() {
+      const data = state.dash;
+      const k = data.kpis || {};
+      const allAlerts = (data.summary || []).filter((r) => ["重点预警", "关注"].includes(r["预警级别"]));
+      const focusCnt = allAlerts.filter((r) => r["预警级别"] === "重点预警").length;
+      const watchCnt = allAlerts.filter((r) => r["预警级别"] === "关注").length;
+      const pendingDispCnt = allAlerts.filter((r) => r["处置状态"] === "待核实").length;
+      const ruralCnt = allAlerts.filter((r) => r["场景类型"] === "rural").length;
+      const urbanCnt = allAlerts.filter((r) => r["场景类型"] !== "rural").length;
+
+      const root = document.getElementById("h5Root");
+      root.innerHTML = `
         <div class="kpi-row">
-          <div class="kpi red"><small>重点预警片区</small><b>${k.focus_regions}</b><span>${k.focus_groups} 组重点</span></div>
-          <div class="kpi amber"><small>关注监测片区</small><b>${k.watch_groups}</b><span>提前核查</span></div>
-          <div class="kpi blue"><small>尚未回单</small><b>${k.unclosed_window ?? 0}</b><span>近${state.window_days}天 ${k.window_records}条</span></div>
+          <div class="kpi red"><small>重点预警片区</small><b>${k.focus_regions ?? 0}</b><span>${k.focus_groups ?? 0} 组重点</span></div>
+          <div class="kpi amber"><small>关注监测片区</small><b>${k.watch_groups ?? 0}</b><span>提前核查</span></div>
+          <div class="kpi blue"><small>尚未回单</small><b>${k.unclosed_window ?? 0}</b><span>近${state.window_days}天 ${k.window_records ?? 0}条</span></div>
         </div>
 
         <div class="compare-bar">
-          跨户聚合锁定 <b>${k.focus_regions} 处</b> 重点片区，原 15/30 天单户统计在此命中 <b>${k.old_1530_hit_regions} 处</b>；已自动剔除随单营销/移机噪音 <b>${k.excluded_window} 单</b>。
+          跨户聚合锁定 <b>${k.focus_regions ?? 0} 处</b> 重点片区，原 15/30 天单户统计在此命中 <b>${k.old_1530_hit_regions ?? 0} 处</b>；已自动剔除随单营销/移机噪音 <b>${k.excluded_window ?? 0} 单</b>。
         </div>
 
         <section class="card">
           <div class="card-hd">
             <h2>区域故障频次态势图</h2>
-            <span>点红点查看对应片区</span>
+            <span>红=重点 · 黄=关注 · 点击定位</span>
           </div>
           <div class="card-bd" style="padding:6px 8px;">
-            <div id="h5Map" class="map-canvas"></div>
+            ${(data.spatial_map?.nodes || []).length
+              ? '<div id="h5Map" class="map-canvas"></div>'
+              : '<div class="empty-box" style="padding:26px 10px;">当前工作区暂无片区数据，请先在电脑端导入 Excel 或切到「一线速报」补录。</div>'}
           </div>
         </section>
 
         <section class="card">
           <div class="card-hd">
             <h2>通通一分钟领导简报</h2>
-            <button type="button" class="ai-btn" id="btnH5AiBrief">通通生成简报</button>
+            <button type="button" class="btn btn-blue" id="btnH5AiBrief">${state.aiBrief ? "重新生成简报" : "通通生成简报"}</button>
           </div>
-          <div class="card-bd ai-box" id="h5AiBriefHost">
-            点击右上角按钮，实时由通通汇总本期趋势、重点隐患与装维资源调度建议，方便直接转发领导审阅。
-          </div>
+          <div class="card-bd ai-box" id="h5AiBriefHost"></div>
         </section>
 
-        <div style="font-size:13px;font-weight:700;color:#1e293b;padding:2px 2px 0;">
-          重点与关注隐患清单（共 ${alerts.length} 组 · 已脱敏）
-        </div>
+        <section class="filter-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-size:13px;font-weight:900;">重点与关注隐患清单（共 ${allAlerts.length} 组 · 已脱敏）</span>
+            <span style="font-size:11px;font-weight:700;color:var(--muted);">已推进 ${k.disposed_count ?? 0}/${k.alert_total ?? 0}</span>
+          </div>
+          <div class="chip-row" id="h5FilterChips">
+            <button type="button" class="chip ${state.filter === "all" ? "active" : ""}" data-f="all">全部 (${allAlerts.length})</button>
+            <button type="button" class="chip ${state.filter === "focus" ? "active" : ""}" data-f="focus">重点预警 (${focusCnt})</button>
+            <button type="button" class="chip ${state.filter === "watch" ? "active" : ""}" data-f="watch">关注 (${watchCnt})</button>
+            <button type="button" class="chip ${state.filter === "pending" ? "active" : ""}" data-f="pending">待核实 (${pendingDispCnt})</button>
+            <button type="button" class="chip ${state.filter === "rural" ? "active" : ""}" data-f="rural">农村乡镇 (${ruralCnt})</button>
+            <button type="button" class="chip ${state.filter === "urban" ? "active" : ""}" data-f="urban">城区小区 (${urbanCnt})</button>
+          </div>
+          <input type="search" class="search-input" id="h5SearchInput" value="${esc(state.keyword)}" placeholder="搜村/小区、外因、分光器或装维师傅..." />
+        </section>
 
-        ${alerts.length ? alerts.map((r, idx) => `
-          <article class="alert-card ${r["预警级别"] === "重点预警" ? "focus" : ""}" id="ac-${esc(r.region_id)}">
+        <div id="h5AlertList" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+        <div class="h5-foot-note">
+          合规声明：页面已自动阻断联系人姓名与电话，账号与门牌均已脱敏，仅落小区/行政村级。<br/>
+          疑似共性原因供辅助排查，最终根因须以一线装维现场核实为准。
+        </div>
+      `;
+
+      renderAiBriefHost();
+      if ((data.spatial_map?.nodes || []).length) {
+        renderH5Map(data.spatial_map);
+      }
+      renderAlertCards();
+
+      document.getElementById("btnH5AiBrief").onclick = runAiBrief;
+      document.querySelectorAll("#h5FilterChips .chip").forEach((c) => {
+        c.onclick = () => {
+          state.filter = c.dataset.f;
+          document.querySelectorAll("#h5FilterChips .chip").forEach((x) => x.classList.toggle("active", x === c));
+          renderAlertCards();
+        };
+      });
+      document.getElementById("h5SearchInput").oninput = (e) => {
+        state.keyword = e.target.value;
+        renderAlertCards();
+      };
+    }
+
+    function renderAiBriefHost() {
+      const host = document.getElementById("h5AiBriefHost");
+      if (!host) return;
+      if (!state.aiBrief) {
+        host.innerHTML = '点击右上角按钮，实时由通通汇总本期趋势、重点隐患与装维资源调度建议，方便直接转发领导审阅。';
+        return;
+      }
+      const r = state.aiBrief;
+      const isOnline = String(r.engine || "").includes("通通") || String(r.engine || "").includes("tongtong");
+      host.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+          <span class="badge ${isOnline ? "b-green" : "b-amber"}">${esc(isOnline ? "通通在线研判" : r.engine)}</span>
+          <button type="button" class="btn" id="btnCopyBriefOnly" style="padding:2px 8px;font-size:11px;">复制简报正文</button>
+        </div>
+        <div style="font-weight:900;margin-bottom:4px;">${esc(r.headline)}</div>
+        ${(r.trend_findings || []).length ? `<div style="font-weight:800;margin-top:6px;">趋势洞察：</div><ul>${r.trend_findings.slice(0, 2).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        <div style="font-weight:800;margin-top:6px;">重点治理：</div>
+        <ul>${(r.governance_priorities || []).slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        <div style="font-weight:800;margin-top:6px;">装维调度：</div>
+        <ul>${(r.resource_scheduling || []).slice(0, 2).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      `;
+      const copyBtn = document.getElementById("btnCopyBriefOnly");
+      if (copyBtn) {
+        copyBtn.onclick = () => {
+          const txt = [
+            `【${r.title || "联通宽带障碍领导简报"}】`,
+            r.headline || "",
+            "一、重点治理：",
+            ...(r.governance_priorities || []).slice(0, 3).map((x, i) => `${i + 1}. ${x}`),
+            "二、装维调度：",
+            ...(r.resource_scheduling || []).slice(0, 2).map((x, i) => `${i + 1}. ${x}`),
+          ].join("\n");
+          copyTextSafe(txt, "通通领导简报已复制");
+        };
+      }
+    }
+
+    async function runAiBrief() {
+      const b = document.getElementById("btnH5AiBrief");
+      const host = document.getElementById("h5AiBriefHost");
+      b.disabled = true;
+      b.textContent = "通通生成中...";
+      host.innerHTML = '<span style="color:var(--muted);font-weight:700;">通通正在提炼多日趋势与装维调度建议...</span>';
+      try {
+        const r = await fetchJson("/api/ai/executive-report", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            workspace: state.workspace,
+            as_of: state.as_of,
+            window_days: state.window_days,
+            watch_threshold: Math.min(state.watch_threshold, state.focus_threshold),
+            focus_threshold: state.focus_threshold,
+            only_regional_cats: state.only_regional_cats,
+            daily: true,
+            use_llm: true,
+          }),
+        });
+        state.aiBrief = r;
+        renderAiBriefHost();
+        showToast("通通领导简报已生成");
+      } catch (err) {
+        host.innerHTML = `<span style="color:var(--red);font-weight:700;">生成失败：${esc(err.message)}</span>`;
+      } finally {
+        b.disabled = false;
+        b.textContent = "重新生成简报";
+      }
+    }
+
+    function getFilteredAlerts() {
+      const allAlerts = (state.dash?.summary || []).filter((r) => ["重点预警", "关注"].includes(r["预警级别"]));
+      const kw = state.keyword.trim().toLowerCase();
+      return allAlerts.filter((r) => {
+        if (state.filter === "focus" && r["预警级别"] !== "重点预警") return false;
+        if (state.filter === "watch" && r["预警级别"] !== "关注") return false;
+        if (state.filter === "pending" && r["处置状态"] !== "待核实") return false;
+        if (state.filter === "rural" && r["场景类型"] !== "rural") return false;
+        if (state.filter === "urban" && r["场景类型"] === "rural") return false;
+        if (kw) {
+          const hay = `${r["区县"]} ${r["乡镇/街道"]} ${r["小区/村"]} ${r["故障类别"]} ${r["疑似共性原因"]} ${r["涉及处理人"]} ${r["高频分光器线索"]}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAlertCards() {
+      const listEl = document.getElementById("h5AlertList");
+      if (!listEl) return;
+      const alerts = getFilteredAlerts();
+      if (!alerts.length) {
+        listEl.innerHTML = '<div class="empty-box">当前筛选条件下暂无重点或关注隐患，可切换筛选条件或扩大天数窗口。</div>';
+        return;
+      }
+
+      listEl.innerHTML = alerts.map((r, idx) => {
+        const statusCls = ["已闭环", "已确认外因"].includes(r["处置状态"])
+          ? "b-green"
+          : r["处置状态"] === "已派单排查"
+            ? "b-blue"
+            : r["处置状态"] === "核实为误报"
+              ? "b-gray"
+              : "b-amber";
+        const hasDisp = Boolean(r["现场核实结论"] || r["处置备注"] || r["处置责任人"]);
+        return `
+          <article class="alert-card ${r["预警级别"] === "重点预警" ? "focus" : ""}" id="ac-idx-${idx}" data-rid="${esc(r.region_id)}" data-fg="${esc(r["故障类别"])}">
             <div class="ac-top">
               <div class="ac-title">
                 <span class="badge ${r["预警级别"] === "重点预警" ? "b-red" : "b-amber"}">${esc(r["预警级别"])}</span>
                 <span>${esc(r["小区/村"])}</span>
                 <span class="badge b-gray">${esc(r["城乡属性"])}</span>
               </div>
-              <span class="badge ${r["处置状态"] === "已闭环" || r["处置状态"] === "已确认外因" ? "b-green" : "b-amber"}">${esc(r["处置状态"])}</span>
+              <span class="badge ${statusCls}">${esc(r["处置状态"])}</span>
             </div>
             <div class="ac-meta">${esc(r["区县"])} · ${esc(r["乡镇/街道"])} ｜ ${esc(r["故障类别"])}${r["高频分光器线索"] !== "—" ? ` ｜ ${esc(r["高频分光器线索"])}` : ""}</div>
             <div class="ac-grid">
@@ -291,116 +801,573 @@
             </div>
             <div class="ac-clue"><b>疑似外因(待核)：</b>${esc(r["疑似共性原因"])} ｜ <b>装维：</b>${esc(r["涉及处理人"])}</div>
             <div class="ac-advice"><b>排查建议：</b>${esc(r["整治建议"])}</div>
+            ${hasDisp ? `
+              <div class="ac-disp-note">
+                <b>最新督办：</b>${r["处置责任人"] ? `责任人 ${esc(r["处置责任人"])} ｜ ` : ""}${r["现场核实结论"] ? esc(r["现场核实结论"]) : esc(r["处置备注"])}
+              </div>
+            ` : ""}
+            <div class="ac-foot-meta">最近报修：${esc(r["最近发生"])} ｜ 原15/30天单户检出：${r["原15/30天单户检出"]} 起</div>
             <div class="ac-actions">
-              <span style="font-size:11px;color:#64748b;">最近报修：${esc(r["最近发生"])}</span>
-              <button type="button" class="link-btn btn-toggle-ev" data-rid="${esc(r.region_id)}" data-fg="${esc(r["故障类别"])}" data-idx="${idx}">展开脱敏工单证据</button>
+              <button type="button" class="btn btn-toggle-ev" data-idx="${idx}" data-rid="${esc(r.region_id)}" data-fg="${esc(r["故障类别"])}">脱敏工单</button>
+              <button type="button" class="btn btn-blue btn-toggle-diag" data-idx="${idx}" data-rid="${esc(r.region_id)}" data-fg="${esc(r["故障类别"])}">通通研判</button>
+              <button type="button" class="btn btn-yellow btn-open-disp" data-idx="${idx}">督办处置</button>
             </div>
-            <div class="ticket-list" id="tk-box-${idx}" hidden></div>
+            <div class="sub-panel" id="diag-box-${idx}" hidden></div>
+            <div class="sub-panel" id="tk-box-${idx}" hidden></div>
           </article>
-        `).join("") : '<div class="card"><div class="card-bd" style="text-align:center;color:#64748b;">当前窗口暂无重点或关注隐患</div></div>'}
+        `;
+      }).join("");
 
-        <div class="h5-foot-note">
-          合规声明：页面已自动阻断联系人姓名与电话，账号与门牌均已脱敏，仅落小区/行政村级。<br/>
-          疑似共性原因供辅助排查，最终根因须以一线装维现场核实为准。
-        </div>
-      `;
-
-      renderH5Map(data.spatial_map);
-
-      document.querySelectorAll(".btn-toggle-ev").forEach((btn) => {
+      // 1) 脱敏工单证据链
+      listEl.querySelectorAll(".btn-toggle-ev").forEach((btn) => {
         btn.onclick = async () => {
           const box = document.getElementById(`tk-box-${btn.dataset.idx}`);
           if (!box.hidden) {
             box.hidden = true;
-            btn.textContent = "展开脱敏工单证据";
+            btn.textContent = "脱敏工单";
             return;
           }
           box.hidden = false;
-          btn.textContent = "收起工单证据";
+          btn.textContent = "收起工单";
           if (box.dataset.loaded) return;
-          box.innerHTML = '<div style="color:#64748b;font-size:11.5px;">正在加载脱敏工单...</div>';
-          const evq = new URLSearchParams({
-            workspace: state.workspace,
-            as_of: state.as_of,
-            window_days: String(state.window_days),
-            focus_threshold: String(state.focus_threshold),
-            region_id: btn.dataset.rid,
-            fault_group: btn.dataset.fg,
-          });
-          const ev = await (await fetch(`/api/region/evidence?${evq.toString()}`)).json();
-          box.dataset.loaded = "1";
-          box.innerHTML = (ev.tickets || []).map((t) => `
-            <div class="tk-item">
-              <div><b>${esc(t.incident_id)}</b> · ${esc(t.occurred_at)} · <span class="muted">${esc(t.source)} · ${esc(t.handler)}</span></div>
-              <div>${esc(t.reason_raw)} <span class="muted">(${esc(t.stage_raw)})</span></div>
-              <div class="muted">脱敏账号：${esc(t.user_key)} ｜ ${esc(t.address_masked)}</div>
-            </div>
-          `).join("") || '<div class="muted">暂无明细</div>';
+          box.innerHTML = '<div style="color:var(--muted);font-size:11.5px;font-weight:700;">正在加载脱敏工单证据...</div>';
+          try {
+            const evq = buildQueryParams();
+            evq.set("region_id", btn.dataset.rid);
+            evq.set("fault_group", btn.dataset.fg);
+            const ev = await fetchJson(`/api/region/evidence?${evq.toString()}`);
+            box.dataset.loaded = "1";
+            const tks = ev.tickets || [];
+            const exc = ev.excluded_tickets || [];
+            const excBanner = exc.length
+              ? `<div style="font-size:11px;font-weight:700;color:var(--muted);background:#f5f2eb;border:1.5px solid var(--ink);padding:4px 7px;">防误报透明证明：同期该片区已自动剥离 <b>${exc.length}</b> 条随单营销/移机/路由器单，不计入预警。</div>`
+              : "";
+            box.innerHTML = excBanner + (tks.map((t) => {
+              const miss = isMissingReason(t.reason_raw);
+              return `
+                <div class="tk-item">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                    <span><b>${esc(t.incident_id)}</b> · ${esc(t.occurred_at)}</span>
+                    ${miss ? '<span class="badge b-red">缺原因·待问一线</span>' : `<span class="badge b-gray">${esc(t.source)}</span>`}
+                  </div>
+                  <div style="margin-top:2px;"><b>${esc(t.reason_raw)}</b> <span class="muted">(${esc(t.stage_raw)})</span></div>
+                  <div class="muted">处理人：${esc(t.handler)} ｜ 账号：${esc(t.user_key)} ｜ ${esc(t.address_masked)}</div>
+                </div>
+              `;
+            }).join("") || '<div class="muted">暂无明细</div>');
+          } catch (err) {
+            box.innerHTML = `<div style="color:var(--red);font-size:11.5px;font-weight:700;">加载失败：${esc(err.message)}</div>`;
+          }
         };
       });
 
-      document.getElementById("btnH5AiBrief").onclick = async () => {
-        const b = document.getElementById("btnH5AiBrief");
-        const host = document.getElementById("h5AiBriefHost");
-        b.disabled = true;
-        b.textContent = "通通生成中...";
-        host.innerHTML = '<span style="color:#64748b;">通通正在提炼多日趋势与调度建议...</span>';
+      // 2) 单片区通通深度研判
+      listEl.querySelectorAll(".btn-toggle-diag").forEach((btn) => {
+        btn.onclick = async () => {
+          const box = document.getElementById(`diag-box-${btn.dataset.idx}`);
+          if (!box.hidden && box.dataset.loaded) {
+            box.hidden = true;
+            btn.textContent = "通通研判";
+            return;
+          }
+          box.hidden = false;
+          if (box.dataset.loaded) {
+            btn.textContent = "收起研判";
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = "研判中...";
+          box.innerHTML = '<div style="color:var(--muted);font-size:11.5px;font-weight:700;">通通正在结合脱敏多单证据做班长级研判...</div>';
+          try {
+            const res = await fetchJson("/api/region/diagnose", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                workspace: state.workspace,
+                region_id: btn.dataset.rid,
+                fault_group: btn.dataset.fg,
+                as_of: state.as_of,
+                window_days: state.window_days,
+                watch_threshold: Math.min(state.watch_threshold, state.focus_threshold),
+                focus_threshold: state.focus_threshold,
+                only_regional_cats: state.only_regional_cats,
+                use_llm: true,
+              }),
+            });
+            box.dataset.loaded = "1";
+            const isOnline = res.engine === "tongtong" || res.engine === "deepseek";
+            box.innerHTML = `
+              <div class="diag-box">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;">
+                  <b>通通片区联合研判</b>
+                  <span class="badge ${isOnline ? "b-green" : "b-amber"}">${isOnline ? "通通在线" : "本地规则引擎"}</span>
+                </div>
+                <div>${esc(res.executive_summary)}</div>
+                ${(res.suspected_root_causes || []).length ? `<ul style="margin:5px 0 0;padding-left:16px;">${res.suspected_root_causes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+                <div class="diag-notice">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                    <b>一线装维群调度通知</b>
+                    <button type="button" class="btn btn-copy-notice" style="padding:2px 7px;font-size:10.5px;">复制通知</button>
+                  </div>
+                  <div class="notice-txt">${esc(res.dispatch_notice)}</div>
+                </div>
+              </div>
+            `;
+            box.querySelector(".btn-copy-notice").onclick = () => {
+              copyTextSafe(box.querySelector(".notice-txt").textContent, "装维群调度通知已复制");
+            };
+            btn.textContent = "收起研判";
+          } catch (err) {
+            box.innerHTML = `<div style="color:var(--red);font-size:11.5px;font-weight:700;">研判失败：${esc(err.message)}</div>`;
+            btn.textContent = "通通研判";
+          } finally {
+            btn.disabled = false;
+          }
+        };
+      });
+
+      // 3) 督办处置 Bottom Sheet
+      listEl.querySelectorAll(".btn-open-disp").forEach((btn) => {
+        btn.onclick = () => {
+          const item = alerts[Number(btn.dataset.idx)];
+          if (!item) return;
+          openDispSheet(item);
+        };
+      });
+    }
+
+    function openDispSheet(item) {
+      state.activeDispTarget = item;
+      document.getElementById("dispSheetTitle").textContent = `督办处置 · ${item["小区/村"]}`;
+      document.getElementById("dispSheetMeta").textContent =
+        `${item["区县"]} · ${item["乡镇/街道"]} ｜ ${item["故障类别"]}（${item["独立事件数"]}起）`;
+      document.getElementById("h5DispStatus").value = item["处置状态"] || "待核实";
+      document.getElementById("h5DispAssignee").value = item["处置责任人"] || item["涉及处理人"] || "";
+      document.getElementById("h5DispCause").value = item["现场核实结论"] || "";
+      document.getElementById("h5DispNote").value = item["处置备注"] || "";
+      document.getElementById("dispSheet").hidden = false;
+    }
+
+    function closeDispSheet() {
+      document.getElementById("dispSheet").hidden = true;
+      state.activeDispTarget = null;
+    }
+
+    document.getElementById("btnCloseDisp").onclick = closeDispSheet;
+    document.getElementById("btnCancelDisp").onclick = closeDispSheet;
+    document.getElementById("dispSheet").onclick = (e) => { if (e.target.id === "dispSheet") closeDispSheet(); };
+
+    document.getElementById("h5DispForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!state.activeDispTarget) return;
+      const saveBtn = document.getElementById("btnSaveDisp");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "保存中...";
+      try {
+        await fetchJson("/api/region/disposition", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            workspace: state.workspace,
+            region_id: state.activeDispTarget.region_id,
+            fault_group: state.activeDispTarget["故障类别"],
+            status: document.getElementById("h5DispStatus").value,
+            assignee: document.getElementById("h5DispAssignee").value.trim(),
+            verified_cause: document.getElementById("h5DispCause").value.trim(),
+            action_note: document.getElementById("h5DispNote").value.trim(),
+          }),
+        });
+        closeDispSheet();
+        showToast("督办状态已保存，已与电脑端同步");
+        await loadMobileData({ resetBrief: false });
+      } catch (err) {
+        showToast(`保存失败：${err.message}`);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "保存并同步工作台";
+      }
+    };
+
+    /* =====================================================================
+     * Tab 2: 通通问数（手机端领导随手提问）
+     * ===================================================================== */
+    function renderAskTab() {
+      const presets = [
+        "近7天哪些片区障碍最急？核心疑似外因是什么？",
+        "当前尚未回单和装维负荷最重的是哪几位师傅？如何支援？",
+        "农村乡镇和城区老旧小区的共性故障有什么差异？",
+        "为什么现有15/30天单户统计漏掉了这些片区？",
+      ];
+      const root = document.getElementById("h5Root");
+      root.innerHTML = `
+        <section class="card">
+          <div class="card-hd">
+            <h2>通通移动智能问数</h2>
+            <span>严格基于脱敏统计快照</span>
+          </div>
+          <div class="card-bd" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="chip-row" style="flex-wrap:wrap;overflow:visible;">
+              ${presets.map((q) => `<button type="button" class="chip qa-preset" data-q="${esc(q)}" style="white-space:normal;text-align:left;">${esc(q)}</button>`).join("")}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input type="text" class="field-input" id="h5AskInput" placeholder="输入您想了解的片区趋势、装维负荷或外因..." />
+              <button type="button" class="btn btn-red" id="btnH5AskSubmit" style="flex:none;padding:0 12px;">提问</button>
+            </div>
+          </div>
+        </section>
+
+        <div id="h5QaList" style="display:flex;flex-direction:column;gap:10px;">
+          ${state.qaHistory.length ? renderQaHistoryHtml() : '<div class="empty-box">点击上方快捷问题，或输入任意关注点，通通将结合当前窗口脱敏数据精准直答。</div>'}
+        </div>
+      `;
+
+      wireQaCopyButtons();
+      root.querySelectorAll(".qa-preset").forEach((b) => {
+        b.onclick = () => {
+          document.getElementById("h5AskInput").value = b.dataset.q;
+          runMobileAsk(b.dataset.q);
+        };
+      });
+      document.getElementById("btnH5AskSubmit").onclick = () => runMobileAsk(document.getElementById("h5AskInput").value);
+      document.getElementById("h5AskInput").onkeydown = (e) => {
+        if (e.key === "Enter") runMobileAsk(e.target.value);
+      };
+    }
+
+    function renderQaHistoryHtml() {
+      return state.qaHistory.map((item, idx) => {
+        const isOnline = String(item.engine || "").includes("通通") || String(item.engine || "").includes("DeepSeek");
+        return `
+          <article class="qa-card">
+            <div class="qa-q">问：${esc(item.q)}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;">
+              <span class="badge ${isOnline ? "b-green" : "b-amber"}">${esc(item.engine || "通通")}</span>
+              <button type="button" class="btn btn-copy-qa" data-idx="${idx}" style="padding:2px 8px;font-size:10.5px;">复制回答</button>
+            </div>
+            <div>${esc(item.answer)}</div>
+            ${(item.key_figures || []).length ? `<div class="tag-row">${item.key_figures.map((f) => `<span class="badge b-blue">${esc(f)}</span>`).join("")}</div>` : ""}
+            ${(item.action_items || []).length ? `<ul style="margin:5px 0 0;padding-left:16px;">${item.action_items.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function wireQaCopyButtons() {
+      document.querySelectorAll(".btn-copy-qa").forEach((b) => {
+        b.onclick = () => {
+          const it = state.qaHistory[Number(b.dataset.idx)];
+          if (!it) return;
+          const txt = `【通通问数】${it.q}\n${it.answer}\n${(it.action_items || []).map((x, i) => `${i + 1}. ${x}`).join("\n")}`;
+          copyTextSafe(txt, "通通问数结论已复制");
+        };
+      });
+    }
+
+    async function runMobileAsk(rawQ) {
+      const q = (rawQ || "").trim();
+      if (!q) return showToast("请输入要咨询的问题");
+      const btn = document.getElementById("btnH5AskSubmit");
+      const list = document.getElementById("h5QaList");
+      btn.disabled = true;
+      btn.textContent = "思考中";
+      const loadingCard = document.createElement("div");
+      loadingCard.className = "empty-box";
+      loadingCard.textContent = `通通正在分析「${q}」...`;
+      list.prepend(loadingCard);
+      try {
+        const res = await fetchJson("/api/ai/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            workspace: state.workspace,
+            question: q,
+            as_of: state.as_of,
+            window_days: state.window_days,
+            watch_threshold: Math.min(state.watch_threshold, state.focus_threshold),
+            focus_threshold: state.focus_threshold,
+            only_regional_cats: state.only_regional_cats,
+            use_llm: true,
+          }),
+        });
+        state.qaHistory.unshift({ q, ...res });
+        state.qaHistory = state.qaHistory.slice(0, 8);
+        list.innerHTML = renderQaHistoryHtml();
+        wireQaCopyButtons();
+        document.getElementById("h5AskInput").value = "";
+      } catch (err) {
+        loadingCard.remove();
+        showToast(`问数失败：${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "提问";
+      }
+    }
+
+    /* =====================================================================
+     * Tab 3: 一线速报（语音口述/群消息拆单补录 -> 实时触发预警）
+     * ===================================================================== */
+    function renderReportTab() {
+      const root = document.getElementById("h5Root");
+      root.innerHTML = `
+        <section class="card">
+          <div class="card-hd">
+            <h2>一线装维口述 / 群消息速报</h2>
+            <span>填补未进系统漏报</span>
+          </div>
+          <div class="card-bd" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12px;color:var(--muted);font-weight:600;">
+              农村断线直联师傅未进 10010/96480 工单系统时，可直接语音口述或粘贴微信群反馈，由通通自动按户拆单并重算预警。
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-yellow" id="btnH5Voice">🎙 语音口述</button>
+              <button type="button" class="btn" id="btnH5Sample1">示例：无人机打药</button>
+              <button type="button" class="btn" id="btnH5Sample2">示例：修下水道/拆电杆</button>
+            </div>
+            <div id="h5VoiceTip" style="font-size:11.5px;font-weight:700;color:var(--blue);min-height:16px;"></div>
+            <textarea class="field-textarea" id="h5DispatchInput" placeholder="例如：大营村东头今天修下水道钩机又挂断2户皮线，村民直接打我电话没走系统，王师傅去接的 FG17">${esc(state.dispatchDraft)}</textarea>
+            <button type="button" class="btn btn-blue" id="btnH5ParseDispatch" style="width:100%;height:38px;font-size:13px;">通通智能拆单解析</button>
+          </div>
+        </section>
+
+        <div id="h5ParsedHost" style="display:flex;flex-direction:column;gap:8px;"></div>
+      `;
+
+      const ta = document.getElementById("h5DispatchInput");
+      ta.oninput = () => { state.dispatchDraft = ta.value; };
+
+      document.getElementById("btnH5Sample1").onclick = () => {
+        ta.value = state.workspace === "daying"
+          ? "大营村村东头今天又断了2户入户皮线，村民直接打我电话没走系统，周师傅去接完说村里植保无人机打药扇叶刮断的 FG17"
+          : "后营村村东头今天又断了两户皮线，村民直接打我电话没走系统，郭亮刚去接完说村里植保无人机打药扇叶刮断的 FG12";
+        state.dispatchDraft = ta.value;
+      };
+      document.getElementById("btnH5Sample2").onclick = () => {
+        ta.value = state.workspace === "daying"
+          ? "大营村主路修下水道钩机昨天刨断1户用户线，今天村里拆电杆又拉断2户皮线，都没进工单系统"
+          : "南岗村修下水道钩机昨天刨断1户用户线，何平去接的；今天村里拆电杆粗暴施工又拉断2户入户皮线，都没进工单系统";
+        state.dispatchDraft = ta.value;
+      };
+
+      // Web Speech API 语音口述
+      const voiceBtn = document.getElementById("btnH5Voice");
+      const voiceTip = document.getElementById("h5VoiceTip");
+      voiceBtn.onclick = () => {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          showToast("当前浏览器不支持原生语音识别，请直接粘贴群消息或用输入法语音键盘");
+          return;
+        }
+        if (isRecording && speechRec) {
+          speechRec.stop();
+          return;
+        }
+        speechRec = new SpeechRec();
+        speechRec.lang = "zh-CN";
+        speechRec.continuous = true;
+        speechRec.interimResults = true;
+        const prefix = ta.value.trim() ? ta.value.trim() + "；" : "";
+        let finalTxt = "";
+        speechRec.onstart = () => {
+          isRecording = true;
+          voiceBtn.textContent = "⏹ 停止录音";
+          voiceTip.textContent = "正在收音（普通话）... 说完后点停止即可拆单";
+        };
+        speechRec.onresult = (event) => {
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const t = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTxt += t;
+            else interim += t;
+          }
+          ta.value = prefix + finalTxt + interim;
+          state.dispatchDraft = ta.value;
+        };
+        speechRec.onerror = (e) => {
+          showToast(`语音提示：${e.error === "not-allowed" ? "未授予麦克风权限" : e.error}`);
+        };
+        speechRec.onend = () => {
+          isRecording = false;
+          voiceBtn.textContent = "🎙 语音口述";
+          voiceTip.textContent = finalTxt ? "语音转文字完成，请点「通通智能拆单解析」" : "";
+        };
+        speechRec.start();
+      };
+
+      document.getElementById("btnH5ParseDispatch").onclick = runMobileParseDispatch;
+      renderParsedDispatchItems();
+    }
+
+    async function runMobileParseDispatch() {
+      const rawText = (document.getElementById("h5DispatchInput")?.value || "").trim();
+      if (!rawText) return showToast("请先输入或点示例填充装维反馈");
+      const btn = document.getElementById("btnH5ParseDispatch");
+      btn.disabled = true;
+      btn.textContent = "通通拆单解析中...";
+      try {
+        const res = await fetchJson("/api/ai/parse-dispatch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            workspace: state.workspace,
+            raw_text: rawText,
+            as_of: state.as_of,
+            use_llm: true,
+          }),
+        });
+        state.parsedItems = res.items || [];
+        state.parseMeta = `${res.engine || "通通"} · ${res.note || ""}`;
+        renderParsedDispatchItems();
+        showToast(`已拆解出 ${state.parsedItems.length} 条非系统补录记录`);
+      } catch (err) {
+        showToast(`解析失败：${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "通通智能拆单解析";
+      }
+    }
+
+    function renderParsedDispatchItems() {
+      const host = document.getElementById("h5ParsedHost");
+      if (!host) return;
+      if (!state.parsedItems.length) {
+        host.innerHTML = "";
+        return;
+      }
+      host.innerHTML = `
+        <section class="card">
+          <div class="card-hd">
+            <h2>待入库补录清单（${state.parsedItems.length} 条）</h2>
+            <button type="button" class="btn btn-red" id="btnH5CommitSup">确认入库并重算</button>
+          </div>
+          <div class="card-bd" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:11.5px;color:var(--muted);font-weight:700;">${esc(state.parseMeta)}</div>
+            ${state.parsedItems.map((it, idx) => `
+              <div class="sup-item">
+                <div class="sup-item-hd">
+                  <span><b>#${idx + 1}</b> · ${esc(it.occurred_at)} · ${esc(it.handler)}</span>
+                  <button type="button" class="btn btn-del-sup" data-idx="${idx}" style="padding:2px 7px;font-size:10.5px;">移除</button>
+                </div>
+                <div>
+                  <span class="badge b-amber">${esc(it.symptom_preview)}</span>
+                  <span class="badge b-gray">${esc(it.cause_preview)}</span>
+                </div>
+                <div style="font-size:12px;">${esc(it.reason_raw)}</div>
+                <div>
+                  <label class="form-lbl">归属标准片区</label>
+                  <select class="field-select h5-sup-reg" data-idx="${idx}">
+                    <option value="">待人工指定（${esc(it.address || "未匹配")}）</option>
+                    ${state.regions.map((r) => `<option value="${esc(r.region_id)}" ${r.region_id === it.region_id ? "selected" : ""}>${esc(r.county)}·${esc(r.town)}·${esc(r.region_name)}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `;
+
+      host.querySelectorAll(".h5-sup-reg").forEach((sel) => {
+        sel.onchange = () => { state.parsedItems[Number(sel.dataset.idx)].region_id = sel.value || null; };
+      });
+      host.querySelectorAll(".btn-del-sup").forEach((b) => {
+        b.onclick = () => {
+          state.parsedItems.splice(Number(b.dataset.idx), 1);
+          renderParsedDispatchItems();
+        };
+      });
+      document.getElementById("btnH5CommitSup").onclick = async () => {
+        if (!state.parsedItems.length) return;
+        const btn = document.getElementById("btnH5CommitSup");
+        btn.disabled = true;
+        btn.textContent = "入库中...";
         try {
-          const r = await (await fetch("/api/ai/executive-report", {
+          const r = await fetchJson("/api/supplement/commit", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              workspace: state.workspace,
-              as_of: state.as_of,
-              window_days: state.window_days,
-              watch_threshold: Math.min(state.watch_threshold, state.focus_threshold),
-              focus_threshold: state.focus_threshold,
-              only_regional_cats: state.only_regional_cats,
-              daily: true,
-              use_llm: true,
-            }),
-          })).json();
-          host.innerHTML = `
-            <div style="margin-bottom:6px;"><span class="badge b-green">${esc(r.engine)}</span> <b>${esc(r.headline)}</b></div>
-            <div style="font-weight:600;color:#0f172a;margin-top:6px;">重点治理：</div>
-            <ul>${(r.governance_priorities || []).slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-            <div style="font-weight:600;color:#0f172a;margin-top:6px;">装维调度：</div>
-            <ul>${(r.resource_scheduling || []).slice(0, 2).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-          `;
-        } catch (e) {
-          host.textContent = "生成失败，请稍后重试。";
-        } finally {
-          b.disabled = false;
-          b.textContent = "重新生成简报";
+            body: JSON.stringify({ workspace: state.workspace, items: state.parsedItems }),
+          });
+          state.parsedItems = [];
+          state.dispatchDraft = "";
+          state.tab = "brief";
+          showToast(`成功补录 ${r.inserted} 条非系统障碍，预警已重新聚合`);
+          await loadMobileData({ resetBrief: true });
+        } catch (err) {
+          showToast(`补录失败：${err.message}`);
+          btn.disabled = false;
+          btn.textContent = "确认入库并重算";
         }
       };
     }
 
+    /* =====================================================================
+     * GIS 态势图（ECharts）
+     * ===================================================================== */
     function renderH5Map(mapData) {
       const el = document.getElementById("h5Map");
-      if (!el || !window.echarts || !mapData) return;
+      if (!el || !mapData) return;
+      if (!window.echarts) {
+        const sc = document.getElementById("echartsScript");
+        if (sc) sc.addEventListener("load", () => { if (state.tab === "brief" && state.dash) renderH5Map(state.dash.spatial_map); }, { once: true });
+        return;
+      }
       if (mapChart) mapChart.dispose();
       mapChart = window.echarts.init(el);
       const zones = mapData.zones || [];
       const nodes = mapData.nodes || [];
       const focusPts = [], watchPts = [], otherPts = [];
+      const shortName = (name) => String(name || "")
+        .replace(/小区$/, "")
+        .replace(/第二安置区$/, "二区")
+        .replace(/安置区$/, "安置");
+      const activeNodes = nodes
+        .filter((n) => n.level === "重点预警" || n.level === "关注")
+        .sort((a, b) => a.x - b.x || b.y - a.y);
+      const placedPos = new Map();
+      const occupied = [];
+      activeNodes.forEach((n) => {
+        const candidates = n.y > 70 ? ["bottom", "top", "right", "left"] : ["top", "bottom", "right", "left"];
+        let chosen = candidates[0];
+        for (const pos of candidates) {
+          const lx = n.x + (pos === "right" ? 10 : pos === "left" ? -10 : 0);
+          const ly = n.y + (pos === "top" ? 8 : pos === "bottom" ? -8 : 0);
+          const hit = occupied.some((o) => Math.abs(o.lx - lx) < 17 && Math.abs(o.ly - ly) < 11);
+          if (!hit) {
+            chosen = pos;
+            occupied.push({ lx, ly });
+            break;
+          }
+        }
+        placedPos.set(n.region_id, chosen);
+      });
+
       nodes.forEach((n) => {
-        const it = { name: n.region_name, value: [n.x, n.y, n.count], node: n, symbolSize: n.level === "重点预警" ? 18 : n.level === "关注" ? 13 : 6 };
+        const pos = placedPos.get(n.region_id) || "top";
+        const it = {
+          name: shortName(n.region_name),
+          value: [n.x, n.y, n.count],
+          node: n,
+          symbolSize: n.level === "重点预警" ? 17 : n.level === "关注" ? 12 : 6,
+          label: n.level === "重点预警" || n.level === "关注" ? { position: pos, distance: 5 } : undefined,
+        };
         if (n.level === "重点预警") focusPts.push(it);
         else if (n.level === "关注") watchPts.push(it);
         else otherPts.push(it);
       });
       mapChart.setOption({
-        animationDuration: 260,
-        backgroundColor: "#f6f9fc",
-        grid: { top: 10, right: 10, bottom: 12, left: 10 },
+        animation: false,
+        backgroundColor: "#fffdf7",
+        grid: { top: 20, right: 16, bottom: 18, left: 16 },
         xAxis: { type: "value", min: 0, max: 100, show: false },
         yAxis: { type: "value", min: 0, max: 100, show: false },
         tooltip: {
           trigger: "item",
+          confine: true,
+          backgroundColor: "#fff",
+          borderColor: "#111",
+          borderWidth: 2,
+          textStyle: { color: "#111", fontSize: 12 },
           formatter: (p) => {
             const n = p?.data?.node;
-            return n ? `<b>${n.region_name}</b>（${n.level}）<br/>${n.fault_group || "无异常"} · ${n.count}起` : "";
+            return n ? `<b>${esc(n.region_name)}</b>（${esc(n.level)}）<br/>${esc(n.fault_group || "无异常")} · ${n.count}起` : "";
           },
         },
         series: [
@@ -410,62 +1377,132 @@
               const z = zones[params.dataIndex];
               if (!z) return null;
               const p1 = api.coord([z.x0, z.y1]), p2 = api.coord([z.x1, z.y0]);
+              const w = Math.max(20, p2[0] - p1[0]), h = Math.max(20, p2[1] - p1[1]);
               return {
                 type: "group",
                 children: [
-                  { type: "rect", shape: { x: p1[0], y: p1[1], width: Math.max(20, p2[0]-p1[0]), height: Math.max(20, p2[1]-p1[1]), r: 5 }, style: { fill: "rgba(255,255,255,0.85)", stroke: "#cbd5e1", lineDash: [4,3] } },
-                  { type: "text", style: { x: p1[0]+5, y: p1[1]+5, text: z.county, fill: "#475569", font: "600 10.5px sans-serif" } },
+                  { type: "rect", shape: { x: p1[0] + 3, y: p1[1] + 3, width: w, height: h }, style: { fill: "#111", opacity: 0.16 } },
+                  { type: "rect", shape: { x: p1[0], y: p1[1], width: w, height: h }, style: { fill: "#fff", stroke: "#111", lineWidth: 1.5 } },
+                  { type: "text", style: { x: p1[0] + 5, y: p1[1] + 4, text: z.county, fill: "#111", font: "800 10px sans-serif" } },
                 ],
               };
             },
             data: zones.map((_, i) => [i]),
           },
-          { type: "scatter", z: 2, itemStyle: { color: "#94a3b8", opacity: 0.6 }, data: otherPts },
+          { type: "scatter", z: 2, itemStyle: { color: "#d4cdc0", borderColor: "#111", borderWidth: 1 }, data: otherPts },
           {
-            type: "scatter", z: 3, itemStyle: { color: "#d97706", borderColor: "#fff", borderWidth: 1.5 },
-            label: { show: true, position: "top", formatter: (p) => `${p.data.name}${p.data.value[2]}`, fontSize: 10, color: "#92400e" },
+            type: "scatter", z: 3, itemStyle: { color: "#ffe14d", borderColor: "#111", borderWidth: 1.8 },
+            label: { show: true, formatter: (p) => `${p.data.name}${p.data.value[2]}`, fontSize: 9.5, fontWeight: 800, color: "#111", backgroundColor: "#ffe14d", borderColor: "#111", borderWidth: 1, padding: [1, 3] },
             labelLayout: { moveOverlap: "shiftY" },
             data: watchPts,
           },
           {
-            type: "effectScatter", z: 4, rippleEffect: { brushType: "stroke", scale: 2.1 },
-            itemStyle: { color: "#d91e2a", borderColor: "#fff", borderWidth: 1.5 },
-            label: { show: true, position: "top", formatter: (p) => `${p.data.name}·${p.data.value[2]}起`, fontSize: 10.5, fontWeight: 700, color: "#fff", backgroundColor: "#0f1b2d", borderRadius: 2, padding: [1, 4] },
+            type: "effectScatter", z: 4, rippleEffect: { brushType: "stroke", scale: 2.0 },
+            itemStyle: { color: "#e60012", borderColor: "#111", borderWidth: 2 },
+            label: { show: true, formatter: (p) => `${p.data.name}·${p.data.value[2]}`, fontSize: 9.5, fontWeight: 800, color: "#ffe14d", backgroundColor: "#111", padding: [1, 3] },
             labelLayout: { moveOverlap: "shiftY" },
             data: focusPts,
           },
         ],
       });
+
       mapChart.on("click", (p) => {
         const n = p?.data?.node;
         if (!n) return;
-        const card = document.getElementById(`ac-${n.region_id}`);
-        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        let card = document.querySelector(`.alert-card[data-rid="${CSS.escape(n.region_id)}"]`);
+        if (!card && (state.filter !== "all" || state.keyword)) {
+          state.filter = "all";
+          state.keyword = "";
+          const si = document.getElementById("h5SearchInput");
+          if (si) si.value = "";
+          document.querySelectorAll("#h5FilterChips .chip").forEach((x) => x.classList.toggle("active", x.dataset.f === "all"));
+          renderAlertCards();
+          card = document.querySelector(`.alert-card[data-rid="${CSS.escape(n.region_id)}"]`);
+        }
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+          card.classList.remove("flash");
+          void card.offsetWidth;
+          card.classList.add("flash");
+          showToast(`已定位到「${n.region_name}」`);
+        } else {
+          showToast(`「${n.region_name}」近${state.window_days}天暂无重点或关注预警`);
+        }
       });
     }
 
-    document.querySelectorAll("#h5DaysSeg button").forEach((b) => {
-      b.onclick = () => { state.window_days = Number(b.dataset.d); loadMobile(); };
-    });
-    document.getElementById("btnSwitchCase").onclick = () => {
-      state.workspace = state.workspace === "daying" ? "demo" : "daying";
-      state.as_of = "";
-      loadMobile();
-    };
-    document.getElementById("btnShareSummary").onclick = async () => {
-      if (!state.dash) return;
+    /* =====================================================================
+     * 转发快报 Bottom Sheet
+     * ===================================================================== */
+    function openShareSheet() {
+      if (!state.dash) return showToast("数据尚未加载完成");
       const focus = (state.dash.summary || []).filter((r) => r["预警级别"] === "重点预警");
-      const txt = [
+      const watch = (state.dash.summary || []).filter((r) => r["预警级别"] === "关注");
+      const lines = [
         `【联通宽带区域隐患快报｜${state.dash.as_of}·近${state.window_days}天】`,
-        `重点预警 ${focus.length} 组，尚未回单 ${state.dash.kpis.unclosed_window ?? 0} 件：`,
-        ...focus.map((r, i) => `${i + 1}. ${r["小区/村"]}(${r["故障类别"]}${r["独立事件数"]}起)｜线索：${r["疑似共性原因"]}｜装维：${r["涉及处理人"]}`),
-        `手机查看详情：${location.href}`,
-      ].join("\n");
-      try { await navigator.clipboard.writeText(txt); } catch {}
-      showToast("领导快报摘要已复制，可直接转发微信/企微群");
+        `工作区：${state.dash.label}`,
+        `重点预警 ${focus.length} 组、关注 ${watch.length} 组，尚未回单 ${state.dash.kpis.unclosed_window ?? 0} 件（原15/30天单户仅命中 ${state.dash.kpis.old_1530_hit_regions ?? 0} 处）。`,
+      ];
+      if (state.aiBrief?.headline) {
+        lines.push(`通通总览：${state.aiBrief.headline}`);
+      }
+      if (focus.length) {
+        lines.push("重点片区明细：");
+        focus.forEach((r, i) => {
+          lines.push(`${i + 1}. ${r["小区/村"]}(${r["故障类别"]}${r["独立事件数"]}起·${r["处置状态"]})｜线索：${r["疑似共性原因"]}｜装维：${r["涉及处理人"]}`);
+        });
+      } else {
+        lines.push("当前统计窗口暂无达重点预警线片区。");
+      }
+      lines.push(`手机端详情链接：${location.href}`);
+
+      document.getElementById("sharePreviewText").value = lines.join("\n");
+      document.getElementById("linkHtmlReport").href = `/api/report/html?${buildQueryParams().toString()}&daily=true`;
+      document.getElementById("shareSheet").hidden = false;
+    }
+
+    document.getElementById("btnShareSummary").onclick = openShareSheet;
+    document.getElementById("btnCloseShare").onclick = () => { document.getElementById("shareSheet").hidden = true; };
+    document.getElementById("shareSheet").onclick = (e) => { if (e.target.id === "shareSheet") document.getElementById("shareSheet").hidden = true; };
+    document.getElementById("btnCopyShareText").onclick = () => {
+      copyTextSafe(document.getElementById("sharePreviewText").value, "领导快报已复制，可直接粘贴到微信/企微群");
     };
 
-    loadMobile();
+    /* =====================================================================
+     * 顶部控制与底部 Tab 切换
+     * ===================================================================== */
+    document.querySelectorAll("#h5WsSeg button").forEach((b) => {
+      b.onclick = () => {
+        if (state.workspace === b.dataset.ws) return;
+        state.workspace = b.dataset.ws;
+        state.as_of = "";
+        state.filter = "all";
+        state.keyword = "";
+        state.parsedItems = [];
+        loadMobileData({ resetBrief: true });
+      };
+    });
+    document.querySelectorAll("#h5DaysSeg button").forEach((b) => {
+      b.onclick = () => {
+        const d = Number(b.dataset.d);
+        if (state.window_days === d) return;
+        state.window_days = d;
+        loadMobileData({ resetBrief: true });
+      };
+    });
+    document.getElementById("btnH5Refresh").onclick = () => {
+      loadMobileData({ resetBrief: false });
+      showToast("已刷新最新预警数据");
+    };
+    document.querySelectorAll(".bottom-bar .nav-btn[data-tab]").forEach((b) => {
+      b.onclick = () => {
+        state.tab = b.dataset.tab;
+        renderActiveTab();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      };
+    });
+
+    loadMobileData();
   </script>
 </body>
 </html>

@@ -1,16 +1,21 @@
 """宽带障碍历史数据 AI 智能分析与区域性问题预警系统 — FastAPI 服务端入口。"""
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from datetime import datetime
+import gzip
 import hashlib
 from io import BytesIO
+import json
 from pathlib import Path
 import socket
+import threading
 from typing import Any
 from urllib.parse import quote, urlencode
 import uuid
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 import pandas as pd
@@ -42,10 +47,13 @@ from backend.core.mapping import (
 from backend.core.mockgen import AS_OF, build_daying_case, build_demo_dataset
 from backend.core.pipeline import (
     Settings,
+    build_incidents,
     build_insights,
     build_research_analytics,
     build_technician_workload,
     build_trend_series,
+    enrich,
+    incidents_table,
     run_all,
     summarize,
 )
@@ -55,11 +63,126 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = ROOT_DIR / "frontend"
 INBOX_DIR = ROOT_DIR / "inbox"
 
-app = FastAPI(title="中国联通宽带障碍区域性智能分析与预警工作台", version="5.0.0")
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    threading.Thread(target=_prewarm_default_views, name="cache-prewarm", daemon=True).start()
+    yield
+
+
+app = FastAPI(title="中国联通宽带障碍区域性智能分析与预警工作台", version="5.0.0", lifespan=_lifespan)
+app.add_middleware(GZipMiddleware, minimum_size=500, compresslevel=6)
+
+# 预压缩静态大文件（如 echarts.min.js），避免每次冷请求动态 gzip 消耗 ~55ms CPU
+_PRECOMPRESSED_VENDOR: dict[str, tuple[bytes, bytes, str]] = {}
+_echarts_file = FRONTEND_DIR / "vendor" / "echarts.min.js"
+if _echarts_file.exists():
+    _ec_raw = _echarts_file.read_bytes()
+    _PRECOMPRESSED_VENDOR["echarts.min.js"] = (
+        _ec_raw,
+        gzip.compress(_ec_raw, compresslevel=6),
+        "application/javascript; charset=utf-8",
+    )
+
+
+@app.get("/vendor/{asset_name}")
+def serve_precompressed_vendor(asset_name: str, request: Request):
+    item = _PRECOMPRESSED_VENDOR.get(asset_name)
+    if item is not None:
+        raw_b, gz_b, media_type = item
+        headers = {
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "Vary": "Accept-Encoding",
+        }
+        if "gzip" in request.headers.get("accept-encoding", "").lower():
+            headers["Content-Encoding"] = "gzip"
+            return Response(content=gz_b, media_type=media_type, headers=headers)
+        return Response(content=raw_b, media_type=media_type, headers=headers)
+    fp = FRONTEND_DIR / "vendor" / asset_name
+    if fp.exists() and fp.is_file() and fp.resolve().parent == (FRONTEND_DIR / "vendor").resolve():
+        return FileResponse(fp, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+    raise HTTPException(status_code=404, detail="Asset not found")
+
+
+@app.middleware("http")
+async def cache_headers_middleware(request: Request, call_next):
+    response = await call_next(request)
+    p = request.url.path
+    if p.startswith("/vendor/"):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif p.startswith("/styles/") or p.startswith("/js/"):
+        response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+    return response
+
+
 ledger = OpsLedger()
 
 # 临时上传文件缓存（仅存内存，供“预览映射 -> 确认入库”两步使用，不落盘原始敏感文件）
 _UPLOAD_STAGING: dict[str, dict[str, Any]] = {}
+
+# 分层版本化内存计算缓存（写入即精准失效，零陈旧数据；读请求毫秒级直出）
+_CACHE_LOCK = threading.RLock()
+_WS_DATA_REV: dict[str, int] = {}
+_WS_DISP_REV: dict[str, int] = {}
+_AI_CFG_REV: int = 0
+_ENRICH_CACHE: dict[tuple, tuple[dict, pd.DataFrame]] = {}
+_INC_CACHE: dict[tuple, tuple[pd.DataFrame, pd.DataFrame]] = {}
+_RESP_CACHE: dict[tuple, tuple[bytes, bytes]] = {}
+_MAX_RESP_CACHE = 96
+
+
+def _data_rev(workspace: str) -> int:
+    return _WS_DATA_REV.get(workspace, 0)
+
+
+def _disp_rev(workspace: str) -> int:
+    return _WS_DISP_REV.get(workspace, 0)
+
+
+def _bump_data(workspace: str) -> None:
+    with _CACHE_LOCK:
+        _WS_DATA_REV[workspace] = _WS_DATA_REV.get(workspace, 0) + 1
+        for k in [k for k in _ENRICH_CACHE if k[0] == workspace]:
+            _ENRICH_CACHE.pop(k, None)
+        for k in [k for k in _INC_CACHE if k[0] == workspace]:
+            _INC_CACHE.pop(k, None)
+        for k in [k for k in _RESP_CACHE if k[1] == workspace]:
+            _RESP_CACHE.pop(k, None)
+
+
+def _bump_disp(workspace: str) -> None:
+    with _CACHE_LOCK:
+        _WS_DISP_REV[workspace] = _WS_DISP_REV.get(workspace, 0) + 1
+        for k in [k for k in _RESP_CACHE if k[1] == workspace]:
+            _RESP_CACHE.pop(k, None)
+
+
+def _bump_ai() -> None:
+    global _AI_CFG_REV
+    with _CACHE_LOCK:
+        _AI_CFG_REV += 1
+        _RESP_CACHE.clear()
+
+
+def _cached_json_response(cache_key: tuple, builder, request: Request | None = None) -> Response:
+    with _CACHE_LOCK:
+        hit = _RESP_CACHE.get(cache_key)
+    if hit is None:
+        data = builder()
+        raw_bytes = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        gz_bytes = gzip.compress(raw_bytes, compresslevel=6)
+        hit = (raw_bytes, gz_bytes)
+        with _CACHE_LOCK:
+            if len(_RESP_CACHE) >= _MAX_RESP_CACHE:
+                _RESP_CACHE.pop(next(iter(_RESP_CACHE)), None)
+            _RESP_CACHE[cache_key] = hit
+    raw_bytes, gz_bytes = hit
+    if request is not None and "gzip" in request.headers.get("accept-encoding", "").lower():
+        return Response(
+            content=gz_bytes,
+            media_type="application/json",
+            headers={"Content-Encoding": "gzip", "Vary": "Accept-Encoding"},
+        )
+    return Response(content=raw_bytes, media_type="application/json")
 
 
 def _s(v: Any, default: str = "") -> str:
@@ -122,6 +245,20 @@ def _resolve_as_of(raw_df: pd.DataFrame, as_of: str | None) -> pd.Timestamp:
     return pd.Timestamp(AS_OF)
 
 
+def _get_enriched(workspace: str) -> tuple[dict, pd.DataFrame]:
+    rev = _data_rev(workspace)
+    key = (workspace, rev)
+    with _CACHE_LOCK:
+        hit = _ENRICH_CACHE.get(key)
+    if hit is not None:
+        return hit
+    ws = _load_workspace(workspace)
+    rec_enr = enrich(ws["raw"], regions=ws["regions"], corrections=ws["corrections"])
+    with _CACHE_LOCK:
+        _ENRICH_CACHE[key] = (ws, rec_enr)
+    return ws, rec_enr
+
+
 def _compute(
     workspace: str,
     as_of: str | None = None,
@@ -130,7 +267,7 @@ def _compute(
     focus_threshold: int = 5,
     only_regional_cats: bool = True,
 ):
-    ws = _load_workspace(workspace)
+    ws, rec_enr = _get_enriched(workspace)
     watch_eff = min(watch_threshold, focus_threshold)
     settings = Settings(
         window_days=window_days,
@@ -139,13 +276,20 @@ def _compute(
         only_regional_cats=only_regional_cats,
     )
     as_of_ts = _resolve_as_of(ws["raw"], as_of)
-    rec, inc = run_all(
-        ws["raw"],
-        settings,
-        regions=ws["regions"],
-        corrections=ws["corrections"],
-        split_pairs=ws["split_pairs"],
-    )
+
+    inc_key = (workspace, _data_rev(workspace), window_days, settings.dup_days)
+    with _CACHE_LOCK:
+        inc_hit = _INC_CACHE.get(inc_key)
+    if inc_hit is not None:
+        rec, inc = inc_hit
+    else:
+        rec = build_incidents(rec_enr, settings, split_pairs=ws["split_pairs"])
+        inc = incidents_table(rec)
+        with _CACHE_LOCK:
+            if len(_INC_CACHE) >= 24:
+                _INC_CACHE.pop(next(iter(_INC_CACHE)), None)
+            _INC_CACHE[inc_key] = (rec, inc)
+
     sum_df = summarize(inc, rec, settings, as_of_ts)
     dispositions = ledger.list_dispositions(ws["workspace"])
     return ws, settings, as_of_ts, rec, inc, sum_df, dispositions
@@ -157,36 +301,44 @@ def health():
 
 
 @app.get("/api/bootstrap")
-def bootstrap(workspace: str = "demo"):
-    ws = _load_workspace(workspace)
-    raw = ws["raw"]
-    min_d = raw["occurred_at"].min().strftime("%Y-%m-%d") if (not raw.empty and raw["occurred_at"].notna().any()) else "2026-12-01"
-    max_d = raw["occurred_at"].max().strftime("%Y-%m-%d") if (not raw.empty and raw["occurred_at"].notna().any()) else "2026-12-22"
-    return {
-        "workspace": ws["workspace"],
-        "label": ws["label"],
-        "date_range": {"min": min_d, "max": max_d, "default": max_d},
-        "workspaces": [
-            {"id": "demo", "label": "综合仿真样本（2,000+条）"},
-            {"id": "daying", "label": "访谈复现 · 大营村"},
-            {"id": "local", "label": "本地真实历史库"},
-        ],
-        "categories": [*CATEGORY_RULES.keys(), "非故障单(已剔除)", "未知(待复核)"],
-        "std_fields": STD_FIELDS,
-        "regions": ws["regions"],
-        "ai": get_ai_status(),
-    }
+def bootstrap(request: Request, workspace: str = "demo"):
+    return _bootstrap_impl(workspace, request)
 
 
-@app.get("/api/dashboard")
-def dashboard(
+def _bootstrap_impl(workspace: str = "demo", request: Request | None = None) -> Response:
+    key = ("bootstrap", workspace, _data_rev(workspace), 0, _AI_CFG_REV)
+
+    def _build():
+        ws, _ = _get_enriched(workspace)
+        raw = ws["raw"]
+        min_d = raw["occurred_at"].min().strftime("%Y-%m-%d") if (not raw.empty and raw["occurred_at"].notna().any()) else "2026-12-01"
+        max_d = raw["occurred_at"].max().strftime("%Y-%m-%d") if (not raw.empty and raw["occurred_at"].notna().any()) else "2026-12-22"
+        return {
+            "workspace": ws["workspace"],
+            "label": ws["label"],
+            "date_range": {"min": min_d, "max": max_d, "default": max_d},
+            "workspaces": [
+                {"id": "demo", "label": "综合仿真样本（2,000+条）"},
+                {"id": "daying", "label": "访谈复现 · 大营村"},
+                {"id": "local", "label": "本地真实历史库"},
+            ],
+            "categories": [*CATEGORY_RULES.keys(), "非故障单(已剔除)", "未知(待复核)"],
+            "std_fields": STD_FIELDS,
+            "regions": ws["regions"],
+            "ai": get_ai_status(),
+        }
+
+    return _cached_json_response(key, _build, request)
+
+
+def _build_dashboard_payload(
     workspace: str = "demo",
     as_of: str | None = None,
-    window_days: int = Query(7, ge=1, le=60),
-    watch_threshold: int = Query(3, ge=1, le=20),
-    focus_threshold: int = Query(5, ge=2, le=30),
+    window_days: int = 7,
+    watch_threshold: int = 3,
+    focus_threshold: int = 5,
     only_regional_cats: bool = True,
-):
+) -> dict:
     ws, settings, as_of_ts, rec, inc, sum_df, dispositions = _compute(
         workspace, as_of, window_days, watch_threshold, focus_threshold, only_regional_cats
     )
@@ -354,6 +506,57 @@ def dashboard(
     }
 
 
+def _resolve_as_of_key(workspace: str, as_of: str | None) -> str:
+    if as_of:
+        return as_of.strip()
+    ws, _ = _get_enriched(workspace)
+    return _resolve_as_of(ws["raw"], None).strftime("%Y-%m-%d")
+
+
+def _dashboard_impl(
+    workspace: str = "demo",
+    as_of: str | None = None,
+    window_days: int = 7,
+    watch_threshold: int = 3,
+    focus_threshold: int = 5,
+    only_regional_cats: bool = True,
+    request: Request | None = None,
+) -> Response:
+    as_of_key = _resolve_as_of_key(workspace, as_of)
+    key = (
+        "dashboard",
+        workspace,
+        _data_rev(workspace),
+        _disp_rev(workspace),
+        _AI_CFG_REV,
+        as_of_key,
+        window_days,
+        min(watch_threshold, focus_threshold),
+        focus_threshold,
+        only_regional_cats,
+    )
+    return _cached_json_response(
+        key,
+        lambda: _build_dashboard_payload(
+            workspace, as_of_key, window_days, watch_threshold, focus_threshold, only_regional_cats
+        ),
+        request,
+    )
+
+
+@app.get("/api/dashboard")
+def dashboard(
+    request: Request,
+    workspace: str = "demo",
+    as_of: str | None = None,
+    window_days: int = Query(7, ge=1, le=60),
+    watch_threshold: int = Query(3, ge=1, le=20),
+    focus_threshold: int = Query(5, ge=2, le=30),
+    only_regional_cats: bool = True,
+):
+    return _dashboard_impl(workspace, as_of, window_days, watch_threshold, focus_threshold, only_regional_cats, request)
+
+
 @app.get("/api/region/evidence")
 def region_evidence(
     region_id: str,
@@ -493,7 +696,7 @@ class DispositionReq(BaseModel):
 
 @app.post("/api/region/disposition")
 def api_save_disposition(req: DispositionReq):
-    return ledger.save_disposition(
+    res = ledger.save_disposition(
         req.workspace,
         req.region_id,
         req.fault_group,
@@ -502,6 +705,8 @@ def api_save_disposition(req: DispositionReq):
         req.verified_cause,
         req.action_note,
     )
+    _bump_disp(req.workspace)
+    return res
 
 
 @app.get("/api/analytics")
@@ -513,12 +718,29 @@ def api_analytics(
     focus_threshold: int = 5,
     only_regional_cats: bool = True,
 ):
-    ws, settings, as_of_ts, rec, inc, sum_df, _ = _compute(
-        workspace, as_of, window_days, watch_threshold, focus_threshold, only_regional_cats
+    as_of_key = _resolve_as_of_key(workspace, as_of)
+    key = (
+        "analytics",
+        workspace,
+        _data_rev(workspace),
+        0,
+        0,
+        as_of_key,
+        window_days,
+        min(watch_threshold, focus_threshold),
+        focus_threshold,
+        only_regional_cats,
     )
-    ins = build_insights(inc, rec, settings, as_of_ts)
-    ins["workload"] = build_technician_workload(rec, sum_df, settings, as_of_ts)
-    return ins
+
+    def _build():
+        ws, settings, as_of_ts, rec, inc, sum_df, _ = _compute(
+            workspace, as_of_key, window_days, watch_threshold, focus_threshold, only_regional_cats
+        )
+        ins = build_insights(inc, rec, settings, as_of_ts)
+        ins["workload"] = build_technician_workload(rec, sum_df, settings, as_of_ts)
+        return ins
+
+    return _cached_json_response(key, _build)
 
 
 def _build_ai_snapshot(
@@ -637,38 +859,55 @@ def api_research(
     focus_threshold: int = 5,
     only_regional_cats: bool = True,
 ):
-    ws, settings, as_of_ts, rec, inc, _, _ = _compute(
-        workspace, as_of, window_days, watch_threshold, focus_threshold, only_regional_cats
+    as_of_key = _resolve_as_of_key(workspace, as_of)
+    key = (
+        "research",
+        workspace,
+        _data_rev(workspace),
+        0,
+        0,
+        as_of_key,
+        window_days,
+        min(watch_threshold, focus_threshold),
+        focus_threshold,
+        only_regional_cats,
     )
-    data = build_research_analytics(rec, inc, settings, as_of_ts, truth=ws["truth"])
-    # 附带真实调研背景口径（直接与现场访谈对齐）
-    data["field_survey"] = [
-        {
-            "id": "P1",
-            "title": "现有管厅只看单户 15/30 天，跨户共性完全漏网",
-            "finding": "同一村落或小区内，不同用户隔一两天接连断线，原单户重复标记全为 0，只能靠师傅凭模糊印象事后察觉。",
-            "solution": "以脱敏宽带账号哈希隔离单户刷单，按「区县/乡镇/村小区 + 故障大类」滚动窗口聚合独立跨户事件。",
-        },
-        {
-            "id": "P2",
-            "title": "10010/96480 报障初期无原因 + 线下直联漏报黑洞",
-            "finding": "用户报障时只能说“上不了网”，原因需一线处理后补填或由支撑逐个问师傅；大量农村断线直接找装维未进工单系统。",
-            "solution": "电脑端承接内网导出预处理 Excel 与人工台账双表融合，配套「语音口述/群消息一键通通拆单补录」与缺原因待回访清单。",
-        },
-        {
-            "id": "P3",
-            "title": "内网系统无法直连共享，领导缺乏随时查阅与群转发入口",
-            "finding": "工单在内网管厅里无法直接对接外部工具，且传统静态大表不方便在微信/企微群里转发给区公司领导随时查阅。",
-            "solution": "采用「电脑端导入脱敏预处理表 + 手机端 H5 扫码快报页」双端分工，重点标注隐患与区域频次地图，克制实用、一键转发。",
-        },
-        {
-            "id": "P4",
-            "title": "城乡故障谱系迥异：农村重外力破坏，城区老旧重线路老化",
-            "finding": "乡镇高发修下水道、拆电杆粗暴施工、收割机及无人机打药扇叶刮断户线；城区老旧小区则呈现光衰/主干老化缓慢爬升。",
-            "solution": "建立城乡双场景监测与「7天3起关注 / 5起重点 + 连续三期上升」复合预警，只辅助定位与调度，不替代现场确认。",
-        },
-    ]
-    return data
+
+    def _build():
+        ws, settings, as_of_ts, rec, inc, _, _ = _compute(
+            workspace, as_of_key, window_days, watch_threshold, focus_threshold, only_regional_cats
+        )
+        data = build_research_analytics(rec, inc, settings, as_of_ts, truth=ws["truth"])
+        # 附带真实调研背景口径（直接与现场访谈对齐）
+        data["field_survey"] = [
+            {
+                "id": "P1",
+                "title": "现有管厅只看单户 15/30 天，跨户共性完全漏网",
+                "finding": "同一村落或小区内，不同用户隔一两天接连断线，原单户重复标记全为 0，只能靠师傅凭模糊印象事后察觉。",
+                "solution": "以脱敏宽带账号哈希隔离单户刷单，按「区县/乡镇/村小区 + 故障大类」滚动窗口聚合独立跨户事件。",
+            },
+            {
+                "id": "P2",
+                "title": "10010/96480 报障初期无原因 + 线下直联漏报黑洞",
+                "finding": "用户报障时只能说“上不了网”，原因需一线处理后补填或由支撑逐个问师傅；大量农村断线直接找装维未进工单系统。",
+                "solution": "电脑端承接内网导出预处理 Excel 与人工台账双表融合，配套「语音口述/群消息一键通通拆单补录」与缺原因待回访清单。",
+            },
+            {
+                "id": "P3",
+                "title": "内网系统无法直连共享，领导缺乏随时查阅与群转发入口",
+                "finding": "工单在内网管厅里无法直接对接外部工具，且传统静态大表不方便在微信/企微群里转发给区公司领导随时查阅。",
+                "solution": "采用「电脑端导入脱敏预处理表 + 手机端 H5 扫码快报页」双端分工，重点标注隐患与区域频次地图，克制实用、一键转发。",
+            },
+            {
+                "id": "P4",
+                "title": "城乡故障谱系迥异：农村重外力破坏，城区老旧重线路老化",
+                "finding": "乡镇高发修下水道、拆电杆粗暴施工、收割机及无人机打药扇叶刮断户线；城区老旧小区则呈现光衰/主干老化缓慢爬升。",
+                "solution": "建立城乡双场景监测与「7天3起关注 / 5起重点 + 连续三期上升」复合预警，只辅助定位与调度，不替代现场确认。",
+            },
+        ]
+        return data
+
+    return _cached_json_response(key, _build)
 
 
 # ---------------- AI 自由文本实验室 / 口述拆单补录 / DeepSeek 设置 ----------------
@@ -706,6 +945,7 @@ class CommitSupplementReq(BaseModel):
 def api_commit_supplement(req: CommitSupplementReq):
     ws = _load_workspace(req.workspace)
     n = ledger.append_supplement_records(req.workspace, req.items, ws["regions"])
+    _bump_data(req.workspace)
     return {"inserted": n, "workspace": req.workspace}
 
 
@@ -723,6 +963,7 @@ def api_get_ai_config():
 @app.post("/api/ai/config")
 def api_set_ai_config(req: AIConfigReq):
     status = update_ai_config(req.api_key, req.base_url, req.model)
+    _bump_ai()
     ledger.log_audit("global", "更新AI模型配置", f"模型:{status['model']} | 状态:{'已配置Key' if status['configured'] else '未配置'}")
     return status
 
@@ -837,6 +1078,7 @@ def api_import_commit(req: CommitImportReq):
         }
     ]
     ledger.save_local(merged, batches, regions_list, loc["corrections"], loc["split_pairs"])
+    _bump_data("local")
     ledger.log_audit(
         "local",
         "双表导入入库",
@@ -916,6 +1158,7 @@ def api_scan_inbox():
 
     if total_added > 0:
         ledger.save_local(records, batches, loc["regions"], loc["corrections"], loc["split_pairs"])
+        _bump_data("local")
         ledger.log_audit("local", "扫描inbox目录同步", f"新增 {total_added} 条，文件：{', '.join(files_imported)}")
     return {
         "added_rows": total_added,
@@ -945,56 +1188,72 @@ def api_quality_pending(
     watch_threshold: int = 3,
     focus_threshold: int = 5,
 ):
-    ws, settings, as_of_ts, rec, inc, _, _ = _compute(workspace, as_of, window_days, watch_threshold, focus_threshold, True)
-    pend_df = rec[(rec["addr_status"] == "待复核") | (rec["cls_status"] == "待复核")].sort_values("occurred_at", ascending=False).head(120) if not rec.empty else pd.DataFrame()
-    pending_records = [
-        {
-            "record_uid": _s(r.get("record_uid")),
-            "source": _s(r.get("source")),
-            "occurred_at": pd.Timestamp(r["occurred_at"]).strftime("%Y-%m-%d %H:%M") if pd.notna(r.get("occurred_at")) else "",
-            "address_masked": _s(r.get("address_masked")),
-            "region_id": None if pd.isna(r.get("region_id")) else r.get("region_id"),
-            "region_name": _s(r.get("region_name"), "未识别"),
-            "addr_status": _s(r.get("addr_status")),
-            "addr_note": _s(r.get("addr_note")),
-            "reason_raw": _s(r.get("reason_raw"), "—"),
-            "stage_raw": _s(r.get("stage_raw"), "—"),
-            "symptom": _s(r.get("symptom")),
-            "cls_status": _s(r.get("cls_status")),
-            "handler": _s(r.get("handler"), "—"),
+    as_of_key = _resolve_as_of_key(workspace, as_of)
+    key = (
+        "quality_pending",
+        workspace,
+        _data_rev(workspace),
+        0,
+        0,
+        as_of_key,
+        window_days,
+        min(watch_threshold, focus_threshold),
+        focus_threshold,
+    )
+
+    def _build():
+        ws, settings, as_of_ts, rec, inc, _, _ = _compute(workspace, as_of_key, window_days, watch_threshold, focus_threshold, True)
+        pend_df = rec[(rec["addr_status"] == "待复核") | (rec["cls_status"] == "待复核")].sort_values("occurred_at", ascending=False).head(120) if not rec.empty else pd.DataFrame()
+        pending_records = [
+            {
+                "record_uid": _s(r.get("record_uid")),
+                "source": _s(r.get("source")),
+                "occurred_at": pd.Timestamp(r["occurred_at"]).strftime("%Y-%m-%d %H:%M") if pd.notna(r.get("occurred_at")) else "",
+                "address_masked": _s(r.get("address_masked")),
+                "region_id": None if pd.isna(r.get("region_id")) else r.get("region_id"),
+                "region_name": _s(r.get("region_name"), "未识别"),
+                "addr_status": _s(r.get("addr_status")),
+                "addr_note": _s(r.get("addr_note")),
+                "reason_raw": _s(r.get("reason_raw"), "—"),
+                "stage_raw": _s(r.get("stage_raw"), "—"),
+                "symptom": _s(r.get("symptom")),
+                "cls_status": _s(r.get("cls_status")),
+                "handler": _s(r.get("handler"), "—"),
+            }
+            for r in pend_df.to_dict(orient="records")
+        ]
+
+        dup_groups = []
+        if not rec.empty and rec["dup_pending"].any():
+            for iid, g in rec[rec["dup_pending"]].groupby("incident_id"):
+                dup_groups.append(
+                    {
+                        "incident_id": _s(iid),
+                        "region_name": _s(g["region_name"].iloc[0], "—"),
+                        "symptom": _s(g["symptom"].iloc[0], "—"),
+                        "records": [
+                            {
+                                "record_uid": _s(r.get("record_uid")),
+                                "source": _s(r.get("source")),
+                                "occurred_at": pd.Timestamp(r["occurred_at"]).strftime("%Y-%m-%d %H:%M") if pd.notna(r.get("occurred_at")) else "",
+                                "user_key": _s(r.get("user_key"), "—"),
+                                "address_masked": _s(r.get("address_masked")),
+                                "reason_raw": _s(r.get("reason_raw"), "—"),
+                                "handler": _s(r.get("handler"), "—"),
+                            }
+                            for r in g.to_dict(orient="records")
+                        ],
+                    }
+                )
+
+        return {
+            "pending_records": pending_records,
+            "dup_groups": dup_groups,
+            "split_pairs": [list(p) for p in sorted(ws["split_pairs"])],
+            "regions": ws["regions"],
         }
-        for r in pend_df.to_dict(orient="records")
-    ]
 
-    dup_groups = []
-    if not rec.empty and rec["dup_pending"].any():
-        for iid, g in rec[rec["dup_pending"]].groupby("incident_id"):
-            dup_groups.append(
-                {
-                    "incident_id": _s(iid),
-                    "region_name": _s(g["region_name"].iloc[0], "—"),
-                    "symptom": _s(g["symptom"].iloc[0], "—"),
-                    "records": [
-                        {
-                            "record_uid": _s(r.get("record_uid")),
-                            "source": _s(r.get("source")),
-                            "occurred_at": pd.Timestamp(r["occurred_at"]).strftime("%Y-%m-%d %H:%M") if pd.notna(r.get("occurred_at")) else "",
-                            "user_key": _s(r.get("user_key"), "—"),
-                            "address_masked": _s(r.get("address_masked")),
-                            "reason_raw": _s(r.get("reason_raw"), "—"),
-                            "handler": _s(r.get("handler"), "—"),
-                        }
-                        for r in g.to_dict(orient="records")
-                    ],
-                }
-            )
-
-    return {
-        "pending_records": pending_records,
-        "dup_groups": dup_groups,
-        "split_pairs": [list(p) for p in sorted(ws["split_pairs"])],
-        "regions": ws["regions"],
-    }
+    return _cached_json_response(key, _build)
 
 
 class CorrectRecordReq(BaseModel):
@@ -1018,6 +1277,7 @@ def api_quality_correct(req: CorrectRecordReq):
         entry["cause"] = req.cause
     corr[req.record_uid] = entry
     ledger.save_overrides(req.workspace, corr, ov["split_pairs"], ov["extra_records"])
+    _bump_data(req.workspace)
     ledger.log_audit(req.workspace, "人工校正工单", f"{req.record_uid} -> {entry}")
     return {"ok": True, "correction": entry}
 
@@ -1036,6 +1296,7 @@ def api_split_pair(req: PairReq):
         for j in range(i + 1, len(uids)):
             splits.add((uids[i], uids[j]))
     ledger.save_overrides(req.workspace, ov["corrections"], splits, ov["extra_records"])
+    _bump_data(req.workspace)
     ledger.log_audit(req.workspace, "拆分跨表疑似重复", " / ".join(uids))
     return {"ok": True, "split_count": len(splits)}
 
@@ -1047,6 +1308,7 @@ def api_restore_pair(req: PairReq):
     pair = tuple(sorted(req.uids[:2]))
     splits.discard(pair)
     ledger.save_overrides(req.workspace, ov["corrections"], splits, ov["extra_records"])
+    _bump_data(req.workspace)
     ledger.log_audit(req.workspace, "恢复跨表重复合并", " / ".join(pair))
     return {"ok": True, "split_count": len(splits)}
 
@@ -1067,12 +1329,15 @@ def api_upsert_region(req: UpsertRegionReq):
         regions = ledger.upsert_region(req.county, req.town, req.region_name, req.grid, req.scene_type, alias_list)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+    _bump_data("local")
     return {"ok": True, "count": len(regions), "regions": regions}
 
 
 @app.post("/api/workspace/reset")
 def api_reset_workspace(workspace: str = "demo"):
     ledger.reset_workspace(workspace)
+    _bump_data(workspace)
+    _bump_disp(workspace)
     return {"ok": True, "workspace": workspace}
 
 
@@ -1216,7 +1481,7 @@ def mobile_page():
 
 
 # ---------------- 静态前端挂载 ----------------
-for sub in ("styles", "js", "vendor"):
+for sub in ("styles", "js"):
     sub_dir = FRONTEND_DIR / sub
     if sub_dir.exists():
         app.mount(f"/{sub}", StaticFiles(directory=str(sub_dir)), name=sub)
@@ -1228,3 +1493,16 @@ def index():
     if idx.exists():
         return FileResponse(idx)
     return JSONResponse({"message": "Frontend not built yet."})
+
+
+def _prewarm_default_views() -> None:
+    """服务启动后后台预热默认工作区核心接口缓存，首屏打开即毫秒级直出。"""
+    try:
+        for ws_id in ("demo", "daying"):
+            _bootstrap_impl(ws_id)
+            _dashboard_impl(ws_id, None, 7, 3, 5, True)
+        api_analytics("demo", None, 7, 3, 5, True)
+        api_research("demo", None, 7, 3, 5, True)
+        api_quality_pending("demo", None, 7, 3, 5)
+    except Exception:
+        pass

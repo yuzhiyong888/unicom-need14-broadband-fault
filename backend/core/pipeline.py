@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from typing import Any
 
 import pandas as pd
 
@@ -47,24 +48,36 @@ def enrich(
     if df.empty:
         return df
 
+    uid_fallback = df["source"].astype(str) + ":" + df["batch_id"].astype(str) + ":" + df["raw_row"].astype(str)
     if "record_uid" not in df.columns:
-        df["record_uid"] = (
-            df["source"].astype(str) + ":" + df["batch_id"].astype(str) + ":" + df["raw_row"].astype(str)
-        )
+        df["record_uid"] = uid_fallback
+    else:
+        missing_uid = df["record_uid"].isna() | (df["record_uid"].astype(str).str.strip().isin(["", "nan", "None"]))
+        df.loc[missing_uid, "record_uid"] = uid_fallback.loc[missing_uid]
+        df["record_uid"] = df["record_uid"].astype(str)
     if "user_hash" not in df.columns:
         df["user_hash"] = df["user_key"]
 
     assigned = df["assigned_region"].tolist() if "assigned_region" in df.columns else [None] * len(df)
-    addr_res = [extract_region(a, regs) for a in df["address_raw"].fillna("")]
+    addr_cache: dict[str, Any] = {}
+    addr_res = []
+    for a in df["address_raw"].fillna("").tolist():
+        res = addr_cache.get(a)
+        if res is None:
+            res = extract_region(a, regs)
+            addr_cache[a] = res
+        addr_res.append(res)
 
     region_ids = []
     addr_statuses = []
     addr_methods = []
     addr_notes = []
     addr_confs = []
+    reg_id_set = {r["region_id"] for r in regs}
     for preset_rid, ar in zip(assigned, addr_res):
-        if preset_rid and region_info(preset_rid, regs):
-            region_ids.append(preset_rid)
+        preset_str = str(preset_rid).strip() if pd.notna(preset_rid) else ""
+        if preset_str and preset_str in reg_id_set:
+            region_ids.append(preset_str)
             addr_statuses.append("已识别")
             addr_methods.append("已登记映射")
             addr_notes.append("")
@@ -92,7 +105,15 @@ def enrich(
 
     reasons = df["reason_raw"].fillna("").astype(str).tolist()
     stages = df["stage_raw"].fillna("").astype(str).tolist() if "stage_raw" in df.columns else [""] * len(df)
-    cls = [classify(r, s) for r, s in zip(reasons, stages)]
+    cls_cache: dict[tuple[str, str], Any] = {}
+    cls = []
+    for r, s in zip(reasons, stages):
+        key = (r, s)
+        c = cls_cache.get(key)
+        if c is None:
+            c = classify(r, s)
+            cls_cache[key] = c
+        cls.append(c)
     df["symptom"] = [c.symptom for c in cls]
     df["location"] = [c.location for c in cls]
     df["cause"] = [c.cause for c in cls]
@@ -158,56 +179,72 @@ def build_incidents(df: pd.DataFrame, settings: Settings, split_pairs: set | Non
     df.loc[dup[dup].index, "exact_dup"] = True
 
     valid_mask = (~df["exact_dup"]) & (~df["is_excluded"]) & df["region_id"].notna() & df["occurred_at"].notna()
-    work = df[valid_mask].copy()
-    work["occ_day"] = work["occurred_at"].dt.normalize()
-    idx = list(work.index)
+    work = df.loc[valid_mask].sort_values("occurred_at", kind="mergesort")
+    idx = work.index.tolist()
     parent = {i: i for i in idx}
     link_type = {i: "" for i in idx}
-    cross_tol = pd.Timedelta(days=settings.dup_days)
-    same_user_tol = pd.Timedelta(days=settings.window_days)
+    cross_tol_days = int(settings.dup_days)
+    same_user_tol_days = int(settings.window_days)
+
+    occ_day_ints = (work["occurred_at"].dt.normalize().astype("int64") // 86_400_000_000_000).tolist()
+    rids = work["region_id"].tolist()
+    uids = work["record_uid"].astype(str).tolist()
+    uhs = work["user_hash"].tolist() if "user_hash" in work.columns else [None] * len(idx)
+    uks = work["user_key"].tolist() if "user_key" in work.columns else [None] * len(idx)
+    syms = work["symptom"].tolist()
+    srcs = work["source"].tolist()
+    stgs = work["stage_raw"].fillna("").astype(str).tolist() if "stage_raw" in work.columns else [""] * len(idx)
+
+    # 按片区预先分桶（已按 occurred_at 升序），避免 pandas groupby + itertuples 开销
+    by_region: dict[Any, list[tuple]] = {}
+    for i_idx, rid, day_i, uid, uh, uk, sym, src, stg in zip(idx, rids, occ_day_ints, uids, uhs, uks, syms, srcs, stgs):
+        u_eff = uh if pd.notna(uh) and uh != "" else (uk if pd.notna(uk) and uk != "" else None)
+        by_region.setdefault(rid, []).append(
+            (i_idx, day_i, uid, str(u_eff) if u_eff is not None else None, sym, src, "未进工单系统" in stg, "未知" in str(sym))
+        )
 
     matched_cross: set[int] = set()
-    for _, g in work.groupby("region_id"):
-        g = g.sort_values("occurred_at")
-        rows = list(g.itertuples())
-        for a in range(len(rows)):
-            ra = rows[a]
-            ua = getattr(ra, "user_hash", None) or getattr(ra, "user_key", None)
-            for b in range(a + 1, len(rows)):
-                rb = rows[b]
-                if rb.occ_day - ra.occ_day > same_user_tol:
+    has_splits = bool(split_pairs)
+    for rows in by_region.values():
+        n_rows = len(rows)
+        for a in range(n_rows):
+            ia, da, uida, ua, syma, srca, offa, unka = rows[a]
+            for b in range(a + 1, n_rows):
+                ib, db, uidb, ub, symb, srcb, offb, unkb = rows[b]
+                day_diff = db - da
+                if day_diff > same_user_tol_days:
                     break
-                pair = tuple(sorted((ra.record_uid, rb.record_uid)))
-                if pair in split_pairs:
-                    continue
-                ub = getattr(rb, "user_hash", None) or getattr(rb, "user_key", None)
-                same_user = pd.notna(ua) and pd.notna(ub) and str(ua) == str(ub) and ra.symptom == rb.symptom
-                if same_user:
-                    pa, pb = _uf_find(parent, ra.Index), _uf_find(parent, rb.Index)
+                if has_splits:
+                    pair = (uida, uidb) if uida <= uidb else (uidb, uida)
+                    if pair in split_pairs:
+                        continue
+                if ua is not None and ub is not None and ua == ub and syma == symb:
+                    pa, pb = _uf_find(parent, ia), _uf_find(parent, ib)
                     if pa != pb:
                         parent[pb] = pa
-                    link_type[ra.Index] = link_type[ra.Index] or "同账号窗口合并"
-                    link_type[rb.Index] = link_type[rb.Index] or "同账号窗口合并"
+                    if not link_type[ia]:
+                        link_type[ia] = "同账号窗口合并"
+                    if not link_type[ib]:
+                        link_type[ib] = "同账号窗口合并"
                     continue
 
-                explicit_offline = "未进工单系统" in str(getattr(ra, "stage_raw", "")) or "未进工单系统" in str(
-                    getattr(rb, "stage_raw", "")
-                )
-                cross_no_acct = (
-                    (not explicit_offline)
-                    and ra.source != rb.source
-                    and (rb.occ_day - ra.occ_day <= cross_tol)
-                    and (pd.isna(ua) or pd.isna(ub))
-                    and (ra.Index not in matched_cross and rb.Index not in matched_cross)
-                    and (ra.symptom == rb.symptom or "未知" in str(ra.symptom) or "未知" in str(rb.symptom))
-                )
-                if cross_no_acct:
-                    pa, pb = _uf_find(parent, ra.Index), _uf_find(parent, rb.Index)
+                if (
+                    (not offa and not offb)
+                    and srca != srcb
+                    and day_diff <= cross_tol_days
+                    and (ua is None or ub is None)
+                    and (ia not in matched_cross and ib not in matched_cross)
+                    and (syma == symb or unka or unkb)
+                ):
+                    pa, pb = _uf_find(parent, ia), _uf_find(parent, ib)
                     if pa != pb:
                         parent[pb] = pa
-                    matched_cross.update([ra.Index, rb.Index])
-                    link_type[ra.Index] = link_type[ra.Index] or "跨表疑似重复"
-                    link_type[rb.Index] = link_type[rb.Index] or "跨表疑似重复"
+                    matched_cross.add(ia)
+                    matched_cross.add(ib)
+                    if not link_type[ia]:
+                        link_type[ia] = "跨表疑似重复"
+                    if not link_type[ib]:
+                        link_type[ib] = "跨表疑似重复"
 
     roots = {i: _uf_find(parent, i) for i in idx}
     root_ids = {r: f"E{n + 1:05d}" for n, r in enumerate(sorted(set(roots.values())))}
@@ -221,43 +258,144 @@ def build_incidents(df: pd.DataFrame, settings: Settings, split_pairs: set | Non
 def incidents_table(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty or "incident_id" not in df.columns:
         return pd.DataFrame()
-    d = df[df["incident_id"].notna()].copy()
+    d = df[df["incident_id"].notna()]
     if d.empty:
         return pd.DataFrame()
 
-    def first_known(s):
-        k = [x for x in s if x and "未知" not in str(x) and x != "待现场核实" and pd.notna(x)]
-        return k[0] if k else (next((x for x in s if pd.notna(x) and x), "未知(待复核)"))
+    def _is_known(v: Any) -> bool:
+        if v is None or pd.isna(v):
+            return False
+        s = str(v)
+        return bool(s) and ("未知" not in s) and (s != "待现场核实")
 
-    agg = (
-        d.groupby("incident_id")
-        .agg(
-            occurred_at=("occurred_at", "min"),
-            region_id=("region_id", "first"),
-            region_name=("region_name", "first"),
-            county=("county", "first"),
-            town=("town", "first"),
-            grid=("grid", "first"),
-            scene_type=("scene_type", "first"),
-            scene_label=("scene_label", "first"),
-            splitter_tag=("splitter_tag", lambda s: next((x for x in s if x), "")),
-            symptom=("symptom", first_known),
-            location=("location", first_known),
-            cause=("cause", first_known),
-            is_regional_cand=("is_regional_cand", "any"),
-            sources=("source", lambda s: "+".join(sorted(set(str(x) for x in s)))),
-            n_records=("record_uid", "count"),
-            handlers=("handler", lambda s: "、".join(sorted({str(x) for x in s if pd.notna(x) and str(x).strip()}))),
-            user_key=("user_key", lambda s: next((x for x in s if pd.notna(x)), None)),
-            user_hash=("user_hash", lambda s: next((x for x in s if pd.notna(x)), None)),
-            rep_15_any=("rep_15", lambda s: int(pd.to_numeric(s, errors="coerce").fillna(0).max() > 0)),
-            rep_30_any=("rep_30", lambda s: int(pd.to_numeric(s, errors="coerce").fillna(0).max() > 0)),
-            pending=("dup_pending", "any"),
+    rep15_num = pd.to_numeric(d["rep_15"], errors="coerce").fillna(0).tolist() if "rep_15" in d.columns else [0] * len(d)
+    rep30_num = pd.to_numeric(d["rep_30"], errors="coerce").fillna(0).tolist() if "rep_30" in d.columns else [0] * len(d)
+
+    buckets: dict[str, dict[str, Any]] = {}
+    for (
+        iid, occ, rid, rname, county, town, grid, stype, slabel,
+        sp_tag, sym, loc, cause, is_reg, src, hdl, uk, uh, r15, r30, pend
+    ) in zip(
+        d["incident_id"].tolist(),
+        d["occurred_at"].tolist(),
+        d["region_id"].tolist(),
+        d["region_name"].tolist(),
+        d["county"].tolist(),
+        d["town"].tolist(),
+        d["grid"].tolist(),
+        d["scene_type"].tolist(),
+        d["scene_label"].tolist(),
+        d["splitter_tag"].tolist(),
+        d["symptom"].tolist(),
+        d["location"].tolist(),
+        d["cause"].tolist(),
+        d["is_regional_cand"].tolist(),
+        d["source"].tolist(),
+        d["handler"].tolist(),
+        d["user_key"].tolist(),
+        d["user_hash"].tolist(),
+        rep15_num,
+        rep30_num,
+        d["dup_pending"].tolist(),
+    ):
+        b = buckets.get(iid)
+        if b is None:
+            b = {
+                "incident_id": iid,
+                "occurred_at": occ,
+                "region_id": rid,
+                "region_name": rname,
+                "county": county,
+                "town": town,
+                "grid": grid,
+                "scene_type": stype,
+                "scene_label": slabel,
+                "splitter_tag": sp_tag if sp_tag else "",
+                "symptom": sym if _is_known(sym) else None,
+                "symptom_fb": sym if (pd.notna(sym) and sym) else None,
+                "location": loc if _is_known(loc) else None,
+                "location_fb": loc if (pd.notna(loc) and loc) else None,
+                "cause": cause if _is_known(cause) else None,
+                "cause_fb": cause if (pd.notna(cause) and cause) else None,
+                "is_regional_cand": bool(is_reg),
+                "sources_set": {str(src)},
+                "n_records": 1,
+                "handlers_set": {str(hdl)} if (pd.notna(hdl) and str(hdl).strip()) else set(),
+                "user_key": uk if pd.notna(uk) else None,
+                "user_hash": uh if pd.notna(uh) else None,
+                "rep_15_any": 1 if r15 > 0 else 0,
+                "rep_30_any": 1 if r30 > 0 else 0,
+                "pending": bool(pend),
+            }
+            buckets[iid] = b
+        else:
+            if occ < b["occurred_at"]:
+                b["occurred_at"] = occ
+            if not b["splitter_tag"] and sp_tag:
+                b["splitter_tag"] = sp_tag
+            if b["symptom"] is None and _is_known(sym):
+                b["symptom"] = sym
+            elif b["symptom_fb"] is None and pd.notna(sym) and sym:
+                b["symptom_fb"] = sym
+            if b["location"] is None and _is_known(loc):
+                b["location"] = loc
+            elif b["location_fb"] is None and pd.notna(loc) and loc:
+                b["location_fb"] = loc
+            if b["cause"] is None and _is_known(cause):
+                b["cause"] = cause
+            elif b["cause_fb"] is None and pd.notna(cause) and cause:
+                b["cause_fb"] = cause
+            if is_reg:
+                b["is_regional_cand"] = True
+            b["sources_set"].add(str(src))
+            b["n_records"] += 1
+            if pd.notna(hdl) and str(hdl).strip():
+                b["handlers_set"].add(str(hdl))
+            if b["user_key"] is None and pd.notna(uk):
+                b["user_key"] = uk
+            if b["user_hash"] is None and pd.notna(uh):
+                b["user_hash"] = uh
+            if r15 > 0:
+                b["rep_15_any"] = 1
+            if r30 > 0:
+                b["rep_30_any"] = 1
+            if pend:
+                b["pending"] = True
+
+    out_rows = []
+    for iid in sorted(buckets):
+        b = buckets[iid]
+        sym_final = b["symptom"] if b["symptom"] is not None else (b["symptom_fb"] or "未知(待复核)")
+        loc_final = b["location"] if b["location"] is not None else (b["location_fb"] or "未知(待复核)")
+        cause_final = b["cause"] if b["cause"] is not None else (b["cause_fb"] or "未知(待复核)")
+        out_rows.append(
+            {
+                "incident_id": iid,
+                "occurred_at": b["occurred_at"],
+                "region_id": b["region_id"],
+                "region_name": b["region_name"],
+                "county": b["county"],
+                "town": b["town"],
+                "grid": b["grid"],
+                "scene_type": b["scene_type"],
+                "scene_label": b["scene_label"],
+                "splitter_tag": b["splitter_tag"],
+                "symptom": sym_final,
+                "location": loc_final,
+                "cause": cause_final,
+                "is_regional_cand": b["is_regional_cand"],
+                "sources": "+".join(sorted(b["sources_set"])),
+                "n_records": b["n_records"],
+                "handlers": "、".join(sorted(b["handlers_set"])),
+                "user_key": b["user_key"],
+                "user_hash": b["user_hash"],
+                "rep_15_any": b["rep_15_any"],
+                "rep_30_any": b["rep_30_any"],
+                "pending": b["pending"],
+                "fault_group": sym_final,
+            }
         )
-        .reset_index()
-    )
-    agg["fault_group"] = agg["symptom"]
-    return agg
+    return pd.DataFrame(out_rows)
 
 
 def level_of(n_window: int, n_early: int, is_reg_cand: bool, s: Settings) -> str:
@@ -406,50 +544,82 @@ def alert_history(inc: pd.DataFrame, s: Settings, start: pd.Timestamp, end: pd.T
         return pd.DataFrame()
 
     days = pd.date_range(pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize(), freq="D")
-    open_alerts: dict = {}
+    if len(days) == 0:
+        return pd.DataFrame()
+
+    # 预计算每日纳秒边界，采用双指针滑动窗口，时间复杂度 O(G*D + N)，替代逐日 groupby
+    day_strs = [d.strftime("%Y-%m-%d") for d in days]
+    as_of_ns_list = [(d + pd.Timedelta(hours=23, minutes=59, seconds=59)).value for d in days]
+    win_ns = pd.Timedelta(days=s.window_days).value
+    early_ns = pd.Timedelta(days=s.early_days).value
+
+    sorted_inc = work_inc.sort_values("occurred_at", kind="mergesort")
+    groups: dict[tuple[str, str], tuple[str, str, list[int], list[str]]] = {}
+    for rid, fg, county, rname, ts in zip(
+        sorted_inc["region_id"].tolist(),
+        sorted_inc["fault_group"].tolist(),
+        sorted_inc["county"].tolist(),
+        sorted_inc["region_name"].tolist(),
+        sorted_inc["occurred_at"].tolist(),
+    ):
+        key = (rid, fg)
+        g = groups.get(key)
+        ts_val = pd.Timestamp(ts).value
+        ts_day = pd.Timestamp(ts).strftime("%Y-%m-%d")
+        if g is None:
+            groups[key] = (county, rname, [ts_val], [ts_day])
+        else:
+            g[2].append(ts_val)
+            g[3].append(ts_day)
+
     closed = []
-    for d in days:
-        as_of = d + pd.Timedelta(hours=23, minutes=59, seconds=59)
-        ws = as_of - pd.Timedelta(days=s.window_days)
-        es = as_of - pd.Timedelta(days=s.early_days)
-        w = work_inc[(work_inc["occurred_at"] > ws) & (work_inc["occurred_at"] <= as_of)]
-        active = set()
-        for (rid, fg), g in w.groupby(["region_id", "fault_group"]):
-            lv = level_of(len(g), int((g["occurred_at"] > es).sum()), True, s)
-            if lv in ("关注", "重点预警"):
-                key = (rid, fg)
-                active.add(key)
-                a = open_alerts.get(key)
-                if a is None:
-                    open_alerts[key] = {
+    for (rid, fg), (county, rname, ts_vals, ts_days) in groups.items():
+        n_ts = len(ts_vals)
+        hi = lo_w = lo_e = 0
+        cur: dict[str, Any] | None = None
+        for d_str, as_of_ns in zip(day_strs, as_of_ns_list):
+            ws_ns = as_of_ns - win_ns
+            es_ns = as_of_ns - early_ns
+            while hi < n_ts and ts_vals[hi] <= as_of_ns:
+                hi += 1
+            while lo_w < hi and ts_vals[lo_w] <= ws_ns:
+                lo_w += 1
+            while lo_e < hi and ts_vals[lo_e] <= es_ns:
+                lo_e += 1
+            n_w = hi - lo_w
+            if n_w >= s.watch_threshold:
+                lv = "重点预警" if n_w >= s.focus_threshold else "关注"
+                if cur is None:
+                    cur = {
                         "region_id": rid,
-                        "区县": g["county"].iloc[0],
-                        "小区/村": g["region_name"].iloc[0],
+                        "区县": county,
+                        "小区/村": rname,
                         "故障类别": fg,
-                        "首起故障日期": g["occurred_at"].min().strftime("%Y-%m-%d"),
-                        "首次关注日期": d.strftime("%Y-%m-%d") if lv == "关注" else None,
-                        "正式预警日期": d.strftime("%Y-%m-%d") if lv == "重点预警" else None,
-                        "首次触发": d.strftime("%Y-%m-%d"),
-                        "触发时事件数": int(len(g)),
+                        "首起故障日期": ts_days[lo_w],
+                        "首次关注日期": d_str if lv == "关注" else None,
+                        "正式预警日期": d_str if lv == "重点预警" else None,
+                        "首次触发": d_str,
+                        "触发时事件数": n_w,
                         "最高级别": lv,
-                        "峰值事件数": int(len(g)),
-                        "最近更新": d.strftime("%Y-%m-%d"),
+                        "峰值事件数": n_w,
+                        "最近更新": d_str,
                     }
                 else:
-                    a["最近更新"] = d.strftime("%Y-%m-%d")
-                    a["峰值事件数"] = max(a["峰值事件数"], int(len(g)))
-                    if lv == "重点预警" and a["正式预警日期"] is None:
-                        a["正式预警日期"] = d.strftime("%Y-%m-%d")
-                    if LEVEL_RANK[lv] > LEVEL_RANK[a["最高级别"]]:
-                        a["最高级别"] = lv
-        for key in list(open_alerts):
-            if key not in active:
-                a = open_alerts.pop(key)
-                a["状态"] = "已解除"
-                closed.append(a)
-    for a in open_alerts.values():
-        a["状态"] = "持续中"
-        closed.append(a)
+                    cur["最近更新"] = d_str
+                    if n_w > cur["峰值事件数"]:
+                        cur["峰值事件数"] = n_w
+                    if lv == "重点预警" and cur["正式预警日期"] is None:
+                        cur["正式预警日期"] = d_str
+                    if LEVEL_RANK[lv] > LEVEL_RANK[cur["最高级别"]]:
+                        cur["最高级别"] = lv
+            elif cur is not None:
+                cur["状态"] = "已解除"
+                closed.append(cur)
+                cur = None
+        if cur is not None:
+            cur["状态"] = "持续中"
+            closed.append(cur)
+
     if not closed:
         return pd.DataFrame()
     return pd.DataFrame(closed).sort_values("首次触发", ascending=False).reset_index(drop=True)
@@ -645,20 +815,20 @@ def build_research_analytics(
         {"stage": "5. 精准锁定区域隐患组合", "count": focus_cnt + watch_cnt, "desc": f"重点预警 {focus_cnt} 组 + 关注 {watch_cnt} 组"},
     ]
 
-    # 灵敏度矩阵：验证为什么“7天5起重点 / 3起关注”最合理
+    # 灵敏度矩阵：验证为什么“7天5起重点 / 3起关注”最合理（单次按窗口聚合计数，避免重复 16 次完整 summarize）
     matrix = []
+    inc_cand = inc[inc["is_regional_cand"]] if (not inc.empty and s.only_regional_cats) else inc
     for wd in (3, 7, 15, 30):
+        if not inc_cand.empty:
+            w_sub = inc_cand[(inc_cand["occurred_at"] > end - pd.Timedelta(days=wd)) & (inc_cand["occurred_at"] <= end)]
+            counts = w_sub.groupby(["region_id", "fault_group"]).size().tolist() if not w_sub.empty else []
+        else:
+            counts = []
         row_cells = []
         for th in (3, 4, 5, 6):
-            st_sim = Settings(
-                window_days=wd,
-                watch_threshold=min(3, th),
-                focus_threshold=th,
-                only_regional_cats=s.only_regional_cats,
-            )
-            sm = summarize(inc, rec, st_sim, end)
-            f_n = int((sm["预警级别"] == "重点预警").sum()) if not sm.empty else 0
-            w_n = int((sm["预警级别"] == "关注").sum()) if not sm.empty else 0
+            watch_eff = min(3, th)
+            f_n = sum(1 for c in counts if c >= th)
+            w_n = sum(1 for c in counts if watch_eff <= c < th)
             is_recommended = wd == 7 and th == 5
             is_current = wd == s.window_days and th == s.focus_threshold
             row_cells.append(
