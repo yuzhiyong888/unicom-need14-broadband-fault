@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f6fa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>宽带区域预警 · 移动演示</title>
+<style>
+:root{color-scheme:light;--blue:#0064d6;--ink:#102741;--muted:#506780;--line:#dee6ef;--bg:#f3f6fa;--red:#ce302e;--gold:#a95a00;--edge:16px;--safe:env(safe-area-inset-bottom,0px);--base:15px;--small:13px;--large:20px;--curve:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#e3ebf4;color:var(--ink);font:var(--base)/1.5 "PingFang SC","Noto Sans SC","Source Han Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;-webkit-text-size-adjust:100%;scrollbar-color:#a5b6cb var(--bg);scrollbar-width:thin}
+h1,h2,h3,b,strong{font-weight:650;line-height:1.35}
+h1,h2,h3,p,ol,ul,figure,fieldset{margin:0;padding:0}
+h1{font-size:var(--large);letter-spacing:-.025em}h2{font-size:17px}h3{font-size:var(--base)}
+p{overflow-wrap:anywhere}
+::selection{background:#c8e4ff}
+button,select,input,textarea{font:inherit;letter-spacing:inherit;color:inherit;outline-offset:2px;caret-color:var(--blue);border:0;background:none;border-radius:0;margin:0;padding:0;min-width:0}
+button,select{cursor:pointer;touch-action:manipulation}
+button:not(:disabled):active{opacity:.68}button:disabled{opacity:.48;cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #2387f2;border-radius:9px}
+svg{display:block;flex-shrink:0}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.85}
+[hidden]{display:none!important}
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:8px}.grow{flex:1;min-width:0}.text-left{text-align:left}.w-full{width:100%}
+.line,.between,.label,.plain,.pill,.navbtn,.ico,.head,.brand,.tag{display:flex;align-items:center}
+.between{justify-content:space-between;gap:8px}
+.line{gap:8px}
+.mini,.muted,.meta,.label,.tag{font-size:var(--small)}
+.muted,.meta{color:var(--muted)}
+.plain{justify-content:center;gap:4px;color:var(--blue);font-weight:550;min-height:44px}
+.plain .i,.label .i,.pill .i,.mini .i{width:16px;height:16px}
+.shell{position:relative;max-width:520px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--bg);padding:env(safe-area-inset-top,0px) var(--edge) calc(88px + var(--safe));box-shadow:0 0 60px #1239660e}
+.head{min-height:64px;gap:8px}
+.brand{gap:8px;flex:1;white-space:nowrap}
+.brand>svg{border-radius:11px;box-shadow:0 3px 8px #0560c51f}
+#sample{gap:4px;min-height:44px;color:#3d5774;font-weight:550}
+#sample .i{width:15px;height:15px}
+.ico{width:40px;height:44px;justify-content:center;color:var(--blue)}
+.ico svg.i{width:22px;height:22px}
+#share{margin-right:-6px}
+#period{display:flex;align-items:center;padding:4px;gap:4px;background:#e5ebf2;border-radius:13px;margin-bottom:12px}
+#period button{flex:1;height:34px;position:relative;font-size:14px;color:#435b76;font-weight:500}
+#period button:before{content:"";position:absolute;inset:-5px 0}
+#period button[aria-pressed=true]{background:#fff;border-radius:10px;color:#005fcf;font-weight:650;box-shadow:0 1px 5px #143c6620}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--curve);margin-bottom:12px;box-shadow:0 2px 5px #21497604;overflow:hidden}
+.pad{padding:16px}
+.cardhead{min-height:52px;padding:4px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cardhead>.plain{margin-right:-4px}
+.cardhead .muted{font-size:var(--small)}
+.kpi{border:none;box-shadow:0 3px 12px #103b6a0a,0 0 0 1px #dfe7f1}
+.hero{position:relative;padding:16px 20px 16px;color:white;overflow:hidden;background:radial-gradient(ellipse at 96% 5%,#1786e9 0%,transparent 68%),linear-gradient(125deg,#0259c0,#0071e3)}
+.hero h2{font-size:var(--base);color:#fff;font-weight:550}
+.hero .stamp{font-size:var(--small);color:#fff;display:flex;align-items:center;gap:5px}
+.hero .stamp svg{width:15px;height:15px}
+.huge{display:flex;align-items:baseline;gap:6px;line-height:1.1;margin:6px 0}
+.huge strong{font:700 44px/1.1 "Segoe UI","PingFang SC","Noto Sans SC",sans-serif;letter-spacing:-.036em}
+.hero .shift{font-size:var(--small);display:flex;align-items:center;gap:4px;font-weight:500}
+.shift b{font-size:var(--base)}
+.hero .miniChart{position:absolute;width:44%;right:16px;bottom:8px;height:80px}
+.miniChart svg{height:100%;width:100%}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 0 14px}
+.metrics button{display:grid;justify-items:center;gap:4px}
+.metrics button+button{border-left:1px solid #e1e8f1}
+.label{color:#425975;gap:5px;font-weight:500;justify-content:center}
+.metrics strong{font-size:24px;line-height:1.1}
+.metrics strong span{margin-left:4px;font-size:var(--small);font-weight:500}
+.dot{display:inline-block;flex:0 0 7px;height:7px;width:7px;border-radius:100%;background:var(--dot)}
+.l3{--dot:#e53935;--txt:var(--red);--light:#fff0ef;--ring:#ee42382e}
+.l2{--dot:#f49a0a;--txt:var(--gold);--light:#fff3db;--ring:#ffae172e}
+.l1{--dot:#1a7ae3;--txt:#005fb8;--light:#e9f4ff;--ring:#2c8bda22}
+.l0{--dot:#8e9fb3;--txt:#486078;--light:#edf2f7;--ring:#69819724}
+.hot{color:var(--txt)}
+.select{position:relative;display:flex;align-items:center;gap:4px;min-height:44px;font-size:var(--small);color:#2c536e}
+.select:before{content:"";position:absolute;inset:6px -8px;background:#f0f5fa;border-radius:10px}
+.select>span,.select>svg{position:relative}
+.select select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;z-index:2}
+.select:focus-within{outline:2px solid var(--blue)}
+.select .i{width:15px;height:15px}
+.select:last-child{margin-right:8px}
+.map{position:relative;isolation:isolate;height:clamp(194px,26vh,240px);overflow:hidden;background:#e8f0f6}
+.map>svg{position:absolute;inset:0;width:100%;height:100%}
+.map:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 1px 0 #225d810d,inset 0 -1px 0 #25558310}
+.mark{position:absolute;transform:translate(-50%,-50%);display:flex;justify-content:center;align-items:center;min-width:44px;min-height:44px;z-index:2;isolation:isolate}
+.mark b{display:grid;place-items:center;min-width:36px;height:36px;padding-inline:5px;border:2px solid white;box-shadow:0 0 0 6px var(--ring),0 2px 4px #405c7540;background:var(--dot);color:white;border-radius:30px;font-weight:700;font-size:16px}
+.mark.l2 b,.mark.l1 b,.mark.l0 b{min-width:29px;height:29px;font-size:14px;box-shadow:0 0 0 4px var(--ring),0 1px 4px #405c7533}
+.mark.l0 b{background:#596d84}
+.mark span{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);max-width:116px;line-height:1.55;color:#203852;background:#fffffff5;padding:2px 8px;font-weight:650;font-size:var(--small);border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 6px #12395a21}
+.mark span:empty{display:none}
+.map .mark:nth-of-type(2) span{max-width:128px}
+.mark.l2 b{background:#b35b00}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.map .compass{position:absolute;top:10px;right:12px;display:grid;justify-items:center;color:#4f6983;font-weight:700;font-size:11px}
+.map .compass:after{content:"";width:12px;height:15px;background:linear-gradient(90deg,#435e78 50%,#a2b2c1 50%);clip-path:polygon(0 100%,50% 0,100% 100%,50% 76%)}
+.mapnote{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:4px 12px;flex-wrap:wrap}
+.mapnote .line{gap:12px}
+.mapnote .label,.mapnote .muted{font-size:12px}
+.tag{display:inline-flex;font-weight:600;background:var(--light);color:var(--txt);border-radius:7px;padding:3px 7px;white-space:nowrap;gap:4px}
+.area{display:flex;gap:12px;align-items:center;padding:14px 0;text-align:left;width:100%}
+.area+.area{border-top:1px solid #e8eef5}
+.area .grow b{font-size:16px;overflow-wrap:anywhere}
+.area .muted{margin-top:4px}
+.area .num{font-weight:650;white-space:nowrap}
+.area>.i{width:16px;height:16px;color:#8395a9;margin-left:-8px}
+.area .tiny{width:56px}
+.tiny svg{height:32px;width:100%}
+.rows{padding:0 16px}
+.cardhead+.rows>.area:first-child{padding-top:4px}
+.lines{padding:0 0 8px;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.desc{font-size:var(--small);color:var(--muted);line-height:1.65}
+.search{display:flex;align-items:center;gap:8px;background:#fff;padding:0 12px;border-radius:12px;color:#617a92;height:46px;border:1px solid var(--line);margin-bottom:8px}
+.search input{flex:1;min-width:0;font-size:16px;outline:none}
+.search input::placeholder{color:#566e87}
+.search:focus-within{border-color:var(--blue)}
+.filters{display:flex;gap:4px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.filters button{padding:0 8px;height:40px;white-space:nowrap;border-radius:10px;font-size:var(--small);color:#405b76}
+.filters button[aria-pressed=true]{background:#ddebff;font-weight:650;color:#005cbe}
+.empty{padding:28px 12px;text-align:center;color:#4b6279}
+.empty .plain{margin:8px auto 0}
+.action{min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;background:var(--blue);color:white;font-weight:600;width:100%;padding:8px 12px}
+.action.alt{background:#e9f3ff;color:#005fc4}
+.actions{display:flex;gap:8px;margin:16px 0}
+.bars{display:flex;gap:2px;align-items:end;height:144px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(0deg,transparent,transparent 35px,#e3ebf4 35px,#e3ebf4 36px);margin:20px 0 5px}
+.bars button{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:end;height:100%;color:#3c5876;font-size:var(--small);outline-offset:0}
+.bars button i{min-height:2px;display:block;background:#a7ccf7;border-radius:5px 5px 0 0;width:70%;max-width:28px;margin-top:4px}
+.bars button[aria-pressed=true] i{background:var(--blue)}
+.bars button[aria-pressed=true]{color:var(--blue);font-weight:650}
+.readout{margin-top:12px;padding:12px;background:#f1f6fc;border-radius:12px;color:#315277}
+.summaryrow{padding:14px 0 0}
+.summaryrow .track{height:8px;background:#eaf0f7;border-radius:8px;margin-top:6px;overflow:hidden}
+.track i{display:block;background:var(--blue);height:100%;border-radius:8px}
+.divide{border:0;border-top:1px solid var(--line);margin:16px 0}
+.meta{margin:0 0 12px;line-height:1.6}
+.caption{display:flex;align-items:flex-start;gap:8px;font-size:var(--small);line-height:1.6;color:#536a84;padding:0 4px 8px}
+.caption svg.i{width:16px;height:16px;margin-top:2px}
+#nav{position:fixed;z-index:8;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);background:#fffffffa;backdrop-filter:blur(16px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #dce5ef;padding:6px 8px calc(8px + var(--safe));box-shadow:0 -3px 16px #19314a06}
+.navbtn{justify-content:center;flex-direction:column;min-height:50px;gap:3px;color:#587087;font-size:var(--small);font-weight:500}
+.navbtn svg.i{width:23px;height:23px}
+.navbtn[aria-current=page]{color:var(--blue);font-weight:650}
+.navbtn[aria-current=page] svg.i{stroke-width:2.2;fill:#e3f1ff}
+#sheet{padding:0;border:0;color:var(--ink);border-radius:24px 24px 0 0;background:#fff;width:min(100%,520px);max-width:100%;max-height:88vh;max-height:88dvh;overflow:auto;margin:auto auto 0;overscroll-behavior:contain;box-shadow:0 -10px 40px #04163218}
+#sheet::backdrop{background:#061e3d66;backdrop-filter:blur(3px)}
+body:has(#sheet[open]){overflow:hidden}
+.sheetTop{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:16px 12px 8px 20px}
+.sheetTop:before{position:absolute;top:8px;left:calc(50% - 18px);content:"";width:36px;height:4px;border-radius:50px;background:#d3deea}
+.sheetTop h2{font-size:var(--large)}
+.sheetTop .ico{color:#445b74}
+#sheetBody{padding:0 20px calc(24px + var(--safe))}
+.choice{border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px;width:100%;margin-bottom:12px;text-align:left}
+.choice[aria-pressed=true]{background:#f0f7ff;border-color:#3386dd;color:#0059bc}
+.choice p{margin-top:4px}
+.sheetPlot{width:100%;margin-top:12px}
+.sheetPlot text{font-size:12px;fill:#526b87}
+.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.advice{background:#f0f6fd;border-radius:14px;padding:14px 16px;margin-top:16px;line-height:1.65}
+.advice b{color:#0759a9;display:block;margin-bottom:4px}
+.block{margin:16px 0}
+#brief{white-space:pre-line;line-height:1.8;user-select:text}
+textarea{width:100%;font-size:16px;height:200px;border:1px solid #cedbe8;padding:12px;border-radius:12px;resize:vertical}
+@media(max-width:360px){
+:root{--edge:10px;--large:18px;--small:12px;--curve:16px}
+.head{gap:4px;min-height:58px}.brand{gap:6px}.brand>svg{width:30px;height:30px}
+.cardhead,.mapnote,.hero,.rows,.pad{padding-inline:12px}.filters button{padding-inline:6px}.area{gap:8px}.area .tiny{width:40px}.mapnote .line{gap:8px}.mark span{max-width:96px;padding-inline:6px}.mark b{min-width:32px;height:32px}.map{height:198px}.hero .stamp{font-size:12px}.huge strong{font-size:40px}.area>.i{margin-left:-5px}}
+@media(min-width:600px){.shell{padding-inline:20px}.map{height:248px}#sheet{margin:auto;border-radius:24px}}
+@media(max-height:500px) and (orientation:landscape){.head{min-height:50px}.navbtn{flex-direction:row;gap:6px;min-height:40px}#nav{padding-block:4px}.map{height:208px}}
+@media(prefers-reduced-motion:no-preference){button{transition:color .15s,background-color .15s}#sheet[open]{animation:enter .2s ease-out}@keyframes enter{from{opacity:0;transform:translateY(16px)}}}
+
+.timeRow{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+#period{margin:0;flex:1}
+#sample{border:1px solid #d9e4ee;background:#fff;padding:0 9px;border-radius:12px;min-height:42px;white-space:nowrap;gap:3px;color:#254666}
+#intake{display:flex;align-items:center;justify-content:center;min-height:40px;color:white;background:#0065d7;font-weight:600;font-size:14px;padding:0 12px;gap:5px;border-radius:12px;box-shadow:0 2px 6px #074eab20;white-space:nowrap}
+#intake svg.i{width:17px;height:17px}
+.filePick{display:grid;position:relative;justify-items:center;gap:6px;padding:20px 12px;background:#edf5ff;border:1.5px dashed #6ca9ec;border-radius:16px;color:#005dbf;margin:14px 0;cursor:pointer}
+.filePick.pickedFile{margin:0;display:flex;justify-content:center;padding:9px 12px;gap:8px;border-radius:12px}
+.filePick.pickedFile svg.i{width:19px;height:19px}.filePick.pickedFile b{font-size:15px}.filePick.pickedFile span{display:none}
+#review summary{overflow-wrap:anywhere}
+.filePick b{font-size:17px}.filePick span{color:#405d7e;font-size:13px}
+.filePick svg.i{width:26px;height:26px}
+.filePick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.filePick:focus-within{outline:2px solid var(--blue)}
+.ghost{background:white;color:var(--blue);border:1px solid #bfd5ed}
+.importGuide{margin:16px 0}
+.importGuide p{margin:6px 0;color:#526883;font-size:14px;line-height:1.65}
+.dictEntry,.areaUpload{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.areaUpload{position:relative;color:var(--blue);cursor:pointer;font-weight:550;font-size:14px;min-height:36px}
+.areaUpload svg.i{width:16px;height:16px}
+.areaUpload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.areaUpload:focus-within{outline:2px solid var(--blue)}
+#dictNote{font-size:13px}
+.mapping{border:1px solid var(--line);padding-inline:12px;margin:12px 0;border-radius:12px}
+.mapping summary{font-size:14px;color:#11559b;font-weight:550;cursor:pointer;padding:12px 0}
+.mapping label{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 8px}
+.mapping label span{width:80px;flex-shrink:0}
+.mapping select{width:100%;max-width:100%;min-width:0;background:#f0f4f8;border-radius:8px;padding:7px;color:#1c446e;font-size:16px}
+.auditbox{background:#f1f6fd;color:#1b446e;padding:12px;margin:12px 0;border-radius:12px;line-height:1.6}
+.auditbox>b{font-size:14px}
+.auditgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:10px;font-size:13px;font-weight:400}
+.auditgrid div{display:flex;align-items:center;justify-content:space-between;color:#4b627b}
+.auditgrid b{color:#142f4f;font-size:14px}
+.areaNames{max-height:150px;overflow:auto;font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:8px;word-break:break-word}
+.approve{display:flex;align-items:flex-start;gap:8px;font-size:14px;padding:16px 0}
+.approve input{height:19px;width:19px;accent-color:var(--blue);flex-shrink:0}
+.issue{background:#fff5dd;color:#844800;border-radius:10px;margin:12px 0;padding:11px 12px;font-size:14px;overflow-wrap:anywhere}
+.issue p+p{margin-top:6px}
+#auditWeek{display:flex;width:100%;align-items:center;gap:8px;background:#e5f1ff;color:#0a539f;font-size:13px;text-align:left;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+#auditWeek .i{width:17px;height:17px}
+#auditWeek span{flex:1}
+#auditWeek.incomplete{background:#ffefd4;color:#834700}
+.area .grow b{min-width:0;overflow-wrap:anywhere}
+.area .tag{flex-shrink:0}.choice{overflow-wrap:anywhere}
+@media(max-width:360px){#intake{font-size:13px;gap:4px;padding:0 9px}#sample{padding:0 6px}#share{width:32px}.auditgrid{column-gap:8px}.auditgrid div{display:block}.auditgrid b{margin-left:4px}.timeRow{gap:6px}#period button{font-size:13px}}
+@media(max-width:340px){#intake svg.i{display:none}}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="head">
+ <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><defs><linearGradient id="logo" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#29adff"/><stop offset="1" stop-color="#0053d3"/></linearGradient></defs><rect width="36" height="36" rx="11" fill="url(#logo)"/><g fill="none" stroke="#fff" stroke-width="1.5"><circle cx="18" cy="18" r="12" opacity=".65"/><circle cx="18" cy="18" r="7" opacity=".78"/><path d="M18 18L27 9" stroke-linecap="round"/></g><g fill="white"><circle cx="18" cy="18" r="2.6"/><circle cx="11" cy="18" r="2.2"/><circle cx="24" cy="28" r="1.8"/></g></svg><h1>宽带区域预警</h1></div>
+ <button type="button" id="intake" aria-label="导入 Excel 周表"></button>
+ <button class="ico" id="share" aria-label="生成分享简报"></button>
+</header>
+<div class="timeRow"><button id="sample" class="line mini" aria-label="切换数据来源"></button><div id="period" role="group" aria-label="统计周期"></div></div>
+<button id="auditWeek" hidden></button>
+<main id="view"></main>
+<noscript>请使用允许本地脚本的手机浏览器打开这份离线演示。</noscript>
+<nav id="nav" aria-label="主导航"></nav>
+</div>
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheetTop"><h2 id="sheetTitle"></h2><button id="closeSheet" class="ico" aria-label="关闭"></button></div><div id="sheetBody"></div></dialog>
+
+<script>
+/* Embedded pako inflate 1.0.11
+(The MIT License)
+
+Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+*/
+!function(e){if("object"==typeof exports&&"undefined"!=typeof module)module.exports=e();else if("function"==typeof define&&define.amd)define([],e);else{("undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:this).pako=e()}}(function(){return function r(o,s,f){function l(t,e){if(!s[t]){if(!o[t]){var i="function"==typeof require&&require;if(!e&&i)return i(t,!0);if(d)return d(t,!0);var n=new Error("Cannot find module '"+t+"'");throw n.code="MODULE_NOT_FOUND",n}var a=s[t]={exports:{}};o[t][0].call(a.exports,function(e){return l(o[t][1][e]||e)},a,a.exports,r,o,s,f)}return s[t].exports}for(var d="function"==typeof require&&require,e=0;e<f.length;e++)l(f[e]);return l}({1:[function(e,t,i){"use strict";var n="undefined"!=typeof Uint8Array&&"undefined"!=typeof Uint16Array&&"undefined"!=typeof Int32Array;i.assign=function(e){for(var t,i,n=Array.prototype.slice.call(arguments,1);n.length;){var a=n.shift();if(a){if("object"!=typeof a)throw new TypeError(a+"must be non-object");for(var r in a)t=a,i=r,Object.prototype.hasOwnProperty.call(t,i)&&(e[r]=a[r])}}return e},i.shrinkBuf=function(e,t){return e.length===t?e:e.subarray?e.subarray(0,t):(e.length=t,e)};var a={arraySet:function(e,t,i,n,a){if(t.subarray&&e.subarray)e.set(t.subarray(i,i+n),a);else for(var r=0;r<n;r++)e[a+r]=t[i+r]},flattenChunks:function(e){var t,i,n,a,r,o;for(t=n=0,i=e.length;t<i;t++)n+=e[t].length;for(o=new Uint8Array(n),t=a=0,i=e.length;t<i;t++)r=e[t],o.set(r,a),a+=r.length;return o}},r={arraySet:function(e,t,i,n,a){for(var r=0;r<n;r++)e[a+r]=t[i+r]},flattenChunks:function(e){return[].concat.apply([],e)}};i.setTyped=function(e){e?(i.Buf8=Uint8Array,i.Buf16=Uint16Array,i.Buf32=Int32Array,i.assign(i,a)):(i.Buf8=Array,i.Buf16=Array,i.Buf32=Array,i.assign(i,r))},i.setTyped(n)},{}],2:[function(e,t,i){"use strict";var f=e("./common"),a=!0,r=!0;try{String.fromCharCode.apply(null,[0])}catch(e){a=!1}try{String.fromCharCode.apply(null,new Uint8Array(1))}catch(e){r=!1}for(var l=new f.Buf8(256),n=0;n<256;n++)l[n]=252<=n?6:248<=n?5:240<=n?4:224<=n?3:192<=n?2:1;function d(e,t){if(t<65534&&(e.subarray&&r||!e.subarray&&a))return String.fromCharCode.apply(null,f.shrinkBuf(e,t));for(var i="",n=0;n<t;n++)i+=String.fromCharCode(e[n]);return i}l[254]=l[254]=1,i.string2buf=function(e){var t,i,n,a,r,o=e.length,s=0;for(a=0;a<o;a++)55296==(64512&(i=e.charCodeAt(a)))&&a+1<o&&56320==(64512&(n=e.charCodeAt(a+1)))&&(i=65536+(i-55296<<10)+(n-56320),a++),s+=i<128?1:i<2048?2:i<65536?3:4;for(t=new f.Buf8(s),a=r=0;r<s;a++)55296==(64512&(i=e.charCodeAt(a)))&&a+1<o&&56320==(64512&(n=e.charCodeAt(a+1)))&&(i=65536+(i-55296<<10)+(n-56320),a++),i<128?t[r++]=i:(i<2048?t[r++]=192|i>>>6:(i<65536?t[r++]=224|i>>>12:(t[r++]=240|i>>>18,t[r++]=128|i>>>12&63),t[r++]=128|i>>>6&63),t[r++]=128|63&i);return t},i.buf2binstring=function(e){return d(e,e.length)},i.binstring2buf=function(e){for(var t=new f.Buf8(e.length),i=0,n=t.length;i<n;i++)t[i]=e.charCodeAt(i);return t},i.buf2string=function(e,t){var i,n,a,r,o=t||e.length,s=new Array(2*o);for(i=n=0;i<o;)if((a=e[i++])<128)s[n++]=a;else if(4<(r=l[a]))s[n++]=65533,i+=r-1;else{for(a&=2===r?31:3===r?15:7;1<r&&i<o;)a=a<<6|63&e[i++],r--;1<r?s[n++]=65533:a<65536?s[n++]=a:(a-=65536,s[n++]=55296|a>>10&1023,s[n++]=56320|1023&a)}return d(s,n)},i.utf8border=function(e,t){var i;for((t=t||e.length)>e.length&&(t=e.length),i=t-1;0<=i&&128==(192&e[i]);)i--;return i<0?t:0===i?t:i+l[e[i]]>t?i:t}},{"./common":1}],3:[function(e,t,i){"use strict";t.exports=function(e,t,i,n){for(var a=65535&e|0,r=e>>>16&65535|0,o=0;0!==i;){for(i-=o=2e3<i?2e3:i;r=r+(a=a+t[n++]|0)|0,--o;);a%=65521,r%=65521}return a|r<<16|0}},{}],4:[function(e,t,i){"use strict";t.exports={Z_NO_FLUSH:0,Z_PARTIAL_FLUSH:1,Z_SYNC_FLUSH:2,Z_FULL_FLUSH:3,Z_FINISH:4,Z_BLOCK:5,Z_TREES:6,Z_OK:0,Z_STREAM_END:1,Z_NEED_DICT:2,Z_ERRNO:-1,Z_STREAM_ERROR:-2,Z_DATA_ERROR:-3,Z_BUF_ERROR:-5,Z_NO_COMPRESSION:0,Z_BEST_SPEED:1,Z_BEST_COMPRESSION:9,Z_DEFAULT_COMPRESSION:-1,Z_FILTERED:1,Z_HUFFMAN_ONLY:2,Z_RLE:3,Z_FIXED:4,Z_DEFAULT_STRATEGY:0,Z_BINARY:0,Z_TEXT:1,Z_UNKNOWN:2,Z_DEFLATED:8}},{}],5:[function(e,t,i){"use strict";var s=function(){for(var e,t=[],i=0;i<256;i++){e=i;for(var n=0;n<8;n++)e=1&e?3988292384^e>>>1:e>>>1;t[i]=e}return t}();t.exports=function(e,t,i,n){var a=s,r=n+i;e^=-1;for(var o=n;o<r;o++)e=e>>>8^a[255&(e^t[o])];return-1^e}},{}],6:[function(e,t,i){"use strict";t.exports=function(){this.text=0,this.time=0,this.xflags=0,this.os=0,this.extra=null,this.extra_len=0,this.name="",this.comment="",this.hcrc=0,this.done=!1}},{}],7:[function(e,t,i){"use strict";t.exports=function(e,t){var i,n,a,r,o,s,f,l,d,c,u,h,b,m,w,k,_,g,v,p,x,y,S,E,Z;i=e.state,n=e.next_in,E=e.input,a=n+(e.avail_in-5),r=e.next_out,Z=e.output,o=r-(t-e.avail_out),s=r+(e.avail_out-257),f=i.dmax,l=i.wsize,d=i.whave,c=i.wnext,u=i.window,h=i.hold,b=i.bits,m=i.lencode,w=i.distcode,k=(1<<i.lenbits)-1,_=(1<<i.distbits)-1;e:do{b<15&&(h+=E[n++]<<b,b+=8,h+=E[n++]<<b,b+=8),g=m[h&k];t:for(;;){if(h>>>=v=g>>>24,b-=v,0===(v=g>>>16&255))Z[r++]=65535&g;else{if(!(16&v)){if(0==(64&v)){g=m[(65535&g)+(h&(1<<v)-1)];continue t}if(32&v){i.mode=12;break e}e.msg="invalid literal/length code",i.mode=30;break e}p=65535&g,(v&=15)&&(b<v&&(h+=E[n++]<<b,b+=8),p+=h&(1<<v)-1,h>>>=v,b-=v),b<15&&(h+=E[n++]<<b,b+=8,h+=E[n++]<<b,b+=8),g=w[h&_];i:for(;;){if(h>>>=v=g>>>24,b-=v,!(16&(v=g>>>16&255))){if(0==(64&v)){g=w[(65535&g)+(h&(1<<v)-1)];continue i}e.msg="invalid distance code",i.mode=30;break e}if(x=65535&g,b<(v&=15)&&(h+=E[n++]<<b,(b+=8)<v&&(h+=E[n++]<<b,b+=8)),f<(x+=h&(1<<v)-1)){e.msg="invalid distance too far back",i.mode=30;break e}if(h>>>=v,b-=v,(v=r-o)<x){if(d<(v=x-v)&&i.sane){e.msg="invalid distance too far back",i.mode=30;break e}if(S=u,(y=0)===c){if(y+=l-v,v<p){for(p-=v;Z[r++]=u[y++],--v;);y=r-x,S=Z}}else if(c<v){if(y+=l+c-v,(v-=c)<p){for(p-=v;Z[r++]=u[y++],--v;);if(y=0,c<p){for(p-=v=c;Z[r++]=u[y++],--v;);y=r-x,S=Z}}}else if(y+=c-v,v<p){for(p-=v;Z[r++]=u[y++],--v;);y=r-x,S=Z}for(;2<p;)Z[r++]=S[y++],Z[r++]=S[y++],Z[r++]=S[y++],p-=3;p&&(Z[r++]=S[y++],1<p&&(Z[r++]=S[y++]))}else{for(y=r-x;Z[r++]=Z[y++],Z[r++]=Z[y++],Z[r++]=Z[y++],2<(p-=3););p&&(Z[r++]=Z[y++],1<p&&(Z[r++]=Z[y++]))}break}}break}}while(n<a&&r<s);n-=p=b>>3,h&=(1<<(b-=p<<3))-1,e.next_in=n,e.next_out=r,e.avail_in=n<a?a-n+5:5-(n-a),e.avail_out=r<s?s-r+257:257-(r-s),i.hold=h,i.bits=b}},{}],8:[function(e,t,i){"use strict";var z=e("../utils/common"),R=e("./adler32"),N=e("./crc32"),O=e("./inffast"),C=e("./inftrees"),I=1,D=2,T=0,U=-2,F=1,n=852,a=592;function L(e){return(e>>>24&255)+(e>>>8&65280)+((65280&e)<<8)+((255&e)<<24)}function r(){this.mode=0,this.last=!1,this.wrap=0,this.havedict=!1,this.flags=0,this.dmax=0,this.check=0,this.total=0,this.head=null,this.wbits=0,this.wsize=0,this.whave=0,this.wnext=0,this.window=null,this.hold=0,this.bits=0,this.length=0,this.offset=0,this.extra=0,this.lencode=null,this.distcode=null,this.lenbits=0,this.distbits=0,this.ncode=0,this.nlen=0,this.ndist=0,this.have=0,this.next=null,this.lens=new z.Buf16(320),this.work=new z.Buf16(288),this.lendyn=null,this.distdyn=null,this.sane=0,this.back=0,this.was=0}function o(e){var t;return e&&e.state?(t=e.state,e.total_in=e.total_out=t.total=0,e.msg="",t.wrap&&(e.adler=1&t.wrap),t.mode=F,t.last=0,t.havedict=0,t.dmax=32768,t.head=null,t.hold=0,t.bits=0,t.lencode=t.lendyn=new z.Buf32(n),t.distcode=t.distdyn=new z.Buf32(a),t.sane=1,t.back=-1,T):U}function s(e){var t;return e&&e.state?((t=e.state).wsize=0,t.whave=0,t.wnext=0,o(e)):U}function f(e,t){var i,n;return e&&e.state?(n=e.state,t<0?(i=0,t=-t):(i=1+(t>>4),t<48&&(t&=15)),t&&(t<8||15<t)?U:(null!==n.window&&n.wbits!==t&&(n.window=null),n.wrap=i,n.wbits=t,s(e))):U}function l(e,t){var i,n;return e?(n=new r,(e.state=n).window=null,(i=f(e,t))!==T&&(e.state=null),i):U}var d,c,u=!0;function H(e){if(u){var t;for(d=new z.Buf32(512),c=new z.Buf32(32),t=0;t<144;)e.lens[t++]=8;for(;t<256;)e.lens[t++]=9;for(;t<280;)e.lens[t++]=7;for(;t<288;)e.lens[t++]=8;for(C(I,e.lens,0,288,d,0,e.work,{bits:9}),t=0;t<32;)e.lens[t++]=5;C(D,e.lens,0,32,c,0,e.work,{bits:5}),u=!1}e.lencode=d,e.lenbits=9,e.distcode=c,e.distbits=5}function j(e,t,i,n){var a,r=e.state;return null===r.window&&(r.wsize=1<<r.wbits,r.wnext=0,r.whave=0,r.window=new z.Buf8(r.wsize)),n>=r.wsize?(z.arraySet(r.window,t,i-r.wsize,r.wsize,0),r.wnext=0,r.whave=r.wsize):(n<(a=r.wsize-r.wnext)&&(a=n),z.arraySet(r.window,t,i-n,a,r.wnext),(n-=a)?(z.arraySet(r.window,t,i-n,n,0),r.wnext=n,r.whave=r.wsize):(r.wnext+=a,r.wnext===r.wsize&&(r.wnext=0),r.whave<r.wsize&&(r.whave+=a))),0}i.inflateReset=s,i.inflateReset2=f,i.inflateResetKeep=o,i.inflateInit=function(e){return l(e,15)},i.inflateInit2=l,i.inflate=function(e,t){var i,n,a,r,o,s,f,l,d,c,u,h,b,m,w,k,_,g,v,p,x,y,S,E,Z=0,B=new z.Buf8(4),A=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];if(!e||!e.state||!e.output||!e.input&&0!==e.avail_in)return U;12===(i=e.state).mode&&(i.mode=13),o=e.next_out,a=e.output,f=e.avail_out,r=e.next_in,n=e.input,s=e.avail_in,l=i.hold,d=i.bits,c=s,u=f,y=T;e:for(;;)switch(i.mode){case F:if(0===i.wrap){i.mode=13;break}for(;d<16;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}if(2&i.wrap&&35615===l){B[i.check=0]=255&l,B[1]=l>>>8&255,i.check=N(i.check,B,2,0),d=l=0,i.mode=2;break}if(i.flags=0,i.head&&(i.head.done=!1),!(1&i.wrap)||(((255&l)<<8)+(l>>8))%31){e.msg="incorrect header check",i.mode=30;break}if(8!=(15&l)){e.msg="unknown compression method",i.mode=30;break}if(d-=4,x=8+(15&(l>>>=4)),0===i.wbits)i.wbits=x;else if(x>i.wbits){e.msg="invalid window size",i.mode=30;break}i.dmax=1<<x,e.adler=i.check=1,i.mode=512&l?10:12,d=l=0;break;case 2:for(;d<16;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}if(i.flags=l,8!=(255&i.flags)){e.msg="unknown compression method",i.mode=30;break}if(57344&i.flags){e.msg="unknown header flags set",i.mode=30;break}i.head&&(i.head.text=l>>8&1),512&i.flags&&(B[0]=255&l,B[1]=l>>>8&255,i.check=N(i.check,B,2,0)),d=l=0,i.mode=3;case 3:for(;d<32;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}i.head&&(i.head.time=l),512&i.flags&&(B[0]=255&l,B[1]=l>>>8&255,B[2]=l>>>16&255,B[3]=l>>>24&255,i.check=N(i.check,B,4,0)),d=l=0,i.mode=4;case 4:for(;d<16;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}i.head&&(i.head.xflags=255&l,i.head.os=l>>8),512&i.flags&&(B[0]=255&l,B[1]=l>>>8&255,i.check=N(i.check,B,2,0)),d=l=0,i.mode=5;case 5:if(1024&i.flags){for(;d<16;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}i.length=l,i.head&&(i.head.extra_len=l),512&i.flags&&(B[0]=255&l,B[1]=l>>>8&255,i.check=N(i.check,B,2,0)),d=l=0}else i.head&&(i.head.extra=null);i.mode=6;case 6:if(1024&i.flags&&(s<(h=i.length)&&(h=s),h&&(i.head&&(x=i.head.extra_len-i.length,i.head.extra||(i.head.extra=new Array(i.head.extra_len)),z.arraySet(i.head.extra,n,r,h,x)),512&i.flags&&(i.check=N(i.check,n,h,r)),s-=h,r+=h,i.length-=h),i.length))break e;i.length=0,i.mode=7;case 7:if(2048&i.flags){if(0===s)break e;for(h=0;x=n[r+h++],i.head&&x&&i.length<65536&&(i.head.name+=String.fromCharCode(x)),x&&h<s;);if(512&i.flags&&(i.check=N(i.check,n,h,r)),s-=h,r+=h,x)break e}else i.head&&(i.head.name=null);i.length=0,i.mode=8;case 8:if(4096&i.flags){if(0===s)break e;for(h=0;x=n[r+h++],i.head&&x&&i.length<65536&&(i.head.comment+=String.fromCharCode(x)),x&&h<s;);if(512&i.flags&&(i.check=N(i.check,n,h,r)),s-=h,r+=h,x)break e}else i.head&&(i.head.comment=null);i.mode=9;case 9:if(512&i.flags){for(;d<16;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}if(l!==(65535&i.check)){e.msg="header crc mismatch",i.mode=30;break}d=l=0}i.head&&(i.head.hcrc=i.flags>>9&1,i.head.done=!0),e.adler=i.check=0,i.mode=12;break;case 10:for(;d<32;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}e.adler=i.check=L(l),d=l=0,i.mode=11;case 11:if(0===i.havedict)return e.next_out=o,e.avail_out=f,e.next_in=r,e.avail_in=s,i.hold=l,i.bits=d,2;e.adler=i.check=1,i.mode=12;case 12:if(5===t||6===t)break e;case 13:if(i.last){l>>>=7&d,d-=7&d,i.mode=27;break}for(;d<3;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}switch(i.last=1&l,d-=1,3&(l>>>=1)){case 0:i.mode=14;break;case 1:if(H(i),i.mode=20,6!==t)break;l>>>=2,d-=2;break e;case 2:i.mode=17;break;case 3:e.msg="invalid block type",i.mode=30}l>>>=2,d-=2;break;case 14:for(l>>>=7&d,d-=7&d;d<32;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}if((65535&l)!=(l>>>16^65535)){e.msg="invalid stored block lengths",i.mode=30;break}if(i.length=65535&l,d=l=0,i.mode=15,6===t)break e;case 15:i.mode=16;case 16:if(h=i.length){if(s<h&&(h=s),f<h&&(h=f),0===h)break e;z.arraySet(a,n,r,h,o),s-=h,r+=h,f-=h,o+=h,i.length-=h;break}i.mode=12;break;case 17:for(;d<14;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}if(i.nlen=257+(31&l),l>>>=5,d-=5,i.ndist=1+(31&l),l>>>=5,d-=5,i.ncode=4+(15&l),l>>>=4,d-=4,286<i.nlen||30<i.ndist){e.msg="too many length or distance symbols",i.mode=30;break}i.have=0,i.mode=18;case 18:for(;i.have<i.ncode;){for(;d<3;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}i.lens[A[i.have++]]=7&l,l>>>=3,d-=3}for(;i.have<19;)i.lens[A[i.have++]]=0;if(i.lencode=i.lendyn,i.lenbits=7,S={bits:i.lenbits},y=C(0,i.lens,0,19,i.lencode,0,i.work,S),i.lenbits=S.bits,y){e.msg="invalid code lengths set",i.mode=30;break}i.have=0,i.mode=19;case 19:for(;i.have<i.nlen+i.ndist;){for(;k=(Z=i.lencode[l&(1<<i.lenbits)-1])>>>16&255,_=65535&Z,!((w=Z>>>24)<=d);){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}if(_<16)l>>>=w,d-=w,i.lens[i.have++]=_;else{if(16===_){for(E=w+2;d<E;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}if(l>>>=w,d-=w,0===i.have){e.msg="invalid bit length repeat",i.mode=30;break}x=i.lens[i.have-1],h=3+(3&l),l>>>=2,d-=2}else if(17===_){for(E=w+3;d<E;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}d-=w,x=0,h=3+(7&(l>>>=w)),l>>>=3,d-=3}else{for(E=w+7;d<E;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}d-=w,x=0,h=11+(127&(l>>>=w)),l>>>=7,d-=7}if(i.have+h>i.nlen+i.ndist){e.msg="invalid bit length repeat",i.mode=30;break}for(;h--;)i.lens[i.have++]=x}}if(30===i.mode)break;if(0===i.lens[256]){e.msg="invalid code -- missing end-of-block",i.mode=30;break}if(i.lenbits=9,S={bits:i.lenbits},y=C(I,i.lens,0,i.nlen,i.lencode,0,i.work,S),i.lenbits=S.bits,y){e.msg="invalid literal/lengths set",i.mode=30;break}if(i.distbits=6,i.distcode=i.distdyn,S={bits:i.distbits},y=C(D,i.lens,i.nlen,i.ndist,i.distcode,0,i.work,S),i.distbits=S.bits,y){e.msg="invalid distances set",i.mode=30;break}if(i.mode=20,6===t)break e;case 20:i.mode=21;case 21:if(6<=s&&258<=f){e.next_out=o,e.avail_out=f,e.next_in=r,e.avail_in=s,i.hold=l,i.bits=d,O(e,u),o=e.next_out,a=e.output,f=e.avail_out,r=e.next_in,n=e.input,s=e.avail_in,l=i.hold,d=i.bits,12===i.mode&&(i.back=-1);break}for(i.back=0;k=(Z=i.lencode[l&(1<<i.lenbits)-1])>>>16&255,_=65535&Z,!((w=Z>>>24)<=d);){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}if(k&&0==(240&k)){for(g=w,v=k,p=_;k=(Z=i.lencode[p+((l&(1<<g+v)-1)>>g)])>>>16&255,_=65535&Z,!(g+(w=Z>>>24)<=d);){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}l>>>=g,d-=g,i.back+=g}if(l>>>=w,d-=w,i.back+=w,i.length=_,0===k){i.mode=26;break}if(32&k){i.back=-1,i.mode=12;break}if(64&k){e.msg="invalid literal/length code",i.mode=30;break}i.extra=15&k,i.mode=22;case 22:if(i.extra){for(E=i.extra;d<E;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}i.length+=l&(1<<i.extra)-1,l>>>=i.extra,d-=i.extra,i.back+=i.extra}i.was=i.length,i.mode=23;case 23:for(;k=(Z=i.distcode[l&(1<<i.distbits)-1])>>>16&255,_=65535&Z,!((w=Z>>>24)<=d);){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}if(0==(240&k)){for(g=w,v=k,p=_;k=(Z=i.distcode[p+((l&(1<<g+v)-1)>>g)])>>>16&255,_=65535&Z,!(g+(w=Z>>>24)<=d);){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}l>>>=g,d-=g,i.back+=g}if(l>>>=w,d-=w,i.back+=w,64&k){e.msg="invalid distance code",i.mode=30;break}i.offset=_,i.extra=15&k,i.mode=24;case 24:if(i.extra){for(E=i.extra;d<E;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}i.offset+=l&(1<<i.extra)-1,l>>>=i.extra,d-=i.extra,i.back+=i.extra}if(i.offset>i.dmax){e.msg="invalid distance too far back",i.mode=30;break}i.mode=25;case 25:if(0===f)break e;if(h=u-f,i.offset>h){if((h=i.offset-h)>i.whave&&i.sane){e.msg="invalid distance too far back",i.mode=30;break}h>i.wnext?(h-=i.wnext,b=i.wsize-h):b=i.wnext-h,h>i.length&&(h=i.length),m=i.window}else m=a,b=o-i.offset,h=i.length;for(f<h&&(h=f),f-=h,i.length-=h;a[o++]=m[b++],--h;);0===i.length&&(i.mode=21);break;case 26:if(0===f)break e;a[o++]=i.length,f--,i.mode=21;break;case 27:if(i.wrap){for(;d<32;){if(0===s)break e;s--,l|=n[r++]<<d,d+=8}if(u-=f,e.total_out+=u,i.total+=u,u&&(e.adler=i.check=i.flags?N(i.check,a,u,o-u):R(i.check,a,u,o-u)),u=f,(i.flags?l:L(l))!==i.check){e.msg="incorrect data check",i.mode=30;break}d=l=0}i.mode=28;case 28:if(i.wrap&&i.flags){for(;d<32;){if(0===s)break e;s--,l+=n[r++]<<d,d+=8}if(l!==(4294967295&i.total)){e.msg="incorrect length check",i.mode=30;break}d=l=0}i.mode=29;case 29:y=1;break e;case 30:y=-3;break e;case 31:return-4;case 32:default:return U}return e.next_out=o,e.avail_out=f,e.next_in=r,e.avail_in=s,i.hold=l,i.bits=d,(i.wsize||u!==e.avail_out&&i.mode<30&&(i.mode<27||4!==t))&&j(e,e.output,e.next_out,u-e.avail_out)?(i.mode=31,-4):(c-=e.avail_in,u-=e.avail_out,e.total_in+=c,e.total_out+=u,i.total+=u,i.wrap&&u&&(e.adler=i.check=i.flags?N(i.check,a,u,e.next_out-u):R(i.check,a,u,e.next_out-u)),e.data_type=i.bits+(i.last?64:0)+(12===i.mode?128:0)+(20===i.mode||15===i.mode?256:0),(0===c&&0===u||4===t)&&y===T&&(y=-5),y)},i.inflateEnd=function(e){if(!e||!e.state)return U;var t=e.state;return t.window&&(t.window=null),e.state=null,T},i.inflateGetHeader=function(e,t){var i;return e&&e.state?0==(2&(i=e.state).wrap)?U:((i.head=t).done=!1,T):U},i.inflateSetDictionary=function(e,t){var i,n=t.length;return e&&e.state?0!==(i=e.state).wrap&&11!==i.mode?U:11===i.mode&&R(1,t,n,0)!==i.check?-3:j(e,t,n,n)?(i.mode=31,-4):(i.havedict=1,T):U},i.inflateInfo="pako inflate (from Nodeca project)"},{"../utils/common":1,"./adler32":3,"./crc32":5,"./inffast":7,"./inftrees":9}],9:[function(e,t,i){"use strict";var I=e("../utils/common"),D=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258,0,0],T=[16,16,16,16,16,16,16,16,17,17,17,17,18,18,18,18,19,19,19,19,20,20,20,20,21,21,21,21,16,72,78],U=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577,0,0],F=[16,16,16,16,17,17,18,18,19,19,20,20,21,21,22,22,23,23,24,24,25,25,26,26,27,27,28,28,29,29,64,64];t.exports=function(e,t,i,n,a,r,o,s){var f,l,d,c,u,h,b,m,w,k=s.bits,_=0,g=0,v=0,p=0,x=0,y=0,S=0,E=0,Z=0,B=0,A=null,z=0,R=new I.Buf16(16),N=new I.Buf16(16),O=null,C=0;for(_=0;_<=15;_++)R[_]=0;for(g=0;g<n;g++)R[t[i+g]]++;for(x=k,p=15;1<=p&&0===R[p];p--);if(p<x&&(x=p),0===p)return a[r++]=20971520,a[r++]=20971520,s.bits=1,0;for(v=1;v<p&&0===R[v];v++);for(x<v&&(x=v),_=E=1;_<=15;_++)if(E<<=1,(E-=R[_])<0)return-1;if(0<E&&(0===e||1!==p))return-1;for(N[1]=0,_=1;_<15;_++)N[_+1]=N[_]+R[_];for(g=0;g<n;g++)0!==t[i+g]&&(o[N[t[i+g]]++]=g);if(0===e?(A=O=o,h=19):1===e?(A=D,z-=257,O=T,C-=257,h=256):(A=U,O=F,h=-1),_=v,u=r,S=g=B=0,d=-1,c=(Z=1<<(y=x))-1,1===e&&852<Z||2===e&&592<Z)return 1;for(;;){for(b=_-S,o[g]<h?(m=0,w=o[g]):o[g]>h?(m=O[C+o[g]],w=A[z+o[g]]):(m=96,w=0),f=1<<_-S,v=l=1<<y;a[u+(B>>S)+(l-=f)]=b<<24|m<<16|w|0,0!==l;);for(f=1<<_-1;B&f;)f>>=1;if(0!==f?(B&=f-1,B+=f):B=0,g++,0==--R[_]){if(_===p)break;_=t[i+o[g]]}if(x<_&&(B&c)!==d){for(0===S&&(S=x),u+=v,E=1<<(y=_-S);y+S<p&&!((E-=R[y+S])<=0);)y++,E<<=1;if(Z+=1<<y,1===e&&852<Z||2===e&&592<Z)return 1;a[d=B&c]=x<<24|y<<16|u-r|0}}return 0!==B&&(a[u+B]=_-S<<24|64<<16|0),s.bits=x,0}},{"../utils/common":1}],10:[function(e,t,i){"use strict";t.exports={2:"need dictionary",1:"stream end",0:"","-1":"file error","-2":"stream error","-3":"data error","-4":"insufficient memory","-5":"buffer error","-6":"incompatible version"}},{}],11:[function(e,t,i){"use strict";t.exports=function(){this.input=null,this.next_in=0,this.avail_in=0,this.total_in=0,this.output=null,this.next_out=0,this.avail_out=0,this.total_out=0,this.msg="",this.state=null,this.data_type=2,this.adler=0}},{}],"/lib/inflate.js":[function(e,t,i){"use strict";var c=e("./zlib/inflate"),u=e("./utils/common"),h=e("./utils/strings"),b=e("./zlib/constants"),n=e("./zlib/messages"),a=e("./zlib/zstream"),r=e("./zlib/gzheader"),m=Object.prototype.toString;function o(e){if(!(this instanceof o))return new o(e);this.options=u.assign({chunkSize:16384,windowBits:0,to:""},e||{});var t=this.options;t.raw&&0<=t.windowBits&&t.windowBits<16&&(t.windowBits=-t.windowBits,0===t.windowBits&&(t.windowBits=-15)),!(0<=t.windowBits&&t.windowBits<16)||e&&e.windowBits||(t.windowBits+=32),15<t.windowBits&&t.windowBits<48&&0==(15&t.windowBits)&&(t.windowBits|=15),this.err=0,this.msg="",this.ended=!1,this.chunks=[],this.strm=new a,this.strm.avail_out=0;var i=c.inflateInit2(this.strm,t.windowBits);if(i!==b.Z_OK)throw new Error(n[i]);if(this.header=new r,c.inflateGetHeader(this.strm,this.header),t.dictionary&&("string"==typeof t.dictionary?t.dictionary=h.string2buf(t.dictionary):"[object ArrayBuffer]"===m.call(t.dictionary)&&(t.dictionary=new Uint8Array(t.dictionary)),t.raw&&(i=c.inflateSetDictionary(this.strm,t.dictionary))!==b.Z_OK))throw new Error(n[i])}function s(e,t){var i=new o(t);if(i.push(e,!0),i.err)throw i.msg||n[i.err];return i.result}o.prototype.push=function(e,t){var i,n,a,r,o,s=this.strm,f=this.options.chunkSize,l=this.options.dictionary,d=!1;if(this.ended)return!1;n=t===~~t?t:!0===t?b.Z_FINISH:b.Z_NO_FLUSH,"string"==typeof e?s.input=h.binstring2buf(e):"[object ArrayBuffer]"===m.call(e)?s.input=new Uint8Array(e):s.input=e,s.next_in=0,s.avail_in=s.input.length;do{if(0===s.avail_out&&(s.output=new u.Buf8(f),s.next_out=0,s.avail_out=f),(i=c.inflate(s,b.Z_NO_FLUSH))===b.Z_NEED_DICT&&l&&(i=c.inflateSetDictionary(this.strm,l)),i===b.Z_BUF_ERROR&&!0===d&&(i=b.Z_OK,d=!1),i!==b.Z_STREAM_END&&i!==b.Z_OK)return this.onEnd(i),!(this.ended=!0);s.next_out&&(0!==s.avail_out&&i!==b.Z_STREAM_END&&(0!==s.avail_in||n!==b.Z_FINISH&&n!==b.Z_SYNC_FLUSH)||("string"===this.options.to?(a=h.utf8border(s.output,s.next_out),r=s.next_out-a,o=h.buf2string(s.output,a),s.next_out=r,s.avail_out=f-r,r&&u.arraySet(s.output,s.output,a,r,0),this.onData(o)):this.onData(u.shrinkBuf(s.output,s.next_out)))),0===s.avail_in&&0===s.avail_out&&(d=!0)}while((0<s.avail_in||0===s.avail_out)&&i!==b.Z_STREAM_END);return i===b.Z_STREAM_END&&(n=b.Z_FINISH),n===b.Z_FINISH?(i=c.inflateEnd(this.strm),this.onEnd(i),this.ended=!0,i===b.Z_OK):n!==b.Z_SYNC_FLUSH||(this.onEnd(b.Z_OK),!(s.avail_out=0))},o.prototype.onData=function(e){this.chunks.push(e)},o.prototype.onEnd=function(e){e===b.Z_OK&&("string"===this.options.to?this.result=this.chunks.join(""):this.result=u.flattenChunks(this.chunks)),this.chunks=[],this.err=e,this.msg=this.strm.msg},i.Inflate=o,i.inflate=s,i.inflateRaw=function(e,t){return(t=t||{}).raw=!0,s(e,t)},i.ungzip=s},{"./utils/common":1,"./utils/strings":2,"./zlib/constants":4,"./zlib/gzheader":6,"./zlib/inflate":8,"./zlib/messages":10,"./zlib/zstream":11}]},{},[])("/lib/inflate.js")});
+
+</script>
+<script>
+'use strict';
+const data=[{"3":{"source":"内置模拟数据","period":"2026-12-20 至 2026-12-22","days":3,"complete":true,"total":53,"today":24,"prior":47,"series":[14,15,24],"dates":["2026-12-20","2026-12-21","2026-12-22"],"focus":5,"watch":3,"places":[{"county":"临港实验区","town":"大马乡","name":"南岗村","n":3,"level":2,"items":[["户线断",3,2,[0,0,0,0,0,0,0,1,2,3,2,2,2,3],"施工破坏(3)","联系村委/施工方确认修路或下水道施工范围；安排装维驻点巡线，对跨越段做临时保护或迁改"]],"key":0},{"county":"临港实验区","town":"营前镇","name":"芦庄村","n":3,"level":1,"items":[["户线断",2,1,[0,0,0,0,0,0,0,0,0,0,0,2,2,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",1,0,[1,1,1,0,0,0,0,0,0,0,0,1,1,1],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":1},{"county":"临港实验区","town":"郑港街道","name":"河东第四安置区","n":3,"level":1,"items":[["户线断",2,1,[0,1,1,1,0,0,0,0,0,0,0,0,2,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",1,0,[0,0,0,0,0,0,0,1,1,1,0,0,0,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":2},{"county":"青禾县","town":"三官镇","name":"张庄村","n":3,"level":1,"items":[["户线断",2,1,[0,0,0,0,0,0,0,0,0,0,0,0,1,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",1,0,[1,0,0,0,0,0,0,0,0,0,0,0,0,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":3},{"county":"临港实验区","town":"营前镇","name":"前营村","n":2,"level":1,"items":[["户线断",2,1,[0,0,0,0,0,0,0,1,2,3,4,3,3,2],"外力破坏-无人机作业(1)","联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标"]],"key":4},{"county":"临港实验区","town":"滨河街道","name":"翠湖苑","n":2,"level":1,"items":[["主干或配线光路",2,1,[0,0,0,0,0,0,0,0,1,2,3,2,2,2],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":5},{"county":"临港实验区","town":"滨河街道","name":"滨河第一安置区","n":2,"level":1,"items":[["户线断",2,1,[0,0,0,0,0,1,1,1,0,0,0,1,1,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"]],"key":6},{"county":"临港实验区","town":"郑港街道","name":"锦绣荷园","n":2,"level":1,"items":[["户线断",2,1,[0,0,0,0,0,0,0,0,0,0,1,2,2,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":7},{"county":"临港实验区","town":"郑港街道","name":"锦绣枣园小区","n":2,"level":1,"items":[["网速慢",2,1,[2,1,0,0,0,0,0,0,0,0,0,1,1,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":8},{"county":"白石县","town":"石门镇","name":"杨树沟村","n":2,"level":1,"items":[["网速慢",2,1,[0,0,0,0,1,1,1,0,0,0,0,1,1,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":9},{"county":"临港实验区","town":"营前镇","name":"寨东村","n":2,"level":0,"items":[["网速慢",1,0,[0,0,0,0,0,0,1,1,1,0,0,0,0,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[0,0,0,0,0,0,1,1,1,0,0,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":10},{"county":"临港实验区","town":"营前镇","name":"马坊村","n":2,"level":0,"items":[["户线断",1,0,[1,1,0,0,0,0,0,0,0,0,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",1,0,[0,0,0,0,0,0,1,1,1,0,0,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":11},{"county":"临港实验区","town":"大马乡","name":"胡庄村","n":2,"level":0,"items":[["主干或配线光路",1,0,[0,0,0,0,0,0,1,1,1,0,0,0,0,1],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[0,0,0,0,0,0,1,1,1,0,0,0,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":12},{"county":"临港实验区","town":"大马乡","name":"后宫村","n":2,"level":0,"items":[["户线断",1,0,[0,0,0,0,0,0,1,1,1,0,0,0,0,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",1,0,[0,0,0,0,0,0,0,0,0,0,0,0,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":13},{"county":"临港实验区","town":"滨河街道","name":"名门郡景小区","n":2,"level":0,"items":[["网速慢",1,0,[0,0,1,1,1,1,1,1,0,0,0,0,0,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[0,0,0,0,0,0,0,0,0,0,1,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":14},{"county":"临港实验区","town":"郑港街道","name":"裕鸿世界港","n":2,"level":0,"items":[["主干或配线光路",1,0,[0,0,0,0,0,0,0,0,0,0,0,0,0,1],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[1,1,1,0,0,0,0,0,0,0,0,0,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":15},{"county":"临港实验区","town":"郑港街道","name":"河东第二安置区","n":2,"level":0,"items":[["户线断",1,0,[1,1,1,1,1,0,0,0,0,0,0,0,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",1,0,[0,0,0,0,0,0,0,0,0,1,1,2,1,1],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":16},{"county":"青禾县","town":"八岗镇","name":"李家寨村","n":2,"level":0,"items":[["户线断",1,0,[0,0,0,0,0,1,1,1,0,0,0,0,0,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",1,0,[0,0,0,0,0,0,0,0,0,0,0,0,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":17},{"county":"白石县","town":"石门镇","name":"王庄村","n":2,"level":0,"items":[["网速慢",1,0,[0,0,0,0,0,0,0,0,0,0,1,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[0,0,0,0,1,1,1,0,0,0,0,0,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":18},{"county":"临港实验区","town":"大马乡","name":"北岗村","n":1,"level":0,"items":[["主干或配线光路",1,0,[0,0,0,1,1,1,0,0,0,0,1,2,2,1],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":19},{"county":"临港实验区","town":"大马乡","name":"门张村","n":1,"level":0,"items":[["户线断",1,0,[1,1,0,0,0,0,0,0,1,1,1,0,0,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":20},{"county":"临港实验区","town":"滨河街道","name":"永和花园","n":1,"level":0,"items":[["主干或配线光路",1,0,[0,0,1,1,1,0,0,0,0,0,0,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":21},{"county":"临港实验区","town":"滨河街道","name":"祥云和苑","n":1,"level":0,"items":[["主干或配线光路",1,0,[0,0,0,0,0,0,0,0,0,0,0,0,1,1],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":22},{"county":"青禾县","town":"八岗镇","name":"杏花村","n":1,"level":0,"items":[["主干或配线光路",1,0,[1,1,0,0,0,0,0,0,0,1,1,1,0,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":23},{"county":"青禾县","town":"三官镇","name":"陈楼村","n":1,"level":0,"items":[["户线断",1,0,[0,1,1,1,0,0,0,0,0,0,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":24},{"county":"青禾县","town":"三官镇","name":"铁李村","n":1,"level":0,"items":[["网速慢",1,0,[1,1,0,0,1,1,1,0,0,0,0,0,0,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":25},{"county":"青禾县","town":"三官镇","name":"陆庄村","n":1,"level":0,"items":[["户线断",1,0,[0,0,1,1,1,0,0,0,0,0,0,1,1,1],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"]],"key":26},{"county":"白石县","town":"石门镇","name":"黄土坡村","n":1,"level":0,"items":[["户线断",1,0,[0,0,0,0,0,0,0,0,0,1,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":27},{"county":"白石县","town":"龙王乡","name":"龙王村","n":1,"level":0,"items":[["户线断",1,0,[1,1,0,0,0,1,1,1,2,2,2,0,1,1],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"]],"key":28},{"county":"白石县","town":"龙王乡","name":"上河村","n":1,"level":0,"items":[["网速慢",1,0,[0,0,0,0,0,0,0,0,0,0,0,0,0,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":29}],"regional":true,"axis":["2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"month":39,"categories":[["网速慢",14],["主干/配线光路故障",15],["户线断",24]],"counties":[["临港实验区",37],["青禾县",9],["白石县",7]]},"7":{"source":"内置模拟数据","period":"2026-12-16 至 2026-12-22","days":7,"complete":true,"total":112,"today":24,"prior":71,"series":[12,18,9,20,14,15,24],"dates":["2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"focus":5,"watch":3,"places":[{"county":"临港实验区","town":"营前镇","name":"前营村","n":7,"level":3,"items":[["户线断",7,3,[0,0,0,0,0,0,0,1,2,3,5,5,6,7],"外力破坏-无人机作业(5)","联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标"]],"key":0},{"county":"临港实验区","town":"大马乡","name":"南岗村","n":6,"level":3,"items":[["户线断",6,3,[0,0,0,0,0,0,0,1,2,3,3,4,5,6],"施工破坏(6)","联系村委/施工方确认修路或下水道施工范围；安排装维驻点巡线，对跨越段做临时保护或迁改"]],"key":1},{"county":"临港实验区","town":"滨河街道","name":"翠湖苑","n":5,"level":3,"items":[["主干或配线光路",5,3,[0,0,0,0,0,0,0,0,1,2,3,3,4,5],"设备/光路老化(3)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":2},{"county":"白石县","town":"龙王乡","name":"龙王村","n":4,"level":2,"items":[["户线断",3,2,[2,1,1,1,1,2,1,1,3,3,3,3,3,3],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",1,0,[0,0,0,0,0,0,0,0,1,1,1,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":3},{"county":"临港实验区","town":"郑港街道","name":"锦绣荷园","n":3,"level":2,"items":[["户线断",3,2,[0,0,0,0,0,0,0,0,0,0,1,2,2,3],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":4},{"county":"临港实验区","town":"郑港街道","name":"河东第四安置区","n":5,"level":1,"items":[["户线断",2,1,[0,1,1,1,1,1,1,1,0,0,0,0,2,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",2,0,[0,0,0,0,0,0,0,1,1,1,1,1,1,2],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[2,1,1,1,0,0,0,0,0,0,1,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":5},{"county":"临港实验区","town":"营前镇","name":"芦庄村","n":3,"level":1,"items":[["户线断",2,1,[1,1,1,0,0,0,0,0,0,0,0,2,2,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",1,0,[2,1,1,1,1,1,1,0,0,0,0,1,1,1],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":6},{"county":"临港实验区","town":"滨河街道","name":"滨河第一安置区","n":3,"level":1,"items":[["户线断",2,1,[0,0,0,0,0,1,1,1,1,1,1,2,1,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",1,0,[0,0,1,1,1,1,1,1,2,1,1,1,1,1],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":7},{"county":"临港实验区","town":"郑港街道","name":"锦绣枣园小区","n":3,"level":1,"items":[["网速慢",2,1,[2,2,2,2,2,1,0,0,0,0,0,1,1,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",1,0,[1,1,1,1,1,1,1,1,2,2,2,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":8},{"county":"青禾县","town":"三官镇","name":"张庄村","n":3,"level":1,"items":[["户线断",2,1,[0,0,0,0,0,0,0,0,0,0,0,0,1,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",1,0,[1,1,1,1,1,0,0,0,0,0,0,0,0,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":9},{"county":"白石县","town":"石门镇","name":"杨树沟村","n":2,"level":1,"items":[["网速慢",2,1,[1,0,0,0,1,1,1,1,1,1,1,1,1,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":10},{"county":"临港实验区","town":"郑港街道","name":"河东第二安置区","n":5,"level":0,"items":[["主干或配线光路",2,0,[0,0,0,0,0,0,0,0,0,1,1,2,2,2],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",2,0,[1,0,0,0,0,0,0,0,2,2,2,2,2,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",1,0,[1,1,2,2,2,2,1,1,1,0,0,0,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":11},{"county":"临港实验区","town":"大马乡","name":"北岗村","n":4,"level":0,"items":[["主干或配线光路",2,0,[1,1,1,1,1,1,1,1,1,1,1,2,2,2],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",2,0,[1,1,1,1,1,0,0,0,0,1,2,2,2,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":12},{"county":"临港实验区","town":"滨河街道","name":"名门郡景小区","n":4,"level":0,"items":[["主干或配线光路",2,0,[0,0,0,0,0,0,0,0,0,0,1,1,1,2],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[0,0,1,1,1,2,2,2,2,1,1,1,0,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",1,0,[1,1,0,1,1,1,1,1,1,1,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":13},{"county":"白石县","town":"石门镇","name":"王庄村","n":4,"level":0,"items":[["网速慢",2,0,[0,0,0,0,0,0,0,0,0,0,1,1,1,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[0,0,0,0,1,1,1,1,1,1,1,0,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",1,0,[2,2,2,2,2,1,1,0,0,1,1,1,1,1],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"]],"key":14},{"county":"临港实验区","town":"营前镇","name":"马坊村","n":3,"level":0,"items":[["户线断",2,0,[2,2,2,1,1,1,0,0,0,0,1,1,1,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",1,0,[1,1,1,0,0,0,1,1,1,1,1,2,2,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":15},{"county":"临港实验区","town":"大马乡","name":"门张村","n":3,"level":0,"items":[["户线断",2,0,[1,1,1,1,1,1,0,0,1,1,1,1,1,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",1,0,[2,2,2,2,2,2,1,0,0,1,1,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":16},{"county":"青禾县","town":"八岗镇","name":"杏花村","n":3,"level":0,"items":[["主干或配线光路",2,0,[2,2,1,1,1,1,0,0,0,1,1,1,1,2],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[2,1,1,1,1,2,2,1,2,2,2,2,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":17},{"county":"青禾县","town":"三官镇","name":"陈楼村","n":3,"level":0,"items":[["户线断",2,0,[1,2,1,1,1,1,1,1,0,0,1,1,1,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",1,0,[2,1,0,0,1,1,1,2,2,2,2,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":18},{"county":"青禾县","town":"三官镇","name":"陆庄村","n":3,"level":0,"items":[["网速慢",2,0,[2,2,0,0,0,0,0,1,1,1,2,2,2,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",1,0,[1,1,1,1,1,1,1,1,1,0,0,1,1,1],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"]],"key":19},{"county":"青禾县","town":"三官镇","name":"前霍村","n":2,"level":0,"items":[["主干或配线光路",2,0,[0,0,0,0,0,0,0,0,2,2,2,2,2,2],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":20},{"county":"白石县","town":"石门镇","name":"黄土坡村","n":2,"level":0,"items":[["户线断",2,0,[0,0,0,0,0,0,0,0,0,1,1,1,2,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":21},{"county":"临港实验区","town":"大马乡","name":"桐树村","n":3,"level":0,"items":[["主干或配线光路",1,0,[1,1,1,1,1,1,1,0,0,0,1,1,1,1],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",1,0,[1,2,2,2,1,1,2,2,2,2,2,2,2,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",1,0,[1,1,1,1,1,1,1,2,1,1,1,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":22},{"county":"临港实验区","town":"大马乡","name":"后宫村","n":3,"level":0,"items":[["户线断",1,0,[1,1,0,0,0,0,1,1,1,1,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",1,0,[0,0,0,0,0,0,0,0,0,0,0,0,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[0,0,0,0,0,0,0,1,1,1,1,1,1,1],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":23},{"county":"青禾县","town":"八岗镇","name":"李家寨村","n":3,"level":0,"items":[["户线断",1,0,[1,1,1,1,0,1,1,1,1,1,1,1,0,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",1,0,[1,0,0,0,0,0,0,0,0,0,0,0,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[0,0,0,0,0,0,0,1,1,1,1,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":24},{"county":"白石县","town":"龙王乡","name":"下河村","n":3,"level":0,"items":[["户线断",1,0,[1,1,0,0,0,0,0,0,0,0,1,1,1,1],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",1,0,[0,1,1,1,1,1,1,1,0,0,1,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[1,1,1,1,1,0,0,1,1,1,1,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":25},{"county":"白石县","town":"龙王乡","name":"桃园村","n":3,"level":0,"items":[["主干或配线光路",1,0,[0,0,0,0,0,0,1,1,1,1,2,2,2,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",1,0,[1,0,0,0,0,0,0,0,0,0,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",1,0,[1,1,0,0,0,0,0,1,1,1,1,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":26},{"county":"临港实验区","town":"营前镇","name":"寨东村","n":2,"level":0,"items":[["网速慢",1,0,[0,0,0,0,0,0,1,1,1,1,1,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[1,1,1,1,0,0,1,1,1,1,1,2,2,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":27},{"county":"临港实验区","town":"大马乡","name":"胡庄村","n":2,"level":0,"items":[["主干或配线光路",1,0,[1,1,0,0,0,0,1,1,1,1,1,1,1,1],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[1,1,1,1,0,0,1,1,1,1,1,1,2,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":28},{"county":"临港实验区","town":"郑港街道","name":"裕鸿世界港","n":2,"level":0,"items":[["主干或配线光路",1,0,[0,0,0,0,0,0,0,0,0,0,0,0,0,1],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[2,2,1,1,1,1,1,0,0,0,0,0,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":29},{"county":"青禾县","town":"八岗镇","name":"双桥村","n":2,"level":0,"items":[["户线断",1,0,[0,0,0,0,0,0,0,0,0,0,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",1,0,[1,1,1,0,0,1,1,2,2,2,2,2,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":30},{"county":"临港实验区","town":"营前镇","name":"柳河村","n":1,"level":0,"items":[["户线断",1,0,[0,0,0,0,0,0,0,0,1,1,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":31},{"county":"临港实验区","town":"滨河街道","name":"永和花园","n":1,"level":0,"items":[["主干或配线光路",1,0,[1,1,2,2,1,1,1,1,1,0,0,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":32},{"county":"临港实验区","town":"滨河街道","name":"祥云和苑","n":1,"level":0,"items":[["主干或配线光路",1,0,[0,0,0,0,0,0,0,0,0,0,0,0,1,1],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":33},{"county":"临港实验区","town":"滨河街道","name":"云筑国际小区","n":1,"level":0,"items":[["网速慢",1,0,[0,0,0,0,1,1,1,2,2,2,2,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":34},{"county":"临港实验区","town":"郑港街道","name":"润丰悦尚小区","n":1,"level":0,"items":[["户线断",1,0,[0,0,0,0,0,0,0,0,1,1,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":35},{"county":"青禾县","town":"八岗镇","name":"王庄村","n":1,"level":0,"items":[["主干或配线光路",1,0,[0,0,0,0,0,0,0,0,0,0,1,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":36},{"county":"青禾县","town":"三官镇","name":"铁李村","n":1,"level":0,"items":[["网速慢",1,0,[1,1,1,1,2,2,1,1,1,1,1,0,0,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":37},{"county":"白石县","town":"石门镇","name":"石门村","n":1,"level":0,"items":[["户线断",1,0,[1,1,1,1,1,1,1,1,2,2,2,2,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":38},{"county":"白石县","town":"龙王乡","name":"上河村","n":1,"level":0,"items":[["网速慢",1,0,[0,0,0,0,0,0,0,0,0,0,0,0,0,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":39}],"regional":true,"axis":["2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"month":86,"categories":[["户线断",51],["主干/配线光路故障",34],["网速慢",27]],"counties":[["临港实验区",71],["白石县",20],["青禾县",21]]},"15":{"source":"内置模拟数据","period":"2026-12-08 至 2026-12-22","days":15,"complete":true,"total":192,"today":24,"prior":171,"series":[9,9,12,8,6,11,12,13,12,18,9,20,14,15,24],"dates":["2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"focus":5,"watch":3,"places":[{"county":"临港实验区","town":"营前镇","name":"前营村","n":7,"level":3,"items":[["户线断",7,3,[0,0,0,0,0,0,0,1,2,3,5,5,6,7],"外力破坏-无人机作业(5)","联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标"]],"key":0},{"county":"临港实验区","town":"大马乡","name":"南岗村","n":6,"level":3,"items":[["户线断",6,3,[0,0,0,0,0,0,0,1,2,3,3,4,5,6],"施工破坏(6)","联系村委/施工方确认修路或下水道施工范围；安排装维驻点巡线，对跨越段做临时保护或迁改"]],"key":1},{"county":"白石县","town":"龙王乡","name":"龙王村","n":7,"level":3,"items":[["户线断",5,3,[2,2,2,2,2,3,3,3,5,4,4,4,5,5],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",1,0,[1,1,0,0,0,0,0,0,1,1,1,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[3,4,4,3,3,2,2,2,2,2,2,2,2,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":2},{"county":"临港实验区","town":"滨河街道","name":"翠湖苑","n":5,"level":3,"items":[["主干或配线光路",5,3,[0,0,0,0,0,0,0,0,1,2,3,3,4,5],"设备/光路老化(3)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":3},{"county":"临港实验区","town":"大马乡","name":"桐树村","n":7,"level":2,"items":[["户线断",3,2,[3,4,4,4,2,2,3,3,4,4,4,4,3,3],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",2,0,[1,1,1,1,1,1,1,1,1,1,2,2,2,2],"局端/数据异常(2)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",2,0,[1,2,2,2,2,2,2,3,3,2,2,2,2,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":4},{"county":"临港实验区","town":"滨河街道","name":"名门郡景小区","n":7,"level":2,"items":[["网速慢",3,2,[2,1,2,2,2,3,2,2,2,2,2,2,2,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",2,0,[1,1,1,1,1,1,1,1,0,0,1,1,1,2],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",2,0,[1,1,1,2,2,2,2,2,2,2,2,2,2,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":5},{"county":"临港实验区","town":"郑港街道","name":"河东第二安置区","n":7,"level":2,"items":[["户线断",3,2,[2,1,2,2,2,2,2,2,2,2,2,2,3,3],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",2,0,[0,0,0,0,0,0,0,0,0,1,1,2,2,2],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",2,0,[2,2,2,2,1,1,1,1,3,2,2,2,2,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":6},{"county":"青禾县","town":"八岗镇","name":"杏花村","n":7,"level":2,"items":[["主干或配线光路",3,2,[2,2,2,2,2,2,2,2,2,3,2,2,2,3],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",3,2,[2,2,2,2,2,3,3,3,4,3,3,3,3,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",1,0,[2,2,3,3,3,3,3,2,2,2,2,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":7},{"county":"临港实验区","town":"营前镇","name":"马坊村","n":6,"level":2,"items":[["户线断",3,2,[3,3,2,2,2,2,2,2,2,2,3,2,2,3],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",2,0,[2,2,2,2,2,2,3,3,2,2,2,2,2,2],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[1,2,2,2,2,2,2,2,2,2,2,2,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":8},{"county":"临港实验区","town":"大马乡","name":"北岗村","n":6,"level":2,"items":[["主干或配线光路",3,2,[2,2,1,2,2,2,2,2,2,2,3,3,3,3],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",2,0,[2,2,2,2,2,2,2,1,1,2,3,3,3,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",1,0,[4,4,4,2,2,2,2,2,2,2,2,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":9},{"county":"临港实验区","town":"大马乡","name":"门张村","n":6,"level":2,"items":[["户线断",3,2,[3,3,3,3,2,1,1,1,2,2,2,2,2,3],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",3,2,[2,2,2,2,2,2,2,2,2,3,3,3,3,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":10},{"county":"临港实验区","town":"滨河街道","name":"滨河第一安置区","n":6,"level":2,"items":[["户线断",3,2,[1,1,1,0,0,1,1,1,1,1,1,2,2,3],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",2,0,[2,2,2,2,2,2,2,2,2,2,2,2,2,2],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[2,2,1,1,1,1,2,2,2,2,2,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":11},{"county":"临港实验区","town":"郑港街道","name":"河东第四安置区","n":6,"level":2,"items":[["户线断",3,2,[2,3,3,3,3,2,1,1,1,1,1,1,3,3],"外力破坏-车辆/挂断(2)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",2,0,[2,2,2,2,2,2,1,1,1,1,1,1,1,2],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[2,2,2,2,2,2,2,2,2,1,2,2,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":12},{"county":"青禾县","town":"三官镇","name":"陈楼村","n":6,"level":2,"items":[["户线断",3,2,[1,2,2,2,2,2,2,2,2,2,2,2,2,3],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",2,0,[2,2,2,2,3,3,3,4,4,3,2,2,2,2],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[0,1,1,1,1,1,1,1,1,1,1,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":13},{"county":"青禾县","town":"三官镇","name":"铁李村","n":6,"level":2,"items":[["网速慢",3,2,[3,2,2,2,2,2,2,2,2,2,2,2,2,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",2,0,[2,2,2,2,2,3,4,3,3,3,2,2,2,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",1,0,[1,2,2,2,2,2,2,2,2,1,1,1,1,1],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":14},{"county":"临港实验区","town":"郑港街道","name":"锦绣枣园小区","n":5,"level":2,"items":[["网速慢",3,2,[2,2,2,2,2,2,2,2,2,2,2,3,3,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",2,0,[2,2,2,2,3,3,3,2,3,3,3,3,2,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":15},{"county":"白石县","town":"石门镇","name":"杨树沟村","n":4,"level":2,"items":[["网速慢",3,2,[1,1,1,1,2,2,2,2,2,1,1,2,2,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[2,2,2,2,2,2,2,1,1,1,1,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":16},{"county":"临港实验区","town":"郑港街道","name":"锦绣荷园","n":3,"level":2,"items":[["户线断",3,2,[0,0,0,0,0,0,0,0,0,0,1,2,2,3],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":17},{"county":"青禾县","town":"三官镇","name":"张庄村","n":5,"level":1,"items":[["户线断",2,1,[2,2,1,1,1,1,1,0,0,0,0,0,1,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",2,0,[1,1,1,3,3,3,3,3,3,3,3,2,2,2],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[3,3,3,2,2,1,1,1,1,1,1,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":18},{"county":"临港实验区","town":"营前镇","name":"芦庄村","n":4,"level":1,"items":[["户线断",2,1,[2,1,1,1,1,1,1,1,1,1,1,2,2,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",2,0,[2,2,2,2,2,2,2,2,2,1,1,2,2,2],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":19},{"county":"临港实验区","town":"营前镇","name":"寨东村","n":6,"level":0,"items":[["网速慢",2,0,[2,2,2,2,2,0,1,1,1,1,1,1,1,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",2,0,[2,2,1,1,1,1,2,2,2,2,2,3,2,2],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",2,0,[1,2,3,3,3,2,2,2,2,2,2,2,2,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"]],"key":20},{"county":"白石县","town":"石门镇","name":"王庄村","n":6,"level":0,"items":[["网速慢",2,0,[1,1,1,1,1,0,0,0,0,0,1,1,1,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",2,0,[0,0,0,0,1,1,1,1,1,1,1,1,2,2],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",2,0,[4,3,3,3,3,3,3,2,2,3,3,3,3,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"]],"key":21},{"county":"临港实验区","town":"大马乡","name":"胡庄村","n":5,"level":0,"items":[["主干或配线光路",2,0,[1,1,1,1,1,1,2,2,2,2,1,1,1,2],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",2,0,[3,3,3,2,1,1,2,2,2,2,2,2,2,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",1,0,[2,2,2,2,3,3,3,2,2,1,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":22},{"county":"临港实验区","town":"郑港街道","name":"裕鸿世界港","n":5,"level":0,"items":[["网速慢",2,0,[2,2,2,2,2,2,2,2,2,2,1,1,2,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",2,0,[1,1,1,1,2,3,3,3,3,3,3,3,2,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",1,0,[1,1,1,1,1,1,0,0,0,0,0,0,0,1],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":23},{"county":"白石县","town":"石门镇","name":"石门村","n":5,"level":0,"items":[["户线断",2,0,[1,1,1,1,1,2,2,2,3,3,3,3,3,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",2,0,[0,1,1,1,2,2,2,2,2,2,2,2,2,2],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[2,1,1,2,2,2,2,2,2,2,2,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":24},{"county":"临港实验区","town":"大马乡","name":"后宫村","n":4,"level":0,"items":[["户线断",2,0,[1,1,1,1,1,1,2,2,2,2,1,1,1,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",1,0,[0,0,0,0,0,0,0,0,0,0,0,0,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[0,0,0,0,0,0,0,1,1,1,1,1,1,1],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":25},{"county":"临港实验区","town":"滨河街道","name":"永和花园","n":4,"level":0,"items":[["主干或配线光路",2,0,[3,2,3,2,2,2,2,2,2,2,2,3,2,2],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",1,0,[2,2,2,2,2,2,3,3,3,3,3,3,1,1],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",1,0,[2,2,2,2,2,3,2,2,2,2,1,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":26},{"county":"临港实验区","town":"滨河街道","name":"云筑国际小区","n":4,"level":0,"items":[["网速慢",2,0,[1,1,1,1,2,1,1,2,2,2,2,2,2,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[1,1,1,1,1,1,2,2,1,1,1,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",1,0,[2,2,2,3,3,3,2,2,2,2,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":27},{"county":"青禾县","town":"八岗镇","name":"李家寨村","n":4,"level":0,"items":[["户线断",2,0,[2,2,2,2,1,2,2,2,2,2,2,2,1,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",1,0,[2,2,2,1,1,1,1,1,1,0,0,0,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[1,1,1,1,1,1,0,1,1,1,1,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":28},{"county":"青禾县","town":"八岗镇","name":"双桥村","n":4,"level":0,"items":[["网速慢",2,0,[2,2,2,2,2,3,3,3,3,3,3,2,2,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",1,0,[2,2,2,2,2,1,0,0,0,0,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",1,0,[2,2,1,1,1,1,1,1,1,1,1,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":29},{"county":"青禾县","town":"三官镇","name":"陆庄村","n":4,"level":0,"items":[["户线断",2,0,[2,2,3,3,3,3,3,2,2,2,1,2,2,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",2,0,[2,2,2,2,2,2,2,3,3,3,2,2,2,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":30},{"county":"白石县","town":"石门镇","name":"黄土坡村","n":4,"level":0,"items":[["户线断",2,0,[2,2,2,2,2,2,1,0,0,1,1,1,2,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",1,0,[0,0,0,0,0,0,1,1,1,1,1,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[2,2,2,2,2,2,2,2,2,1,1,1,1,1],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":31},{"county":"白石县","town":"龙王乡","name":"下河村","n":4,"level":0,"items":[["网速慢",2,0,[1,2,2,2,2,2,1,1,1,1,2,2,2,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",1,0,[2,2,2,2,2,2,2,2,1,1,1,1,1,1],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",1,0,[3,3,3,2,2,2,2,3,2,2,2,2,2,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":32},{"county":"白石县","town":"龙王乡","name":"桃园村","n":4,"level":0,"items":[["主干或配线光路",2,0,[1,1,1,1,1,1,2,1,1,1,2,2,2,2],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",1,0,[1,1,1,1,1,1,1,1,1,0,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",1,0,[2,2,2,2,1,1,1,2,2,2,1,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":33},{"county":"临港实验区","town":"郑港街道","name":"润丰悦尚小区","n":3,"level":0,"items":[["主干或配线光路",2,0,[0,0,0,0,0,2,2,2,2,2,2,2,2,2],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",1,0,[1,1,1,1,1,1,0,0,1,1,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":34},{"county":"青禾县","town":"三官镇","name":"前霍村","n":3,"level":0,"items":[["主干或配线光路",2,0,[0,0,0,0,0,0,0,0,2,2,2,2,2,2],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",1,0,[0,0,0,0,1,1,1,1,1,1,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":35},{"county":"临港实验区","town":"滨河街道","name":"祥云和苑","n":2,"level":0,"items":[["主干或配线光路",1,0,[2,2,2,1,1,1,1,1,0,0,0,0,1,1],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",1,0,[1,2,2,2,2,2,2,1,1,1,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":36},{"county":"白石县","town":"龙王乡","name":"上河村","n":2,"level":0,"items":[["网速慢",1,0,[1,1,1,1,1,0,0,0,0,0,0,0,0,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",1,0,[2,2,3,2,2,2,1,1,1,1,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":37},{"county":"临港实验区","town":"营前镇","name":"后营村","n":1,"level":0,"items":[["户线断",1,0,[1,1,1,1,2,2,2,2,2,2,2,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":38},{"county":"临港实验区","town":"营前镇","name":"柳河村","n":1,"level":0,"items":[["户线断",1,0,[0,0,0,0,0,0,0,0,1,1,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":39},{"county":"青禾县","town":"八岗镇","name":"王庄村","n":1,"level":0,"items":[["主干或配线光路",1,0,[1,1,1,1,0,0,0,0,0,0,1,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":40}],"regional":true,"axis":["2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"month":178,"categories":[["户线断",83],["主干/配线光路故障",57],["网速慢",52]],"counties":[["临港实验区",116],["白石县",36],["青禾县",40]]},"30":{"source":"内置模拟数据","period":"2026-11-23 至 2026-12-22","days":30,"complete":true,"total":363,"today":24,"prior":341,"series":[11,10,7,8,12,10,11,13,15,9,14,17,11,12,11,9,9,12,8,6,11,12,13,12,18,9,20,14,15,24],"dates":["2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"focus":5,"watch":3,"places":[{"county":"临港实验区","town":"营前镇","name":"前营村","n":7,"level":3,"items":[["户线断",7,3,[0,0,0,0,0,0,0,1,2,3,5,5,6,7],"外力破坏-无人机作业(5)","联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标"]],"key":0},{"county":"白石县","town":"龙王乡","name":"龙王村","n":12,"level":3,"items":[["户线断",6,3,[4,4,4,4,4,4,4,4,5,5,5,5,6,6],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",4,2,[5,6,6,6,6,6,6,5,5,5,5,5,5,4],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",2,0,[3,3,2,2,2,2,2,2,3,3,2,2,2,2],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":1},{"county":"临港实验区","town":"大马乡","name":"桐树村","n":11,"level":3,"items":[["户线断",6,3,[4,5,5,5,5,5,6,6,7,7,6,6,6,6],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",3,2,[1,2,2,2,2,2,2,3,3,3,3,3,3,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",2,0,[2,2,2,2,2,2,1,1,1,1,2,2,2,2],"局端/数据异常(2)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":2},{"county":"青禾县","town":"三官镇","name":"陆庄村","n":11,"level":3,"items":[["户线断",6,3,[6,6,7,7,6,5,5,5,5,5,5,6,6,6],"外力破坏-车辆/挂断(3)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",4,2,[4,3,3,3,3,3,3,4,4,4,5,5,4,4],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[3,3,3,3,3,2,2,2,2,2,2,1,1,1],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":3},{"county":"白石县","town":"石门镇","name":"杨树沟村","n":10,"level":3,"items":[["网速慢",6,3,[4,4,4,4,5,4,4,4,4,4,4,5,5,6],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",2,0,[5,4,4,4,3,3,3,3,3,3,3,3,2,2],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",2,0,[3,3,3,3,3,2,2,2,2,2,2,2,2,2],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"]],"key":4},{"county":"临港实验区","town":"大马乡","name":"南岗村","n":6,"level":3,"items":[["户线断",6,3,[0,0,0,0,0,0,0,1,2,3,3,4,5,6],"施工破坏(6)","联系村委/施工方确认修路或下水道施工范围；安排装维驻点巡线，对跨越段做临时保护或迁改"]],"key":5},{"county":"临港实验区","town":"大马乡","name":"北岗村","n":13,"level":3,"items":[["主干或配线光路",5,3,[4,4,4,5,5,5,5,5,5,4,5,6,5,5],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",4,2,[4,4,4,4,4,4,4,3,3,4,5,5,4,4],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",4,2,[6,5,5,5,5,5,5,5,5,4,4,4,4,4],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":6},{"county":"临港实验区","town":"郑港街道","name":"河东第四安置区","n":13,"level":3,"items":[["户线断",5,3,[3,4,3,3,3,3,3,3,3,3,3,3,5,5],"外力破坏-车辆/挂断(2)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",4,2,[2,2,2,2,2,2,2,3,3,3,3,3,3,4],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",4,2,[4,4,4,4,4,4,4,4,4,4,5,5,5,4],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":7},{"county":"临港实验区","town":"滨河街道","name":"滨河第一安置区","n":12,"level":3,"items":[["户线断",5,3,[4,3,3,3,3,4,4,4,3,3,3,4,4,5],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",4,2,[4,4,5,5,5,5,4,4,5,4,4,4,4,4],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",3,2,[4,4,4,4,2,2,3,3,3,3,3,3,3,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":8},{"county":"临港实验区","town":"营前镇","name":"马坊村","n":11,"level":3,"items":[["户线断",5,3,[3,3,3,3,3,3,3,3,3,3,4,4,4,5],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",4,2,[2,2,2,2,2,2,3,3,3,3,3,4,4,4],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",2,0,[3,4,4,4,4,4,4,4,3,3,2,2,2,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":9},{"county":"临港实验区","town":"大马乡","name":"胡庄村","n":11,"level":3,"items":[["网速慢",5,3,[4,4,4,4,3,3,4,4,4,4,4,4,5,5],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",3,2,[4,3,3,3,3,3,4,4,4,3,3,2,2,3],"设备/光路老化(2)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",3,2,[3,3,3,3,4,4,4,4,4,3,3,3,3,3],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":10},{"county":"临港实验区","town":"滨河街道","name":"永和花园","n":11,"level":3,"items":[["主干或配线光路",5,3,[3,3,4,4,4,4,4,4,4,4,4,5,5,5],"设备/光路老化(2)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",3,2,[5,5,5,4,4,4,5,5,5,5,5,5,5,3],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",3,2,[5,5,4,4,4,5,5,5,4,4,4,4,3,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":11},{"county":"临港实验区","town":"滨河街道","name":"名门郡景小区","n":11,"level":3,"items":[["网速慢",5,3,[3,3,4,4,4,5,5,5,5,5,5,5,5,5],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",3,2,[1,1,1,1,1,1,1,1,1,1,2,2,2,3],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",3,2,[3,3,3,4,3,3,3,2,2,2,3,3,3,3],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":12},{"county":"青禾县","town":"三官镇","name":"铁李村","n":11,"level":3,"items":[["网速慢",5,3,[4,4,4,4,5,5,5,5,5,5,4,4,4,5],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",4,2,[4,4,4,4,4,5,6,6,5,5,4,4,4,4],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",2,0,[2,3,2,2,2,2,2,2,2,2,2,2,2,2],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":13},{"county":"白石县","town":"石门镇","name":"王庄村","n":11,"level":3,"items":[["户线断",5,3,[5,5,5,5,5,5,5,5,5,6,6,6,6,5],"外力破坏-车辆/挂断(2)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",4,2,[2,2,2,2,2,2,2,2,2,2,3,3,3,4],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",2,0,[0,0,0,0,1,1,1,1,1,1,1,1,2,2],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":14},{"county":"青禾县","town":"八岗镇","name":"双桥村","n":10,"level":3,"items":[["网速慢",5,3,[5,5,5,4,4,5,5,6,6,6,6,6,5,5],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",3,2,[4,4,4,3,3,3,3,3,3,3,4,3,3,3],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",2,0,[3,3,3,3,3,3,2,2,2,2,2,2,2,2],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":15},{"county":"青禾县","town":"三官镇","name":"陈楼村","n":10,"level":3,"items":[["主干或配线光路",5,3,[3,3,3,3,4,4,4,5,5,5,5,5,5,5],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",4,2,[3,4,4,4,4,4,4,4,4,3,4,4,3,4],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",1,0,[2,3,3,3,3,3,3,3,2,2,2,2,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":16},{"county":"白石县","town":"石门镇","name":"石门村","n":10,"level":3,"items":[["户线断",5,3,[3,3,3,3,3,4,4,4,5,5,5,5,5,5],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",3,2,[3,3,3,4,4,4,4,3,3,3,3,3,3,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",2,0,[1,2,2,1,2,2,2,2,2,2,2,2,2,2],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":17},{"county":"临港实验区","town":"大马乡","name":"门张村","n":8,"level":3,"items":[["户线断",5,3,[4,4,4,4,4,4,4,4,4,4,4,4,4,5],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",3,2,[2,2,2,2,2,2,2,2,2,3,3,3,3,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":18},{"county":"临港实验区","town":"滨河街道","name":"翠湖苑","n":5,"level":3,"items":[["主干或配线光路",5,3,[0,0,0,0,0,0,0,0,1,2,3,3,4,5],"设备/光路老化(3)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":19},{"county":"青禾县","town":"三官镇","name":"张庄村","n":12,"level":2,"items":[["户线断",4,2,[5,5,5,5,5,4,4,3,3,3,3,3,4,4],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",4,2,[5,5,5,5,5,5,5,5,5,4,4,4,3,4],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",4,2,[3,3,3,5,5,5,4,4,4,4,4,4,4,4],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":20},{"county":"临港实验区","town":"营前镇","name":"寨东村","n":11,"level":2,"items":[["网速慢",4,2,[5,5,4,4,4,3,4,4,4,4,4,3,3,4],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",4,2,[4,3,3,2,2,2,3,3,3,3,3,4,4,4],"设备/光路老化(2)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",3,2,[3,4,5,5,5,5,5,5,4,4,4,3,3,3],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"]],"key":21},{"county":"青禾县","town":"八岗镇","name":"杏花村","n":11,"level":2,"items":[["主干或配线光路",4,2,[3,3,3,3,3,3,3,3,3,4,4,4,3,4],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",4,2,[4,4,4,4,4,5,5,5,6,6,4,4,4,4],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",3,2,[6,6,6,6,5,5,5,5,5,5,5,5,4,3],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"]],"key":22},{"county":"临港实验区","town":"营前镇","name":"芦庄村","n":10,"level":2,"items":[["户线断",4,2,[4,4,4,4,3,3,3,2,2,2,2,4,4,4],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",3,2,[2,2,2,2,2,2,2,2,2,2,2,3,3,3],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",3,2,[4,4,4,4,4,4,4,4,4,4,4,4,3,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":23},{"county":"临港实验区","town":"郑港街道","name":"锦绣枣园小区","n":10,"level":2,"items":[["网速慢",4,2,[4,4,4,4,4,4,4,4,4,4,4,5,3,4],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",4,2,[4,4,4,4,5,4,4,4,4,4,4,4,4,4],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",2,0,[3,3,3,3,3,3,3,3,3,2,2,2,2,2],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":24},{"county":"临港实验区","town":"郑港街道","name":"河东第二安置区","n":10,"level":2,"items":[["户线断",4,2,[3,3,3,3,3,3,3,3,3,3,3,3,4,4],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",4,2,[4,4,4,4,4,3,3,3,4,4,4,4,4,4],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",2,0,[1,1,1,1,1,1,1,1,0,1,1,2,2,2],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":25},{"county":"白石县","town":"龙王乡","name":"下河村","n":10,"level":2,"items":[["主干或配线光路",4,2,[4,4,4,4,4,4,4,5,4,4,4,4,4,4],"局端/数据异常(2)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",3,2,[4,4,4,4,4,4,3,2,2,2,3,3,3,3],"外力破坏-车辆/挂断(2)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",3,2,[2,3,3,3,3,3,3,2,2,2,3,3,3,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":26},{"county":"临港实验区","town":"郑港街道","name":"裕鸿世界港","n":9,"level":2,"items":[["户线断",4,2,[3,3,3,3,4,5,5,5,4,4,4,4,4,4],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",3,2,[4,4,4,3,3,3,2,2,2,2,2,2,3,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",2,0,[2,2,2,2,2,2,2,2,2,2,2,1,1,2],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":27},{"county":"青禾县","town":"八岗镇","name":"李家寨村","n":9,"level":2,"items":[["户线断",4,2,[2,2,2,2,2,3,3,3,3,3,3,3,3,4],"外力破坏-车辆/挂断(2)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",3,2,[2,2,2,2,2,2,2,2,2,2,2,2,3,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",2,0,[2,2,2,2,2,2,2,3,3,3,3,3,2,2],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":28},{"county":"白石县","town":"石门镇","name":"黄土坡村","n":7,"level":2,"items":[["户线断",4,2,[4,4,4,4,4,4,4,4,4,5,5,4,4,4],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",2,0,[4,3,3,3,3,3,3,3,3,3,2,2,2,2],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",1,0,[0,0,0,0,0,0,1,1,1,1,1,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":29},{"county":"临港实验区","town":"大马乡","name":"后宫村","n":6,"level":2,"items":[["户线断",4,2,[4,3,3,3,3,3,4,4,4,4,4,3,3,4],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",1,0,[2,1,1,1,1,1,1,1,1,1,1,1,2,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[2,1,1,1,1,0,0,1,1,1,1,1,1,1],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":30},{"county":"白石县","town":"龙王乡","name":"桃园村","n":9,"level":2,"items":[["主干或配线光路",3,2,[3,2,2,2,2,2,3,3,3,3,4,3,3,3],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",3,2,[4,4,4,3,2,2,2,2,2,2,3,3,3,3],"外力破坏-车辆/挂断(2)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",3,2,[4,4,3,2,2,2,2,3,3,3,3,3,3,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":31},{"county":"临港实验区","town":"滨河街道","name":"云筑国际小区","n":8,"level":2,"items":[["网速慢",3,2,[2,2,2,2,3,3,3,4,4,4,4,4,4,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",3,2,[4,4,4,5,5,3,3,3,3,3,3,3,3,3],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",2,0,[1,1,1,1,1,1,2,2,2,2,2,2,2,2],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":32},{"county":"临港实验区","town":"郑港街道","name":"润丰悦尚小区","n":7,"level":2,"items":[["网速慢",3,2,[5,5,5,5,5,5,5,5,4,4,3,3,3,3],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",2,0,[3,3,3,3,3,3,2,1,2,2,2,2,2,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["主干或配线光路",2,0,[2,2,2,2,2,4,4,4,4,4,4,3,3,2],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":33},{"county":"青禾县","town":"三官镇","name":"前霍村","n":6,"level":2,"items":[["主干或配线光路",3,2,[2,2,2,2,2,2,2,2,4,3,3,3,3,3],"局端/数据异常(2)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["网速慢",2,0,[2,2,2,2,2,2,2,2,2,2,2,2,2,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["户线断",1,0,[1,1,1,1,2,2,2,2,2,2,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":34},{"county":"白石县","town":"龙王乡","name":"上河村","n":6,"level":2,"items":[["户线断",3,2,[3,3,4,4,3,3,3,3,3,3,3,3,3,3],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"],["网速慢",2,0,[3,3,3,2,2,2,2,2,2,2,2,1,1,2],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"],["主干或配线光路",1,0,[2,2,2,1,1,1,1,1,1,1,1,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":35},{"county":"临港实验区","town":"滨河街道","name":"祥云和苑","n":5,"level":2,"items":[["主干或配线光路",3,2,[2,2,2,2,2,2,2,2,2,2,2,2,3,3],"局端/数据异常(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",2,0,[3,4,4,4,4,4,3,3,3,3,3,3,3,2],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":36},{"county":"临港实验区","town":"营前镇","name":"后营村","n":4,"level":2,"items":[["户线断",3,2,[3,3,2,2,3,3,3,3,3,3,3,3,3,3],"外力破坏-车辆/挂断(1)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["主干或配线光路",1,0,[1,1,1,1,1,1,1,1,1,1,1,1,1,1],"待现场排查确认","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"]],"key":37},{"county":"临港实验区","town":"郑港街道","name":"锦绣荷园","n":3,"level":2,"items":[["户线断",3,2,[0,0,0,0,0,0,0,0,0,0,1,2,2,3],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":38},{"county":"青禾县","town":"八岗镇","name":"王庄村","n":5,"level":0,"items":[["主干或配线光路",2,0,[1,1,1,1,1,1,1,1,1,1,2,2,2,2],"设备/光路老化(1)","对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"],["户线断",2,0,[3,3,3,3,3,3,2,2,2,2,2,2,2,2],"外力破坏-车辆/挂断(2)","排查村口/道路跨越段皮线垂度，抬高过路线缆高度"],["网速慢",1,0,[3,3,3,3,3,2,2,2,1,1,1,1,1,1],"待现场排查确认","核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"]],"key":39},{"county":"临港实验区","town":"营前镇","name":"柳河村","n":1,"level":0,"items":[["户线断",1,0,[0,0,0,0,0,0,0,0,1,1,1,1,1,1],"待现场排查确认","同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"]],"key":40}],"regional":true,"axis":["2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"month":341,"categories":[["主干/配线光路故障",100],["户线断",151],["网速慢",112]],"counties":[["临港实验区",203],["白石县",75],["青禾县",85]]}},{"3":{"source":"访谈复现 · 合成数据","period":"2026-12-20 至 2026-12-22","days":3,"complete":true,"total":2,"today":1,"prior":4,"series":[0,1,1],"dates":["2026-12-20","2026-12-21","2026-12-22"],"focus":5,"watch":3,"places":[{"county":"示例区","town":"示例乡","name":"大营村","n":2,"level":1,"items":[["户线断",2,1,[0,0,0,0,0,0,0,1,2,3,4,3,3,2],"外力破坏-无人机作业(2)","联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标"]],"key":0}],"regional":true,"axis":["2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"month":null,"categories":[["户线断",2]],"counties":[["示例区",2]]},"7":{"source":"访谈复现 · 合成数据","period":"2026-12-16 至 2026-12-22","days":7,"complete":true,"total":7,"today":1,"prior":null,"series":[1,1,1,2,0,1,1],"dates":["2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"focus":5,"watch":3,"places":[{"county":"示例区","town":"示例乡","name":"大营村","n":7,"level":3,"items":[["户线断",7,3,[0,0,0,0,0,0,0,1,2,3,5,5,6,7],"外力破坏-无人机作业(7)","联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标"]],"key":0}],"regional":true,"axis":["2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"month":null,"categories":[["户线断",7]],"counties":[["示例区",7]]},"15":{"source":"访谈复现 · 合成数据","period":"2026-12-08 至 2026-12-22","days":15,"complete":false,"total":7,"today":1,"prior":null,"series":[null,null,null,null,null,null,null,null,1,1,1,2,0,1,1],"dates":["2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"focus":5,"watch":3,"places":[{"county":"示例区","town":"示例乡","name":"大营村","n":7,"level":3,"items":[["户线断",7,3,[0,0,0,0,0,0,0,1,2,3,5,5,6,7],"外力破坏-无人机作业(7)","联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标"]],"key":0}],"regional":true,"axis":["2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"month":null,"categories":[["户线断",7]],"counties":[["示例区",7]]},"30":{"source":"访谈复现 · 合成数据","period":"2026-11-23 至 2026-12-22","days":30,"complete":false,"total":7,"today":1,"prior":null,"series":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1,2,0,1,1],"dates":["2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"focus":5,"watch":3,"places":[{"county":"示例区","town":"示例乡","name":"大营村","n":7,"level":3,"items":[["户线断",7,3,[0,0,0,0,0,0,0,1,2,3,5,5,6,7],"外力破坏-无人机作业(7)","联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标"]],"key":0}],"regional":true,"axis":["2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"],"month":null,"categories":[["户线断",7]],"counties":[["示例区",7]]}},{"3":{"source":"单表演练 · 模拟数据","period":"2026-12-17 至 2026-12-19","days":3,"complete":true,"total":4,"today":2,"prior":null,"series":[1,1,2],"dates":["2026-12-17","2026-12-18","2026-12-19"],"focus":5,"watch":3,"places":[{"county":"示例区","town":"示例乡","name":"大营村","n":4,"level":2,"items":[["户线断",4,2,[0,0,0,0,0,0,0,0,0,0,1,2,3,4],"外力破坏-无人机作业(4)","联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标"]],"key":0}],"regional":true,"axis":["2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19"],"month":null,"categories":[["户线断",4]],"counties":[["示例区",4]]},"7":{"source":"单表演练 · 模拟数据","period":"2026-12-13 至 2026-12-19","days":7,"complete":false,"total":5,"today":2,"prior":null,"series":[null,null,null,1,1,1,2],"dates":["2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19"],"focus":5,"watch":3,"places":[{"county":"示例区","town":"示例乡","name":"大营村","n":5,"level":3,"items":[["户线断",5,3,[0,0,0,0,0,0,0,0,0,0,1,2,3,5],"外力破坏-无人机作业(5)","联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标"]],"key":0}],"regional":true,"axis":["2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19"],"month":null,"categories":[["户线断",5]],"counties":[["示例区",5]]},"15":{"source":"单表演练 · 模拟数据","period":"2026-12-05 至 2026-12-19","days":15,"complete":false,"total":5,"today":2,"prior":null,"series":[null,null,null,null,null,null,null,null,null,null,null,1,1,1,2],"dates":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19"],"focus":5,"watch":3,"places":[{"county":"示例区","town":"示例乡","name":"大营村","n":5,"level":3,"items":[["户线断",5,3,[0,0,0,0,0,0,0,0,0,0,1,2,3,5],"外力破坏-无人机作业(5)","联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标"]],"key":0}],"regional":true,"axis":["2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19"],"month":null,"categories":[["户线断",5]],"counties":[["示例区",5]]},"30":{"source":"单表演练 · 模拟数据","period":"2026-11-20 至 2026-12-19","days":30,"complete":false,"total":5,"today":2,"prior":null,"series":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1,2],"dates":["2026-11-20","2026-11-21","2026-11-22","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19"],"focus":5,"watch":3,"places":[{"county":"示例区","town":"示例乡","name":"大营村","n":5,"level":3,"items":[["户线断",5,3,[0,0,0,0,0,0,0,0,0,0,1,2,3,5],"外力破坏-无人机作业(5)","联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标"]],"key":0}],"regional":true,"axis":["2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19"],"month":null,"categories":[["户线断",5]],"counties":[["示例区",5]]}}];
+const el=id=>document.getElementById(id);
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const icons={
+ upload:'M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5',
+ overview:'M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v6H3z M14 15h7v6h-7z',
+ places:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16m6-14v16',
+ trend:'M3 3v18h18 M6 15l5-5 4 3 6-8 M16 5h5v5',
+ brief:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h6',
+ share:'M12 15V2m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2',
+ calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4M17 3v4M3 11h18',
+ close:'M6 6l12 12M6 18 18 6',check:'M4 12l5 5L20 6',right:'M9 6l6 6-6 6',down:'M6 9l6 6 6-6',
+ search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',
+ shield:'M12 2 3 6v5c0 5 5 9 9 11 4-2 9-6 9-11V6z M8 12l3 3 5-6',
+ copy:'M9 9h12v12H9z M5 15H3V3h12v2',download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+ sort:'M8 4v16m-4-4 4 4 4-4M16 20V4m-4 4 4-4 4 4'
+};
+const I=id=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[id]+'"/></svg>';
+const levelNames=['常规','苗头','关注','重点预警'], colors=['#668199','#1674d9','#d68100','#e53935'];
+const sampleTitles=['综合样本','双表复现','单张周表','本次导入'];
+const titles=['预警总览','片区清单','全区趋势','研判简报'];
+const tag=l=>'<span class="tag l'+l+'">'+levelNames[l]+'</span>';
+const label=(l,name)=>'<span class="label l'+l+'"><i class="dot"></i>'+name+'</span>';
+const md=s=>s.slice(5).replace('-','/');
+const period=d=>d.dates[0].slice(0,4)+' 年 '+md(d.dates[0])+' – '+md(d.dates[d.dates.length-1]);
+const delta=d=>d.prior===null?'上期覆盖不足':d.total===d.prior?'与上期持平':'较上期 '+(d.total>d.prior?'增加 ':'减少 ')+Math.abs(d.total-d.prior)+' 起';
+const tab=(p,name)=>'<button class="plain mini" data-tab="'+p+'">'+name+I('right')+'</button>';
+const regions=()=>d.places.filter(p=>!county||p.county===county);
+const count=l=>d.places.filter(p=>p.level===l).length;
+const info=t=>'<div class="caption">'+I('shield')+'<p>'+t+'</p></div>';
+const legend='<div class="line">'+label(3,'重点')+label(2,'关注')+label(1,'苗头')+'</div>';
+const names=['总览','片区','趋势','简报'];
+let sample=0,days=7,page=0,county='',level=-1,query='',byCount=false,d,dayIndex=6;
+let lastFocus=null;
+function showSheet(title,body){
+ const s=el('sheet');
+ if(!s.open)lastFocus=document.activeElement;
+ el('sheetTitle').textContent=title;
+ el('sheetBody').innerHTML=body;
+ if(!s.open){if(s.showModal)s.showModal();else s.setAttribute('open','')}
+ s.scrollTop=0
+}
+function hideSheet(){
+ const s=el('sheet');
+ if(s.close)s.close();else s.removeAttribute('open');
+ if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})
+}
+function spark(values,large=false,l=1){
+ const w=large?160:64,h=large?76:32,m=Math.max(1,...values.map(x=>x??0));
+ const pts=values.map((v,i)=>v==null?null:[5+(w-10)*i/Math.max(1,values.length-1),h-6-(h-16)*v/m]).filter(Boolean);
+ if(!pts.length)return '';
+ const end=pts[pts.length-1],path='M'+pts.map(p=>p.join(' ')).join(' L'),stroke=large?'white':colors[l];
+ return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'+
+  (large?'<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="white" stop-opacity=".4"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient></defs><path d="'+path+' L'+end[0]+' '+h+' H'+pts[0][0]+' Z" fill="url(#fade)"/>':'')+
+  '<path d="'+path+'" stroke="'+stroke+'" stroke-width="'+(large?2.6:2)+'" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="'+end[0]+'" cy="'+end[1]+'" r="'+(large?4.4:2.5)+'" fill="'+stroke+'" stroke="'+(large?'#ffffff55':'none')+'" stroke-width="5"/></svg>'
+}
+function selectCounty(){
+ const options=[...new Set(d.places.map(p=>p.county))];
+ return '<label class="select"><span>'+escapeText(county||'全部区县')+'</span>'+I('down')+'<select id="county" aria-label="筛选区县"><option value="">全部区县</option>'+
+ options.map(c=>'<option '+(county===c?'selected':'')+'>'+escapeText(c)+'</option>').join('')+'</select></label>'
+}
+function mapPanel(){
+ if(!regions().length)return '<div class="card pad empty">当前窗口没有可定位的区域事件。<p class="muted">可切换统计周期或查看导入结果。</p></div>';
+ const list=regions().slice(0,5);
+ const coords=[[],[[50,58]],[[26,42],[72,69]],[[21,40],[51,76],[77,39]],[[21,40],[51,76],[77,39],[84,80]],[[21,40],[51,76],[77,39],[84,80],[13,84]]][list.length];
+ const marks=list.map((p,i)=>{
+  const full=escapeText(p.name),[x,y]=coords[i];
+  return '<button class="mark l'+p.level+'" style="left:'+x+'%;top:'+y+'%" data-place="'+p.key+'" aria-label="'+full+'，'+p.n+' 起，'+levelNames[p.level]+'"><b>'+p.n+'</b>'+(i<3?'<span>'+full+'</span>':'')+'</button>'
+ }).join('');
+ return '<div class="card"><div class="cardhead"><h2>片区风险地图</h2>'+selectCounty()+'</div><div class="map" role="group" aria-label="按预警排序的前五处片区，位置仅作示意">'+
+ '<svg viewBox="0 0 380 218" preserveAspectRatio="none" aria-hidden="true"><defs> <pattern id="city" width="82" height="62" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)"> <rect width="82" height="62" fill="#e7eef5"/> <path d="M0 1H82M1 0V62M1 26H42V0M26 26V62M26 46H82M60 46V0M60 17H82" stroke="#fff" fill="none" stroke-width="2"/> <path d="M6 6h14v6H6zM25 6h11v15H25zM7 16h12v5H7zM48 6h7v18H48zM31 32h23v8H31zM66 25h11v14H66zM5 33h13v8H5zM6 47h12v9H6zM33 50h13v7H33zM54 50h21v6H54z" fill="#d5e1ec"/> </pattern> <pattern id="north" width="70" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"> <rect width="70" height="48" fill="#e0eaf2"/><path d="M0 0H70V48H0zM21 0V48M47 21V48M21 21H70M0 27H21" stroke="white" stroke-width="2" fill="none"/> <path d="M5 6h10v14H5zM28 5h16v9H28zM49 5h16v9H49zM28 26h15v16H28zM55 26h10v15H55zM5 32h9v11H5z" fill="#cfdeeb"/></pattern> <path id="arteries" d="M-8 34L63 49Q91 50 113 34L181 -8M9 -4L42 54Q68 92 62 129L58 232M-12 158L66 126L145 115L220 91L302 92L397 71M91 231L104 162L169 82L208 23L234 -11M224 234L216 147L184 57L172 -12M385 195L276 186L184 204L87 200L-3 216M385 27L282 57Q254 69 264 105L317 225M332 -20L300 60L327 126L383 171M-5 77L34 88L152 79L241 42L295 -20M112 -9L116 43L125 95L152 144L172 229"/> <path id="river" d="M-12 126Q22 140 47 125T110 94Q146 87 174 105C213 134 238 136 275 123S352 113 395 72"/></defs><path fill="url(#city)" d="M0 0H380V218H0Z"/><path d="M0 0H154L129 76L66 119L0 74Z M222 0H380V85L346 91L251 113Z M189 190L302 113L380 127V218H200Z" fill="url(#north)"/><path fill="#c1e1d4" d="M1 7L38 14L32 40L4 33Z M127 17L147 11L158 26L140 47L121 34Z M179 98L215 79L217 119L202 120Z M240 163L268 145L283 173L254 183Z M326 10L352 13L338 41L313 40Z M22 156L40 152L42 178L15 188Z M82 197L123 188L132 208L96 222Z M334 132L355 128L365 155L345 142Z"/><path d="M236 119Q210 127 217 158T169 229" fill="none" stroke="#9ccff0" stroke-width="7"/><use href="#river" fill="none" stroke="#c8e3de" stroke-width="24"/><use href="#river" fill="none" stroke="#8fc8f1" stroke-width="15"/><use href="#arteries" stroke="#c6d6e3" stroke-width="6" fill="none"/><use href="#arteries" stroke="#fff" stroke-width="4" fill="none"/><path d="M291 218L292 202 280 176 279 155 305 136 357 116 381 139" stroke="#839fbb" stroke-dasharray="5 4" fill="none"/></svg><div class="compass" aria-hidden="true">N</div>'+marks+'</div><div class="mapnote">'+legend+'<span class="muted">示意图 · 片区合计 / 起</span></div></div>'
+}
+function row(p,detail=false){
+ const top=p.items[0],name=escapeText(p.name),place=escapeText(p.county)+' · '+escapeText(p.town);
+ return '<button class="area l'+p.level+'" data-place="'+p.key+'"><div class="grow"><div class="line"><b>'+name+'</b>'+tag(p.level)+'</div><p class="muted">'+(detail?place:escapeText(top[0])+' · '+escapeText(p.county))+'</p></div>'+
+ (detail?'':'<span class="tiny">'+spark(top[3],false,p.level)+'</span>')+'<span class="num">'+p.n+' <span class="mini">起</span></span>'+I('right')+'</button>'
+}
+function overview(){
+ const marks=count(3),watch=count(2);
+ const top=regions().slice(0,3);
+ return '<div class="card kpi"><div class="hero"><div class="between"><h2>近 '+days+' 天独立事件</h2><div class="stamp">'+I('calendar')+'截至 '+d.dates.at(-1).replaceAll('-','.')+'</div></div>'+
+ '<div class="huge"><strong>'+d.total+'</strong>起</div><div class="shift">'+(d.prior==null?'上期覆盖不足':d.prior===d.total?'与上期持平':'较上期 <b>'+(d.total>d.prior?'+':'−')+Math.abs(d.total-d.prior)+'</b> 起')+'</div>'+
+ '<button class="miniChart" aria-label="查看每日新增趋势" data-tab="2">'+spark(d.series,true)+'</button></div>'+
+ '<div class="metrics"><button data-filter="3">'+label(3,'重点预警')+'<strong class="hot l3">'+marks+'<span>处</span></strong></button><button data-filter="2">'+label(2,'关注片区')+'<strong class="hot l2">'+watch+'<span>处</span></strong></button>'+
+ '<button data-tab="2"><span class="label">截止日新增</span><strong>'+d.today+'<span>起</span></strong></button></div></div>'+
+ mapPanel()+(top.length?'<div class="card"><div class="cardhead"><h2>'+(top.some(p=>p.level>1)?'优先排查':'片区概况')+'</h2>'+tab(1,'查看全部')+'</div><div class="rows">'+top.map(p=>row(p)).join('')+'</div></div>':'')+
+ info((imported()&&!d.audit.example?'本机单表分析。':'合成演示数据。')+'区县筛选只作用于地图和清单，预警按同片区同类故障计数。')
+}
+function listContent(){
+ const subset=regions().filter(p=>(level<0||p.level===level)&&[p.name,p.town,p.county,...p.items.map(t=>t[0])].join(' ').includes(query.trim()));
+ if(byCount)subset.sort((a,b)=>b.n-a.n||b.level-a.level);
+ el('matches').textContent='共 '+subset.length+' 处';
+ el('placeRows').innerHTML=subset.map(p=>row(p,true)).join('')||'<div class="empty">当前条件下没有匹配片区<button class="plain" id="clear">清除筛选</button></div>'
+}
+function listPage(){
+ return '<div class="between"><h2>片区清单</h2>'+selectCounty()+'</div><label class="search">'+I('search')+'<input type="search" autocomplete="off" id="search" placeholder="搜索村名、小区或故障类别" aria-label="搜索片区" value="'+escapeText(query)+'"></label>'+
+ '<div class="filters">'+[-1,3,2,1,0].map(l=>'<button data-filter="'+l+'" aria-pressed="'+(l===level)+'">'+(l===-1?'全部':levelNames[l])+'</button>').join('')+'</div>'+
+ '<div class="card"><div class="cardhead"><b class="muted" id="matches"></b><button id="sort" class="plain mini">'+I('sort')+(byCount?'频次优先':'预警优先')+'</button></div><div class="rows" id="placeRows"></div></div>'+
+ info('片区数字为各类独立事件总数。单个片区按最高预警等级显示一次。')
+}
+function distribution(title,values){
+ if(!values.length)return '<div class="card pad"><h2>'+title+'</h2><p class="muted block">本期暂无可统计事件</p></div>';
+ let peak=Math.max(1,...values.map(x=>x[1]));
+ return '<div class="card pad"><h2>'+title+'</h2>'+values.map(([name,n])=>'<div class="summaryrow"><div class="between"><span>'+escapeText(name)+'</span><b>'+n+' 起 <span class="muted"> · '+Math.round(n*1000/Math.max(1,d.total))/10+'%</span></b></div><div class="track"><i style="width:'+(100*n/peak)+'%"></i></div></div>').join('')+'</div>'
+}
+function trend(){
+ const max=Math.max(1,...d.series.map(v=>v??0));
+ return '<div class="card pad"><div class="between"><h2>全区每日新增</h2><span class="muted">独立事件 / 起</span></div><p class="muted" style="margin-top:4px">'+period(d)+'</p><div class="bars">'+
+ d.series.map((v,i)=>'<button data-day="'+i+'" aria-label="'+md(d.dates[i])+(v===null?' 未覆盖':(' '+v+' 起'))+'" aria-pressed="'+(i===dayIndex)+'" '+(v===null?'disabled':'')+'>'+(v===null?'–':(days<=7?v:'')+'<i style="height:'+v/max*80+'%"></i>')+'</button>').join('')+'</div><div class="between muted"><span>'+md(d.dates[0])+'</span><span>日峰值 '+Math.max(0,...d.series)+' 起</span><span>'+md(d.dates.at(-1))+'</span></div>'+
+ '<div class="readout between"><button data-step="-1" class="ico" aria-label="上一天" '+(d.series[dayIndex-1]==null?'disabled':'')+'><span style="transform:rotate(180deg)">'+I('right')+'</span></button><b>'+md(d.dates[dayIndex])+'　新增 '+d.series[dayIndex]+' 起</b><button data-step="1" class="ico" aria-label="下一天" '+(dayIndex===days-1?'disabled':'')+'>'+I('right')+'</button></div>'+
+ '<div class="block"><b>本期 '+d.total+' 起</b>　'+delta(d)+'</div><p class="muted">'+(d.prior===null?'上期数据覆盖不足':'上期 '+d.prior+' 起')+'　·　'+(d.month===null?'上月同期未覆盖':'上月同期 '+d.month+' 起')+'</p></div>'+
+ distribution('故障类别分布',d.categories)+distribution('区县事件分布',d.counties)+
+ info('条形长度按本组最大值缩放，占比按全区事件计算。短横线表示该日未覆盖。')
+}
+function cleanAction(t){return t.replaceAll('；','。').replaceAll('：','，').replaceAll('(FG节点)','').replace(/[。 ]*$/,'。')}
+function evidence(t){
+ return escapeText(t[4].replace(/([（(])(\d+)[)）]/g,' $2 起').replace('外力破坏-','').replaceAll('；','、'))
+}
+function rollPlot(values){
+ const m=Math.max(6,...values),x=i=>10+i*300/13,y=n=>128-n/m*102;
+ const line=values.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ');
+ return '<svg class="sheetPlot" viewBox="0 0 324 156" role="img" aria-label="近十四日滚动事件数 '+values.join('、')+'"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#2083f2" stop-opacity=".24"/><stop offset="1" stop-color="#2083f2" stop-opacity=".02"/></linearGradient></defs>'+
+ '<path d="'+line+'V128 H10Z" fill="url(#fill)"/>'+
+ [3,5].map((v,i)=>'<path d="M10 '+y(v)+'H314" stroke="'+(i?'#e53935':'#ec9504')+'" stroke-width="1.5" stroke-dasharray="5 5"/>').join('')+
+ '<path d="'+line+'" fill="none" stroke="#0068dc" stroke-linejoin="round" stroke-width="2.6"/>'+
+ values.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(i===13?4:2.5)+'" fill="#0068dc" stroke="#fff"/>').join('')+
+ [0,6,13].map((k,i)=>'<text x="'+x(k)+'" y="148" text-anchor="'+['start','middle','end'][i]+'">'+md(d.axis[k])+'</text>').join('')+
+ '<text x="311" y="'+(y(values[13])-10)+'" text-anchor="end" font-weight="700">'+values[13]+' 起</text></svg>'
+}
+function detail(key,index=0){
+ const p=d.places[key],t=p.items[index],v=t[3];
+ const started=v.findIndex(n=>n>=5);
+ showSheet(p.name,'<div class="between"><span class="muted">'+escapeText(p.county)+' · '+escapeText(p.town)+'</span>'+tag(p.level)+'</div>'+
+ (p.items.length===1?'<div class="block"><b>近 '+days+' 天 · '+escapeText(t[0])+' '+t[1]+' 起</b></div>':
+ '<div class="block"><b>近 '+days+' 天合计 '+p.n+' 起</b><p class="muted">选择故障类别查看走势</p></div>'+
+ p.items.map(([name,n,l],i)=>'<button class="choice" aria-pressed="'+(i===index)+'" data-group="'+i+'" data-key="'+key+'"><span>'+escapeText(name)+'　<b>'+n+' 起</b></span>'+tag(l)+'</button>').join(''))+
+ '<h3>近 14 天走势 · 滚动 '+days+' 天累计</h3>'+rollPlot(v)+
+ '<div class="legend">'+label(3,'重点 5 起')+label(2,'关注 3 起')+'</div>'+
+ '<p class="muted block">'+(started>=0?(started?'图示期内，'+md(d.axis[started])+' 首次达到 5 起重点线':'图示首日已达重点线'):'图示期间未达到重点线')+'。'+(d.complete?'':'样本覆盖不足，早期数值仅代表已记录事件。')+'</p>'+
+ '<div class="block"><h3>疑似原因 · 待核实</h3><p>'+evidence(t)+'</p></div><div class="advice"><b>排查建议</b>'+escapeText(cleanAction(t[5]))+'</div>'+
+ '<button class="action" style="margin-top:16px" data-brief="'+key+'" data-idx="'+index+'">'+I('share')+'生成片区简报</button>')
+}
+
+// Local workbooks. No macros, external relationships, formula evaluation or uploads.
+const RULES={"exclude":["随单营销","办理移机","移机","并不是故障","不是故障","不是上不了网","不会选电视台","不会调电视","选电视台","监控线断"],"cat":{"主干/配线光路故障":["主干","主线断","一级断","光路故障","配线光缆","分光器故障","分光器坏","光猫数据缺失","数据缺失","光大","光衰","弱光","光功率","衰耗"],"户线断(入户光路)":["户线断","用户线断","尾纤断","入户线","皮线","引入线","到户线","分光器到","刮断","挖断","扯断","线路断裂","线断了","网线断","LOS红灯","红灯","无光"],"用户路由器/终端问题":["路由器故障","路由器不通电","路由器坏","路由器","自己的设备问题","自己设备","其他设备问题","用户猫坏","猫坏了","老猫","光猫坏","电源坏","适配器","机顶盒坏"],"用户重启/自愈恢复":["重启后恢复","用户自行恢复","自行恢复","自愈","网络正常","拒绝上门"],"网速慢/感知质差":["网速慢","反馈网速慢","很卡","卡顿","掉线","时断时续","不稳定"]},"cause":{"外力破坏-无人机作业":["无人机","打药","植保","飞机","飞防"],"施工破坏":["施工","挖断","下水道","修路","改造","拆迁","铺管","管网","钩机","挖掘机"],"外力破坏-车辆/挂断":["车刮","车挂","货车","大车","树枝"],"设备/光路老化":["老化","年久","生锈","腐蚀","氧化","光大","光衰"],"局端/数据异常":["光猫数据缺失","数据缺失"],"自然天气因素":["大风","暴雨","雷击","鼠咬","老鼠","冰冻"],"用户侧设备/操作":["路由器","自己的设备","猫坏","老猫","自行恢复","重启","不会选电视"],"营销/非故障单":["随单营销","移机","并不是故障"]},"regional":["主干/配线光路故障","户线断(入户光路)","网速慢/感知质差"],"alias":{"occurred_at":["故障发生时间","报修时间","受理时间","发生时间","派单时间","日期","时间"],"address_raw":["故障地点","装机地址","障碍地址","地址","用户地址","详细地址"],"reason_raw":["故障原因","障碍原因（询问记录）","障碍原因","原因","备注"],"stage_raw":["阶段汇报","处理进展","故障现象","报障描述"],"user_key":["产品号码","宽带账号","宽带账号(脱敏)","用户账号","业务号码","账号"]},"sensitive":["联系人","电话","手机","姓名","户主","身份证"],"actions":{"主干/配线光路故障":{"外力破坏-无人机作业":"联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标","施工破坏":"联系村委/施工方确认修路或下水道施工范围；安排装维驻点巡线，对跨越段做临时保护或迁改","外力破坏-车辆/挂断":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","设备/光路老化":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","局端/数据异常":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","自然天气因素":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","用户侧设备/操作":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","营销/非故障单":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","待现场排查确认":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题"},"户线断(入户光路)":{"外力破坏-无人机作业":"联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标","施工破坏":"联系村委/施工方确认修路或下水道施工范围；安排装维驻点巡线，对跨越段做临时保护或迁改","外力破坏-车辆/挂断":"排查村口/道路跨越段皮线垂度，抬高过路线缆高度","设备/光路老化":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","局端/数据异常":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","自然天气因素":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检","用户侧设备/操作":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检","营销/非故障单":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检","待现场排查确认":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"},"用户路由器/终端问题":{"外力破坏-无人机作业":"联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标","施工破坏":"联系村委/施工方确认修路或下水道施工范围；安排装维驻点巡线，对跨越段做临时保护或迁改","外力破坏-车辆/挂断":"排查村口/道路跨越段皮线垂度，抬高过路线缆高度","设备/光路老化":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","局端/数据异常":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","自然天气因素":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检","用户侧设备/操作":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检","营销/非故障单":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检","待现场排查确认":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"},"用户重启/自愈恢复":{"外力破坏-无人机作业":"联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标","施工破坏":"联系村委/施工方确认修路或下水道施工范围；安排装维驻点巡线，对跨越段做临时保护或迁改","外力破坏-车辆/挂断":"排查村口/道路跨越段皮线垂度，抬高过路线缆高度","设备/光路老化":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","局端/数据异常":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","自然天气因素":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检","用户侧设备/操作":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检","营销/非故障单":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检","待现场排查确认":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"},"网速慢/感知质差":{"外力破坏-无人机作业":"联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标","施工破坏":"联系村委/施工方确认修路或下水道施工范围；安排装维驻点巡线，对跨越段做临时保护或迁改","外力破坏-车辆/挂断":"核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治","设备/光路老化":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","局端/数据异常":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","自然天气因素":"核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治","用户侧设备/操作":"核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治","营销/非故障单":"核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治","待现场排查确认":"核查该小区所属PON口/上联带宽利用率与弱光用户占比，组织片区质差集中整治"},"未知(待复核)":{"外力破坏-无人机作业":"联系村委核实植保无人机打药时段；巡查分光器至用户架空皮线高度，必要时改走墙线或加挂警示标","施工破坏":"联系村委/施工方确认修路或下水道施工范围；安排装维驻点巡线，对跨越段做临时保护或迁改","外力破坏-车辆/挂断":"排查村口/道路跨越段皮线垂度，抬高过路线缆高度","设备/光路老化":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","局端/数据异常":"对该片区分光器(FG节点)、主干交接箱及尾纤做集中光功率测试，排查一级光路衰耗或批量掉数据问题","自然天气因素":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检","用户侧设备/操作":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检","营销/非故障单":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检","待现场排查确认":"同片区短期多户报障：建议向当日涉及处理人集中核实共性外因，组织片区巡检"}}};
+const EXAMPLE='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';
+const limitRows=20000,limitCells=300000,MAX_XML=24*1024*1024;
+function expect(ok,msg){if(!ok)throw new Error(msg)}
+function crc32(bytes){
+ if(!crc32.table)crc32.table=Array.from({length:256},(_,n)=>{let x=n;for(let j=0;j<8;j++)x=(x&1)?(x>>>1)^0xedb88320:x>>>1;return x});
+ let x=-1;for(let i=0;i<bytes.length;i++)x=(x>>>8)^crc32.table[(x^bytes[i])&255];return (x^-1)>>>0
+}
+function openBook(bytes){
+ const msg='未能读取 Excel，请保存为未加密的 .xlsx 或 CSV 后重新选择。';
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+ const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true);
+ let end=bytes.length-22;
+ while(end>=Math.max(0,bytes.length-65557)&&u32(end)!==0x06054b50)end--;
+ expect(end>=0&&u32(end)===0x06054b50,msg);
+ let offset=u32(end+16),count=u16(end+10),entries=new Map(),size=0;
+ const decoder=new TextDecoder();
+ expect(count>0&&count<2000,msg);
+ for(let i=0;i<count;i++){
+  expect(offset+46<=bytes.length&&u32(offset)===0x02014b50,msg);
+  const len=u16(offset+28),file=decoder.decode(bytes.subarray(offset+46,offset+46+len)).replace(/^\/+/,'');
+  expect(!(u16(offset+8)&1)&&!entries.has(file),msg);
+  entries.set(file,{method:u16(offset+10),crc:u32(offset+16),packed:u32(offset+20),length:u32(offset+24),start:u32(offset+42)});
+  offset+=46+len+u16(offset+30)+u16(offset+32)
+ }
+ const xml=file=>{
+  const rec=entries.get(file);
+  expect(rec&&rec.start+30<=bytes.length&&u32(rec.start)===0x04034b50,msg);
+  size+=rec.length;
+  expect(size<=MAX_XML,'工作表解压后过大，请按周拆分或使用电脑版。');
+  const begin=rec.start+30+u16(rec.start+26)+u16(rec.start+28);
+  const buf=bytes.subarray(begin,begin+rec.packed);
+  let out=buf;
+  if(rec.method===8){
+   const inflater=new pako.Inflate({raw:true,chunkSize:32768});
+   out=new Uint8Array(rec.length);let pos=0;
+   inflater.onData=block=>{expect(pos+block.length<=rec.length,msg);out.set(block,pos);pos+=block.length};
+   expect(inflater.push(buf,true)&&!inflater.err&&pos===rec.length,msg)
+  }else expect(rec.method===0,msg);
+  expect(out.length===rec.length&&crc32(out)===rec.crc,msg);
+  const text=decoder.decode(out);
+  expect(!/<!DOCTYPE|<!ENTITY/i.test(text),msg);
+  const doc=new DOMParser().parseFromString(text,'application/xml');
+  expect(!doc.getElementsByTagName('parsererror').length,msg);
+  return doc
+ };
+ const tags=(node,k)=>node.getElementsByTagNameNS('*',k);
+ const wb=xml('xl/workbook.xml'),rels=xml('xl/_rels/workbook.xml.rels');
+ const first=tags(wb,'sheet')[0],settings=tags(wb,'workbookPr')[0];
+ expect(first,'Excel 里没有可读取的工作表。');
+ const targetId=first.getAttribute('r:id')||Array.from(first.attributes).find(x=>x.localName==='id')?.value;
+ const rel=Array.from(tags(rels,'Relationship')).find(n=>n.getAttribute('Id')===targetId);
+ expect(rel&&rel.getAttribute('TargetMode')!=='External',msg);
+ const target=rel.getAttribute('Target').replace(/^(\.\/|\/)/,'');
+ const path=target.startsWith('xl/')?target:'xl/'+target;
+ expect(/^xl\/worksheets\/[^/]+\.xml$/i.test(path),msg);
+ const allText=n=>Array.from(tags(n,'t'),e=>e.textContent).join('');
+ const strings=entries.has('xl/sharedStrings.xml')?Array.from(tags(xml('xl/sharedStrings.xml'),'si'),allText):[];
+ const ws=xml(path),rows=tags(ws,'row'),grid=[];
+ expect(rows.length<=limitRows+5,'单次最多支持 2 万行，请按周拆分或使用电脑版。');
+ let cells=0;
+ for(const row of rows){
+  const values=[];let index=0;
+  for(const cell of row.children){
+   if(cell.localName!=='c')continue;
+   const code=cell.getAttribute('r')?.match(/^[A-Z]+/i)?.[0];
+   if(code)index=Array.from(code.toUpperCase()).reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1;
+   expect(++cells<=limitCells&&index<512,'工作表列过多，请仅保留有效数据区域再导入。');
+   const type=cell.getAttribute('t');
+   let v=tags(cell,'v')[0]?.textContent||'';
+   if(type==='s')v=strings[+v]??'';
+   if(type==='inlineStr')v=allText(cell);
+   if(type==='e')v='';
+   values[index++]=v.trim()
+  }
+  if(values.some(Boolean))grid.push(values)
+ }
+ return {grid,epoch1904:/^(1|true)$/i.test(settings?.getAttribute('date1904')||''),sheetCount:tags(wb,'sheet').length}
+}
+function csvSheet(bytes){
+ let text;
+ try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}
+ catch{text=new TextDecoder('gb18030').decode(bytes)}
+ expect(!text.includes('\0'),'请将文件另存为 UTF-8 CSV 或 .xlsx。');
+ const sep=text.split(/\r?\n/).slice(0,3).some(s=>s.includes('\t'))?'\t':',';
+ let line=[],token='',quoted=false,cells=0;
+ const grid=[];
+ for(let i=0;i<=text.length;i++){
+  let ch=text[i]??'\n';
+  if(ch==='"'){
+   if(quoted&&text[i+1]==='"'){token+='"';i++}
+   else quoted=!quoted
+  }else if(!quoted&&(ch===sep||ch==='\r'||ch==='\n')){
+   expect(++cells<=limitCells&&line.length<512,'CSV 列数或数据量过大，请拆分后导入。');
+   line.push(token.trim());token='';
+   if(ch!==sep){
+    if(line.some(Boolean))grid.push(line);
+    expect(grid.length<=limitRows+5,'单次最多支持 2 万行，请拆分后导入。');
+    line=[];
+    if(ch==='\r'&&text[i+1]==='\n')i++
+   }
+  }else token+=ch
+ }
+ expect(!quoted,'CSV 的引号没有闭合，请核对文件。');
+ return {grid,epoch1904:false,sheetCount:1}
+}
+const fields={
+ occurred_at:['发生时间',...RULES.alias.occurred_at,'报障时间','报障日期','报修日期','发生日期','工单时间'],
+ address_raw:['故障地点',...RULES.alias.address_raw,'报障地点','故障地址','位置'],
+ reason_raw:['故障原因',...RULES.alias.reason_raw,'报障原因','故障类型','故障类别'],
+ stage_raw:['阶段汇报',...RULES.alias.stage_raw,'处理结果','故障描述'],
+ user_key:['宽带账号',...RULES.alias.user_key,'宽带帐号','脱敏账号'],
+ county:['区县','县区','所属区县','区域区县'],
+ town:['乡镇/街道','乡镇','街道','镇街','街道办事处'],
+ place:['小区/村','小区/村庄','小区名称','小区','村名','村/小区','自然村','村庄','片区名称','片区','行政村','社区']
+};
+const forbidden=s=>RULES.sensitive.some(w=>s.includes(w))||/门牌|证件|联系电话|联系人|住户名|个人信息/.test(s);
+function parseSheet(bytes,csv){
+ const {grid,epoch1904,sheetCount}=csv?csvSheet(bytes):openBook(bytes);
+ expect(grid.length>1,'未读到工单数据。请把表头和记录放在第一张工作表。');
+ const normalize=s=>String(s??'').normalize('NFKC').replace(/[\s*]+/g,'');
+ const known=new Set(Object.values(fields).flat().map(normalize));
+ const strength=r=>r.filter(c=>c&&known.has(normalize(c))).length;
+ let header=0;
+ for(let i=1;i<Math.min(4,grid.length-1);i++){
+  if(strength(grid[i])>strength(grid[header])||grid[header].filter(Boolean).length===1)header=i
+ }
+ const headers=Array.from(grid[header],(s,i)=>s||'未命名列 '+(i+1));
+ expect(!headers.some(h=>h.length>90),'表头过长，请移除标题和备注行后再试。');
+ expect(headers.length>=2,'没有识别出多列数据，请核对文件格式。');
+ const f={};let blocked=0;const used=new Set();
+ headers.forEach((h,i)=>{if(forbidden(h)){blocked++;used.add(i)}});
+ for(const [key,terms] of Object.entries(fields)){
+  const list=terms.map(normalize);
+  let index=headers.findIndex((x,i)=>!used.has(i)&&list.includes(normalize(x)));
+  if(index<0)index=headers.findIndex((x,i)=>!used.has(i)&&list.some(k=>k.length>=3&&normalize(x).includes(k)));
+  f[key]=index;if(index>=0)used.add(index)
+ }
+ const rows=grid.slice(header+1);
+ expect(rows.length&&rows.length<=limitRows,'未读到记录或超过 2 万行，请核对周表。');
+ for(const row of rows)headers.forEach((h,i)=>{if(forbidden(h))row[i]=''});
+ return {rows,headers,blocked,f,header,epoch1904,sheetCount}
+}
+const DAY=86400000;
+function parseTime(value,epoch1904){
+ const s=String(value??'').trim().normalize('NFKC');
+ if(/^\d{4,5}(\.\d+)?$/.test(s)){
+  const stamp=(epoch1904?Date.UTC(1904,0,1):Date.UTC(1899,11,30))+Math.round(Number(s)*DAY);
+  return stamp>=Date.UTC(1900,0,1)&&stamp<Date.UTC(2200,0,1)?stamp:null
+ }
+ const m=s.match(/^(\d{4})[-年/.]?(\d{1,2})[-月/.]?(\d{1,2})日?(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.\d+)?)?)?Z?$/);
+ if(!m)return null;
+ const [y,mo,n,h,mi,ss]=m.slice(1).map(x=>Number(x||0)),stamp=Date.UTC(y,mo-1,n,h,mi,ss),date=new Date(stamp);
+ return y>=1900&&y<2200&&h<24&&mi<60&&ss<60&&date.getUTCMonth()===mo-1&&date.getUTCDate()===n?stamp:null
+}
+function bestHit(text,rules){
+ let best='',score=0;
+ for(const [name,terms] of Object.entries(rules)){
+  const n=terms.reduce((v,t)=>v+(text.includes(t)?t.length:0),0);
+  if(n>score){score=n;best=name}
+ }
+ return best
+}
+const stripPII=s=>String(s||'').trim().replace(/(?:联系人|姓名|客户姓名|户主|电话|手机|身份证)[:：\s]*[^，,；;。\s]+/g,'[隐去]').replace(/(?:\d[ \-]*){7,}[Xx]?|\d+号楼[^，。；,;]*|\d+单元[^，。；,;]*|\d+室|\d+号/g,'[隐去]').slice(0,500);
+function classify(r,s){
+ const full=r+' '+s;
+ if(RULES.exclude.some(t=>full.includes(t)))return {skip:'excluded'};
+ if(!r&&!s)return {skip:'unknown'};
+ let type=bestHit(r,RULES.cat)||bestHit(s,RULES.cat);
+ if(/主线断|一级断/.test(full))type='主干/配线光路故障';
+ const cause=bestHit(full,RULES.cause);
+ if(!type&&['外力破坏-无人机作业','施工破坏','外力破坏-车辆/挂断'].includes(cause))type='户线断(入户光路)';
+ if(type&&!RULES.regional.includes(type))return {skip:'indoor'};
+ return {type:type||'未知(待复核)',cause}
+}
+function maskKey(value){
+ const a=value.trim();
+ if(!a)return '';
+ const mask=a.includes('*')?a:a.length>=8?a.slice(0,4)+'****'+a.slice(-4):a.length>=4?a.slice(0,2)+'****': '****';
+ return /^[\p{L}\d_]{0,4}\*{2,}[\p{L}\d_]{0,4}$/u.test(mask)?mask:''
+}
+function areaName(value){
+ const s=value.trim().normalize('NFKC').replace(/\s+/g,'');
+ return /^[\p{L}\d·_-]{1,24}$/u.test(s)&&!/\d{5}|联系人|客户|门牌|号院|单元|号楼|栋|住址|住户|电话|手机|身份证|姓名|路口|门口|未填写|待复核|^未知$|\d+[号室层]|^无$/.test(s)?s:''
+}
+function areaParts(addr,county,town,place){
+ const clean=addr.normalize('NFKC').replace(/\s+/g,'');
+ const match=clean.match(/^(?:[一-龥]{2,8}?省)?(?:[一-龥]{2,8}?市)?([一-龥]{1,9}?(?:区|县|市))([一-龥]{1,9}?(?:乡|镇|街道))(?:[一-龥]{1,12}?(?:交叉口|交汇处|路口))?([一-龥]{1,10}?(?:小区|安置区|花园|社区|家园|公寓|村|苑))/);
+ let c=areaName(county)||areaName(match?.[1]||''),t=areaName(town)||areaName(match?.[2]||''),p=areaName(place)||areaName(match?.[3]||'');
+ if(!p){
+  const name=clean.replace(/^.*(?:街道|交汇处|交叉口|路口|镇|乡)/,'').match(/^([一-龥A-Za-z0-9]{1,10}?(?:小区|安置区|花园|社区|家园|公寓|村|苑|新城|名邸|广场|雅居|公馆|家属院|荷园))/);
+  p=areaName(name?.[1]||'')
+ }
+ return p?{name:p,county:c||'区县未标注',town:t||'乡镇未标注'}:null
+}
+const iso=day=>new Date(day*DAY).toISOString().slice(0,10);
+
+// Apply the same county, township and longest-name preference used by the local ledger.
+function areaMatcher(book){
+ const f=book.f,idx=new Map(),dict=new Map(),lengths=new Set();
+ const get=(row,k)=>String(row[f[k]]??'').trim();
+ const add=(a,alias=[])=>{
+  if(!a?.name)return;
+  const id=JSON.stringify([a.county,a.town,a.name]);
+  if(dict.has(id))return;
+  dict.set(id,a);
+  for(const name of new Set([a.name,...alias])){
+   if(!name)continue;
+   lengths.add(name.length);
+   if(!idx.has(name))idx.set(name,[]);
+   idx.get(name).push(a)
+  }
+ };
+ if(book.dictionary)for(const [area,alias] of book.dictionary)add(area,alias);
+ const explicit=f.place>=0;
+ for(const row of book.rows){
+  const c=areaName(get(row,'county')),t=areaName(get(row,'town')),p=areaName(get(row,'place'));
+  if(c&&t&&p)add({county:c,town:t,name:p});
+  const area=areaParts(get(row,'address_raw'),'','','');
+  if(area&&area.county!=='区县未标注'&&area.town!=='乡镇未标注')add(area)
+ }
+ return row=>{
+  const addr=get(row,'address_raw').normalize('NFKC').replace(/\s+/g,'').slice(0,500);
+  const c=areaName(get(row,'county')),t=areaName(get(row,'town')),p=areaName(get(row,'place'));
+  if(explicit&&p&&c&&t)return {county:c,town:t,name:p};
+  const target=(c+t+(p||addr));
+  if(!target)return null;
+  let best=0,hit=null,conflict=false;
+  if(dict.size){
+   for(const len of lengths){
+    for(let pos=0;pos+len<=target.length;pos++){
+     const found=idx.get(target.slice(pos,pos+len));
+     if(!found)continue;
+     for(const a of found){
+      const score=(Number(target.includes(a.county))+Number(target.includes(a.town)))*100+len;
+      if(score>best){hit=a;best=score;conflict=false}
+      else if(score===best&&hit!==a)conflict=true
+     }
+    }
+   }
+   if(conflict)return null;
+   if(hit)return hit;
+   if(!p)return null
+  }
+  return areaParts(addr,c,t,p)
+ }
+}
+function parseAreaDictionary(bytes,csv){
+ const {grid}=csv?csvSheet(bytes):openBook(bytes);
+ const header=grid.shift()||[];
+ const required=['区县','乡镇/街道','小区/村'].map(n=>header.indexOf(n)),alias=header.indexOf('别名');
+ expect(!required.includes(-1),'区域字典需含“区县”“乡镇/街道”“小区/村”三列。');
+ const rows=grid.map(row=>{
+  const [county,town,name]=required.map(i=>areaName(row[i]||''));
+  expect(county&&town&&name,'字典中有空白或非区域名称，请修正后重选。');
+  return [{county,town,name},String(row[alias]||'').split(/[、,，;；]/).map(areaName).filter(Boolean)]
+ });
+ expect(rows.length>0,'区域字典里没有可用片区。');
+ return rows
+}
+
+function inspectRows(book){
+ const {rows,f,epoch1904}=book;
+ const selected=Object.values(f).filter(i=>i>=0);
+ expect(new Set(selected).size===selected.length,'同一列只能用于一个字段，请展开字段设置调整。');
+ expect(f.occurred_at>=0&&(f.address_raw>=0||f.place>=0),'请在字段设置里选择发生时间和故障地点或小区 / 村。');
+ expect(f.reason_raw>=0||f.stage_raw>=0,'请选择故障原因或阶段汇报列，便于按故障类别统计。');
+ const matchArea=areaMatcher(book);
+ const list=[],seen=new Set(),areas=new Map(),badTime=[],badPlace=[];
+ let excluded=0,indoor=0,unknown=0,exact=0,noReason=0,first=Infinity,last=-Infinity,uncertain=0;
+ rows.forEach((row,i)=>{
+  const get=k=>f[k]>=0?String(row[f[k]]??'').trim():'';
+  const stamp=parseTime(get('occurred_at'),epoch1904);
+  if(stamp===null){badTime.push(i+1);return}
+  const day=Math.floor(stamp/DAY);
+  first=Math.min(first,day);last=Math.max(last,day);
+  const addr=get('address_raw'),area=matchArea(row);
+  if(!area){badPlace.push(i+1);return}
+  const key=[area.county,area.town,area.name].join('|');
+  areas.set(key,area);
+  const account=maskKey(get('user_key')),reason=stripPII(get('reason_raw')),stage=stripPII(get('stage_raw'));
+  const sp=addr.match(/FG\d{1,3}|一级分光器?/i)?.[0].toUpperCase()||'';
+  const signature=JSON.stringify([key,stamp,sp,account,reason]);
+  if(seen.has(signature)){exact++;return}
+  seen.add(signature);
+  if(!reason)noReason++;
+  const cl=classify(reason,stage);
+  if(cl.skip==='excluded'){excluded++;return}
+  if(cl.skip==='indoor'){indoor++;return}
+  if(cl.skip==='unknown'){unknown++;return}
+  if(cl.type==='未知(待复核)')uncertain++;
+  list.push({key,area,account,day,stamp,type:cl.type,cause:cl.cause})
+ });
+ return {list,first,last,excluded,indoor,unknown,exact,noReason,uncertain,badTime,badPlace,areas:[...areas.values()]}
+}
+
+// Single-source counterpart of the desktop rolling windows and within-account merges.
+function analyseWeek(a,isExample,nRows){
+ const result={},catLabels={'户线断(入户光路)':'户线断','主干/配线光路故障':'主干或配线光路','网速慢/感知质差':'网速慢'};
+ const sorted=a.list.slice().sort((x,y)=>x.stamp-y.stamp);
+ for(const span of [3,7,15,30]){
+  const events=[],previous=new Map();
+  for(const r of sorted){
+   if(!r.account){events.push({...r});continue}
+   const k=JSON.stringify([r.key,r.type,r.account]),earlier=previous.get(k);
+   if(earlier&&r.day-earlier.day<=span){
+    earlier.day=r.day;
+    if(!earlier.first.cause&&r.cause)earlier.first.cause=r.cause
+   }else{
+    const first={...r};events.push(first);previous.set(k,{day:r.day,first})
+   }
+  }
+  const end=a.last,start=end-span+1,dates=Array.from({length:span},(_,i)=>iso(start+i));
+  const axis=Array.from({length:14},(_,i)=>iso(end-13+i));
+  const series=dates.map((_,i)=>start+i<a.first?null:0);
+  const active=new Map(),groups=new Map(),cats=new Map(),counties=new Map();
+  const plus=(dict,x)=>dict.set(x,(dict.get(x)||0)+1);
+  let total=0;
+  for(const r of events){
+   if(r.day<start-13)continue;
+   const groupKey=r.key+'|'+r.type;
+   if(!groups.has(groupKey))groups.set(groupKey,{curve:Array(14).fill(0),causes:new Map(),recent:0,n:0,last:0,type:r.type});
+   const g=groups.get(groupKey);
+   for(let i=0;i<14;i++)if(r.day>=start-13+i&&r.day<=end-13+i)g.curve[i]++;
+   if(r.day<start)continue;
+   g.n++;total++;series[r.day-start]++;g.last=r.stamp;
+   if(r.day>end-3)g.recent++;
+   if(r.cause)plus(g.causes,r.cause);
+   plus(cats,catLabels[r.type]||'待复核');plus(counties,r.area.county);
+   if(!active.has(r.key))active.set(r.key,{...r.area,items:[],n:0,level:0});
+   const p=active.get(r.key);
+   if(g.n===1)p.items.push(g);
+   p.n++
+  }
+  const byValue=m=>[...m.entries()].sort((x,y)=>y[1]-x[1]);
+  const rank=(x,y)=>y.level-x.level||y.n-x.n||y.last-x.last;
+  const places=[...active.values()];
+  for(const p of places){
+   for(const g of p.items)g.level=g.n>=5?3:g.n>=3?2:g.recent>=2?1:0;
+   p.items.sort(rank);
+   p.level=p.items[0].level
+  }
+  places.sort((x,y)=>rank(x.items[0],y.items[0]));
+  places.forEach((p,i)=>{
+   p.key=i;
+   p.items=p.items.map(g=>{
+    const best=byValue(g.causes)[0];
+    const cause=best?best[0]:'待现场排查确认';
+    return [catLabels[g.type]||'其他待核实',g.n,g.level,g.curve,best?cause+'('+best[1]+')':cause,RULES.actions[g.type][cause]]
+   })
+  });
+  const last=new Date(end*DAY),y=last.getUTCFullYear(),m=last.getUTCMonth();
+  const monthEnd=Date.UTC(y,m-1,Math.min(last.getUTCDate(),new Date(Date.UTC(y,m,0)).getUTCDate()))/DAY;
+  const priorCount=until=>a.first>until-span+1?null:events.filter(e=>e.day<=until&&e.day>until-span).length;
+  result[span]={source:isExample?'示例周表':'手机导入',period:dates[0]+' 至 '+dates.at(-1),days:span,complete:a.first<=start,
+   total,today:series.at(-1)??0,prior:priorCount(end-span),series,dates,focus:5,watch:3,places,regional:true,axis,month:priorCount(monthEnd),
+   counties:byValue(counties),categories:byValue(cats),audit:{example:isExample,rows:nRows,raw:a.list.length,merged:a.list.length-events.length,
+   exact:a.exact,excluded:a.excluded,indoor:a.indoor,unknown:a.unknown,badPlace:a.badPlace.length,uncertain:a.uncertain,first:iso(a.first),end:iso(end)}}
+ }
+ return result
+}
+
+// The temporary worksheet is discarded as soon as the import sheet closes.
+let pendingBook=null,requestId=0;
+const imported=()=>sample===3;
+const sourceLabel=()=>imported()?(d.audit.example?'示例试算':'本机周表'):'模拟数据';
+const exampleBytes=()=>Uint8Array.from(atob(EXAMPLE),s=>s.charCodeAt(0));
+function saveBlob(content,type,name){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)
+}
+function beginImport(){
+ pendingBook=null;requestId++;
+ showSheet('导入 Excel 周表',
+  '<p class="desc" id="introWeek">选择从原系统导出的周表。只在本机浏览器处理，确认前不改变当前结果。</p>'+
+  '<label class="filePick">'+I('upload')+'<b>从手机选择文件</b><span>Excel .xlsx 或 CSV · 最大 10 MB</span><input id="chooseFile" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" aria-label="选择工单周表"></label>'+
+  '<div id="review" aria-live="polite"><div class="importGuide"><b>周表需要哪些列？</b><p>发生时间、故障地点或片区、故障原因或阶段汇报。提供脱敏账号有助于合并重复报修。</p>'+
+  '<p>可选区县、乡镇、小区或村名。默认读取第一张表，支持表头上方有一行统计标题。</p></div></div>'+
+  '<div class="actions"><button id="tryFile" class="action alt">试算示例周表</button><button id="downloadFile" class="action ghost">下载示例表</button></div>'+
+  info('每次分析一张表，最多 2 万行。刷新后清除结果，不上传原表，也不同步电脑端。请使用已获授权的脱敏数据。'))
+}
+function message(error){
+ return '<div class="issue" role="alert">'+escapeText(error)+'</div>'
+}
+function previewSheet(){
+ const b=pendingBook;if(!b)return;
+ el('tryFile').parentElement.hidden=true;
+ el('introWeek').hidden=true;const pick=el('chooseFile').closest('label');pick.classList.add('pickedFile');pick.querySelector('b').textContent='重新选择周表';el('sheet').scrollTop=0;
+ const kRows=Object.entries(fields).map(([key,names])=>{
+  const opts=b.headers.map((name,i)=>forbidden(name)?'':'<option value="'+i+'" '+(b.f[key]===i?'selected':'')+'>'+escapeText(name)+'</option>').join('');
+  return '<label><span>'+names[0]+'</span><select aria-label="'+names[0]+'" data-field="'+key+'"><option value="-1">不映射</option>'+opts+'</select></label>'
+ }).join('');
+ el('review').innerHTML='<div class="between block"><b>'+(b.example?'示例周表':'已读取周表')+' · '+b.rows.length+' 行</b><span class="muted">'+(b.blocked?'忽略 '+b.blocked+' 个敏感列':'仅读取本机文件')+'</span></div>'+
+ '<div class="muted">第 '+(b.header+1)+' 行为表头'+(b.sheetCount>1?' · 共 '+b.sheetCount+' 张表，仅使用第一张':'')+'</div>'+
+ '<details class="mapping" id="fieldOptions"><summary>核对字段设置</summary>'+kRows+'</details><div class="dictEntry"><label class="areaUpload" id="areaUpload">'+I('upload')+'<span id="dictText">选用区域字典</span><input id="dictFile" type="file" accept=".csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" aria-label="选择本地片区字典"></label><button class="plain mini" id="noDict" hidden>移除</button></div><p class="muted" id="dictNote" role="status">可选，适用于地址缩写或同名村。</p><div id="inspection"></div>';
+ refreshInspection()
+}
+function refreshInspection(){
+ const b=pendingBook;
+ b.report=null;
+ const host=el('inspection');
+ try{
+  const a=inspectRows(b);
+  const dates=Number.isFinite(a.first)?iso(a.first)+' 至 '+iso(a.last):'时间无法识别';
+  const extra=[];
+  if(a.badTime.length)extra.push('发生时间无效 '+a.badTime.length+' 行（数据行 '+a.badTime.slice(0,6).join('、')+'）。请核对时间列，或修正后重选文件。');
+  if(a.badPlace.length)extra.push('地点未匹配 '+a.badPlace.length+' 行（数据行 '+a.badPlace.slice(0,6).join('、')+'）。这些记录不计入预警。可补充区域字典或改选“小区/村”列。');
+  if(a.uncertain)extra.push('有 '+a.uncertain+' 条记录类别待复核，单独统计。');
+  if(b.f.user_key<0)extra.push('未提供账号，只能合并完全重复的报修记录。');
+  if(a.areas.some(x=>x.county==='区县未标注'||x.town==='乡镇未标注'))extra.push('部分片区缺少辖区信息，请核查同名村或小区。');
+  const blocked=a.badTime.length||!a.areas.length;
+  const names=a.areas.map(p=>escapeText(p.county+' · '+p.town+' · '+p.name));
+  host.innerHTML='<div class="auditbox"><b>'+dates+'</b><div class="auditgrid">'+
+   [['识别片区',a.areas.length+' 处'],['原因空缺',a.noReason+' 条'],['非故障单',a.excluded+' 条'],['户内单点',a.indoor+' 条'],['完全重复',a.exact+' 条'],['缺少描述',a.unknown+' 条']].map(([k,v])=>'<div>'+k+' <b>'+v+'</b></div>').join('')+'</div></div>'+
+   (names.length?'<details class="mapping"><summary>已识别片区 · '+names.length+' 处'+(a.areas.length===1?' · '+escapeText(a.areas[0].name):'')+'</summary><div class="areaNames">'+names.join('<br>')+'</div></details>':'')+
+   (extra.length?'<div class="issue">'+extra.map(x=>'<p>'+escapeText(x)+'</p>').join('')+'</div>':'')+
+   (blocked?message('请核对表头与片区，当前无法生成报告。'):
+   '<p class="desc">截至最后报障日，先分析近 7 天。'+(data[3]?'替换上次导入。':'')+'</p>'+
+   '<label class="approve"><input id="approve" type="checkbox" '+(b.example?'checked':'')+'><span>'+(b.example?'使用 5 条模拟工单演练，不写入电脑历史库。':'已核对字段和片区，确认数据获授权，片区名称不含个人信息。')+'</span></label>'+
+   '<button class="action" id="analyse" '+(!b.example?'disabled':'')+'>确认导入并分析</button>');
+  if(!blocked)b.report=a
+ }catch(e){
+  host.innerHTML=message(e.message);
+  el('fieldOptions').open=true
+ }
+}
+async function loadSheet(file,example=false){
+ const id=++requestId;
+ pendingBook=null;
+ const review=el('review');
+ if(!review)return;
+ review.innerHTML='<p class="readout" role="status">正在读取并核对周表…</p>';
+ try{
+  if(!example){
+   expect(file&&/\.(csv|xlsx)$/i.test(file.name),'请选择 .xlsx 或 .csv。旧版 .xls 请先另存为 .xlsx。');
+   expect(file.size<=10*1024*1024,'文件超过 10 MB，请按周拆分或使用电脑版。');
+   expect(file.size>0,'文件为空，请重新选择。')
+  }
+  const bytes=example?exampleBytes():new Uint8Array(await file.arrayBuffer());
+  await new Promise(resolve=>setTimeout(resolve,24));
+  if(id!==requestId||!review.isConnected)return;
+  const b=parseSheet(bytes,!example&&/\.csv$/i.test(file.name));
+  pendingBook={...b,example};previewSheet();
+  if(el('chooseFile'))el('chooseFile').value='';
+ }catch(e){
+  if(id!==requestId||!review.isConnected)return;
+  el('tryFile').parentElement.hidden=false;
+  review.innerHTML=message(/[\u4e00-\u9fa5]/.test(e.message)?e.message:'无法解析工作簿，请确认格式、解除加密或重新导出。');
+  if(el('chooseFile'))el('chooseFile').value=''
+ }
+}
+function runImport(){
+ if(!pendingBook?.report||!el('approve')?.checked)return;
+ const b=pendingBook,id=requestId,btn=el('analyse');
+ btn.textContent='分析中…';btn.disabled=true;
+ setTimeout(()=>{
+  if(pendingBook!==b||id!==requestId||!btn.isConnected)return;
+  try{
+   const pack=analyseWeek(b.report,b.example,b.rows.length);
+   data[3]=pack;
+   pendingBook=null;sample=3;days=7;dayIndex=6;page=0;clearFilters();hideSheet();paint();
+  }catch(e){
+   btn.textContent='重新分析';btn.disabled=false;
+   el('inspection').insertAdjacentHTML('afterbegin',message('未能完成分析，请检查工单字段或重新选择周表。'))
+  }
+ },32)
+}
+function auditSheet(){
+ const a=d.audit;
+ showSheet('本次导入结果',
+  '<p class="meta">'+sourceLabel()+' · '+a.first+' 至 '+a.end+'</p>'+
+  '<div class="auditbox"><b>原表 '+a.rows+' 条　·　当前窗口 '+d.total+' 起</b>'+
+  '<div class="auditgrid">'+[['未匹配地点',a.badPlace],['非故障单',a.excluded],['户内单点',a.indoor],['完全重复',a.exact],['缺少描述',a.unknown],['同账号合并',a.merged]].map(([k,v])=>'<div>'+k+' <b>'+v+' 条</b></div>').join('')+'</div></div>'+
+  '<p class="desc">上表为整份文件的处理情况。合并同一片区同类故障的同账号报修后，按首次发生日计算近 '+days+' 天事件。'+(d.complete?'':'本表不足 '+days+' 天，未覆盖日期以短横线表示。')+'</p>'+
+  '<div class="advice"><b>仅本次页面有效</b>未上传原表，未同步电脑历史库。关闭或刷新后需要重新选择文件，可在简报页保存汇总文字。</div>'+
+  '<div class="actions"><button class="action alt" id="another">导入另一张表</button><button class="action ghost" id="forget">清除导入</button></div>')
+}
+el('sheet').addEventListener('close',()=>{if(el('sheet').open)return;pendingBook=null;requestId++;toSend='';el('sheetBody').replaceChildren()});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='dictFile'&&t.files[0]&&pendingBook){
+  const b=pendingBook,file=t.files[0],note=el('dictNote'),input=t;
+  if(file.size>10*1024*1024||!file.size||!/\.(xlsx|csv)$/i.test(file.name)){note.textContent='请选择不超过 10 MB 的 .xlsx 或 .csv 区域字典。';input.value='';return}
+  input.disabled=true;note.textContent='正在匹配区域字典…';el('inspection').replaceChildren();
+  file.arrayBuffer().then(buffer=>{
+   if(b!==pendingBook||!input.isConnected)return;
+   b.dictionary=parseAreaDictionary(new Uint8Array(buffer),/\.csv$/i.test(file.name));
+   el('dictText').textContent='更换区域字典';el('noDict').hidden=false;
+   note.textContent='已使用 '+b.dictionary.length+' 条区域记录进行匹配。';
+  }).catch(()=>{note.textContent='无法读取字典。请检查区县、乡镇/街道、小区/村三列，当前匹配未更改。'})
+   .finally(()=>{if(b===pendingBook&&input.isConnected){input.disabled=false;input.value='';refreshInspection()}});
+ }
+ if(t.id==='chooseFile'&&t.files.length)loadSheet(t.files[0]);
+ if(t.dataset.field&&pendingBook){pendingBook.f[t.dataset.field]=Number(t.value);refreshInspection()}
+ if(t.id==='approve')el('analyse').disabled=!t.checked
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b||b.disabled)return;
+ switch(b.id){
+  case 'intake':case 'another':beginImport();break;
+  case 'noDict':pendingBook.dictionary=null;b.hidden=true;el('dictText').textContent='选用区域字典';el('dictNote').textContent='已移除字典，改用周表识别。';refreshInspection();break;
+  case 'tryFile':loadSheet(null,true);break;
+  case 'downloadFile':saveBlob(exampleBytes(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','01_系统工单.xlsx');break;
+  case 'analyse':runImport();break;
+  case 'auditWeek':auditSheet();break;
+  case 'forget':
+   showSheet('清除本次导入','<p>将移除手机页面中的导入汇总并返回综合样本。原始周表和已下载的文件不会受影响。</p><div class="actions"><button id="backAudit" class="action alt">取消</button><button id="confirmForget" class="action">确认清除</button></div>');break;
+  case 'backAudit':auditSheet();break;
+  case 'confirmForget':
+   data.length=3;toSend='';sample=0;days=7;dayIndex=6;page=0;clearFilters();hideSheet();paint();break
+ }
+});
+function coverageNote(){
+ if(!imported())return '';
+ return [d.audit.badPlace?'全表有 '+d.audit.badPlace+' 行地点未匹配，未计入预警。':'',d.complete?'':'本表覆盖不足 '+days+' 天，结果仅含已记录事件。'].filter(Boolean).join('')
+}
+function textReport(){
+ const top=d.places.filter(p=>p.level===3);
+ const lines=['宽带区域预警 · '+(imported()?sourceLabel():sampleTitles[sample]+'（模拟）'),d.dates[0]+' 至 '+d.dates.at(-1),
+ '全区 '+d.total+' 起独立事件，'+delta(d)+'。截止日新增 '+d.today+' 起。','重点预警 '+count(3)+' 处，关注 '+count(2)+' 处。'];
+ if(coverageNote())lines.push(coverageNote());
+ const selected=top.length?top.slice(0,5):d.places.filter(p=>p.level===2).slice(0,3);
+ if(selected.length)lines.push('',top.length?'重点片区'+(top.length>5?'（前 5 处）':''):'关注片区',...selected.map(p=>p.county+' · '+p.name+'，'+p.items[0][0]+' '+p.items[0][1]+' 起。'));
+ if(selected.length)lines.push('','优先排查'+selected[0].name+'。'+cleanAction(selected[0].items[0][5]));
+ lines.push('','同片区同类事件满 3 起关注，满 5 起重点。仅供研判，疑似原因须现场核实。');
+ return lines.join('\n')
+}
+function brief(){
+ const focuses=d.places.filter(p=>p.level>=2).slice(0,5);
+ return '<div class="card pad"><div class="between"><h2>区域研判简报</h2><span class="tag l1">'+sourceLabel()+'</span></div>'+
+ '<div class="muted" style="margin-top:8px">'+period(d)+' · '+sampleTitles[sample]+'</div><hr class="divide"><p>全区发生 <b>'+d.total+' 起</b>独立事件，'+delta(d)+'。截止日新增 '+d.today+' 起。</p>'+
+ '<div class="advice">重点预警 <b class="hot l3" style="display:inline;color:#c2332e">'+count(3)+' 处</b>，另有 '+count(2)+' 处关注。</div>'+
+ (focuses.length?'<div class="block"><h3>优先排查片区'+(count(2)+count(3)>5?' · 前 5 处':'')+'</h3>'+focuses.map(p=>row(p)).join('')+'</div><div class="advice"><b>'+escapeText(focuses[0].name)+' · 排查建议</b>'+escapeText(cleanAction(focuses[0].items[0][5]))+'</div>':'<p class="block">当前没有重点或关注片区。</p>')+
+ '<div class="actions"><button class="action" id="compose">'+I('share')+'分享简报</button><button class="action alt" id="saveText">'+I('download')+'保存文字</button></div></div>'+
+ info('仅含片区汇总。预警线索需一线装维核实，操作不会发送工单或通知。')
+}
+let toSend='';
+function shareDialog(body,title){
+ toSend=body;
+ showSheet(title,'<textarea aria-label="简报文字" readonly id="textOut"></textarea><div class="actions"><button class="action" id="copyText">'+I('copy')+'复制文字</button>'+(navigator.share?'<button class="action alt" id="native">'+I('share')+'系统分享</button>':'<button class="action alt" id="saveText">'+I('download')+'保存文字</button>')+'</div><p id="copyNote" class="muted" role="status">可长按文字复制。请在授权范围内分享。</p>');
+ el('textOut').value=body
+}
+function download(body){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob(['\uFEFF',body],{type:'text/plain;charset=utf-8'}));
+ a.href=url;a.download='区域预警_'+d.dates.at(-1)+'_'+days+'天.txt';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)
+}
+function pickSample(){
+ showSheet('选择数据来源','<p class="meta">切换后恢复默认 7 天窗口。</p>'+
+ (data[3]?'<button data-sample="3" class="choice" aria-pressed="'+imported()+'"><span><b>'+(data[3][7].audit.example?'示例试算':'本机周表')+' · '+data[3][7].audit.rows+' 条</b><p class="muted">截至 '+data[3][7].audit.end+' · 仅本次页面有效</p></span>'+I(imported()?'check':'right')+'</button>':'')+
+ ['综合样本 · 多片区','双表复现 · 大营村','单张周表 · 大营村'].map((v,i)=>'<button data-sample="'+i+'" class="choice" aria-pressed="'+(i===sample)+'"><span><b>'+v+'</b><p class="muted">'+['2,410 条模拟记录，展示跨户预警','5 条工单加 2 条人工记录','仅 5 条工单，未附人工台账'][i]+'</p></span>'+I(i===sample?'check':'right')+'</button>').join('')+
+ '<p class="desc">手机导入周表后在本机分析，电脑端的历史库和原工单不会发生变化。</p>')
+}
+function paint(scroll=true){
+ d=data[sample][days];
+ if(!d.places.some(p=>p.county===county))county='';
+ el('sample').innerHTML=(imported()?sourceLabel():(sample===0?'模拟数据':sampleTitles[sample]))+I('down');
+ el('auditWeek').hidden=!imported();
+ el('auditWeek').classList.toggle('incomplete',!!d.audit?.badPlace);
+ el('auditWeek').innerHTML=imported()?I('brief')+'<span>已读 '+d.audit.rows+' 条 · '+(d.audit.badPlace?d.audit.badPlace+' 条地点未匹配':d.complete?'本机结果':'历史覆盖不足 '+days+' 天')+'</span>查看明细'+I('right'):'';
+ el('period').innerHTML=[3,7,15,30].map(n=>'<button data-days="'+n+'" aria-pressed="'+(n===days)+'">'+n+' 天</button>').join('');
+ el('nav').innerHTML=names.map((name,i)=>'<button class="navbtn" data-tab="'+i+'" aria-current="'+(i===page?'page':'false')+'">'+I(['overview','places','trend','brief'][i])+name+'</button>').join('');
+ el('view').innerHTML=[overview,listPage,trend,brief][page]();
+ if(page===1)listContent();
+ document.title=titles[page]+' · 宽带区域预警';
+ if(scroll)window.scrollTo(0,0)
+}
+function clearFilters(){county='';query='';level=-1;byCount=false}
+el('intake').innerHTML=I('upload')+'导入周表';el('share').innerHTML=I('share');el('closeSheet').innerHTML=I('close');
+document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;listContent()}});
+document.addEventListener('change',e=>{if(e.target.id==='county'){county=e.target.value;paint(false)}});
+el('sheet').addEventListener('click',e=>{
+ const s=el('sheet'),box=s.getBoundingClientRect();
+ if(e.target===s&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))hideSheet()
+});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');
+ if(!b||b.disabled)return;
+ const v=b.dataset;
+ if(v.tab!==undefined){if(page!==+v.tab){level=-1;query=''}page=+v.tab;paint();return}
+ if(v.days!==undefined){days=+v.days;dayIndex=days-1;paint();return}
+ if(v.filter!==undefined){if(page===0)clearFilters();level=+v.filter;page=1;paint();return}
+ if(v.sample!==undefined){sample=+v.sample;clearFilters();days=7;dayIndex=6;page=0;hideSheet();paint();return}
+ if(v.place!==undefined){detail(+v.place);return}
+ if(v.group!==undefined){detail(+v.key,+v.group);return}
+ if(v.step!==undefined||v.day!==undefined){dayIndex=v.step?dayIndex+Number(v.step):Number(v.day);paint(false);return}
+ if(v.brief!==undefined){
+  const p=d.places[+v.brief],t=p.items[+v.idx];
+  shareDialog(['宽带片区简报 · '+sourceLabel(),d.dates[0]+' 至 '+d.dates.at(-1),p.county+' · '+p.town+' · '+p.name,
+   '片区合计 '+p.n+' 起。'+t[0]+' '+t[1]+' 起，'+levelNames[t[2]]+'。','排查建议　'+cleanAction(t[5]),coverageNote()+'仅供研判，需现场核实。'].join('\n'),'片区简报');return
+ }
+ switch(b.id){
+ case 'sample':pickSample();break;
+ case 'closeSheet':hideSheet();break;
+ case 'sort':byCount=!byCount;paint(false);break;
+ case 'clear':clearFilters();paint();break;
+ case 'share':case 'compose':shareDialog(textReport(),'全区简报');break;
+ case 'saveText':download(el('sheet').open?toSend:textReport());break;
+ case 'copyText':
+  try{await navigator.clipboard.writeText(toSend);el('copyNote').textContent='已复制简报文字。'}
+  catch{el('textOut').focus();el('textOut').select();el('textOut').setSelectionRange(0,toSend.length);el('copyNote').textContent='当前浏览器限制自动复制，请长按上方文字并选择复制。'}
+  break;
+ case 'native':
+  try{await navigator.share({title:'宽带区域预警',text:toSend})}
+  catch(err){if(err.name!=='AbortError')el('copyNote').textContent='此浏览器无法调起分享，请复制简报文字。'}
+  break
+ }
+});
+paint();
+</script>
+</body></html>
